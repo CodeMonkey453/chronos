@@ -5,13 +5,21 @@
   --font-serif: "Playfair Display", Georgia, serif;
   --font-sans: "Inter Variable", system-ui, -apple-system, sans-serif;
 
-  --color-paper: #fbf9f5;
-  --color-surface: #ffffff;
-  --color-stone-subtle: #f2eee6;
-  --color-ink: #181715;
-  --color-ink-muted: #5c574f;
-  --color-hairline: #e5dfd5;
-  --color-bronze: #8a5a32;
+  /* Museum & Nachtblau-Gold Designsystem */
+  --color-paper: #f6f2ea;
+  --color-surface: #fffdf9;
+  --color-stone-subtle: #ebe4d6;
+  --color-ink: #121826;
+  --color-ink-muted: #525866;
+  --color-hairline: #dfd6c5;
+  --color-bronze: #8b6324;
+
+  --color-navy-deep: #0e1525;
+  --color-navy: #0f172a;
+  --color-navy-soft: #1e293b;
+  --color-gold: #c8a24a;
+  --color-gold-bright: #e0c276;
+  --color-gold-soft: #f5ecd6;
 }
 
 html,
@@ -30,6 +38,12 @@ body,
 body {
   margin: 0;
   text-rendering: optimizeLegibility;
+  background-image: radial-gradient(
+    ellipse 90% 55% at 50% 0%,
+    rgba(200, 162, 74, 0.08),
+    transparent 70%
+  );
+  background-attachment: fixed;
 }
 
 select.chronos-select {
@@ -40,5 +54,9 @@ select.chronos-select {
 }
 
 select.chronos-select::-ms-expand {
+  display: none;
+}
+
+select.chronos-select::picker-icon {
   display: none;
 }

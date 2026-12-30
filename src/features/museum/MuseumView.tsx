@@ -5,6 +5,7 @@ import {
   Clock,
   Flame,
 } from 'lucide-react';
+import { EPOCH_VISUALS } from '../../styles/epochVisuals.ts';
 import type {
   Artifact,
   Epoch,
@@ -13,6 +14,7 @@ import type {
   LocalDateString,
   UserProfile,
 } from '../../types/index.ts';
+import { resolveAssetUrl } from '../../utils/assetUrl.ts';
 import {
   getRecommendedArtifacts,
   getRecommendedLessons,
@@ -50,8 +52,8 @@ function getMatchedEpochLabels(
 }
 
 /**
- * Redaktionelle Museumsansicht mit Daily Challenge, Lektionsempfehlungen
- * und kuratierten Artefakten samt Unsicherheiten und Quellenangaben.
+ * Redaktionelle Museumsansicht mit Nachtblau-Gold Daily Challenge,
+ * Lektionsempfehlungen und kuratierten Artefakten samt Quellenbelegen.
  */
 export function MuseumView({
   profile,
@@ -78,7 +80,7 @@ export function MuseumView({
   return (
     <div className="w-full min-w-0 space-y-8">
       <header className="space-y-1.5">
-        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-bronze">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-bronze">
           Sammlung &amp; Übung
         </p>
         <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-ink">
@@ -92,24 +94,34 @@ export function MuseumView({
 
       <section
         aria-label="Daily Challenge"
-        className="rounded-2xl border border-hairline bg-surface p-5 shadow-[0_1px_2px_rgba(24,23,21,0.04)]"
+        className="overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_14px_34px_rgba(14,21,37,0.22)]"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-bronze">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-bright">
               Daily Challenge · 60 Sek.
             </p>
-            <h2 className="font-serif text-xl font-semibold leading-snug text-ink">
+            <h2 className="font-serif text-2xl font-semibold leading-snug text-paper md:text-3xl">
               Tägliche Kurzrunde
             </h2>
+            <div className="flex items-start gap-2.5 text-sm leading-relaxed text-paper/80">
+              <Flame
+                className="mt-0.5 h-4 w-4 shrink-0 text-gold-bright"
+                aria-hidden="true"
+              />
+              <p>
+                60 Sekunden gemischte Fragen aus den Lektionen – zählt für deinen
+                Streak.
+              </p>
+            </div>
           </div>
 
           <span
             className={[
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.08em]',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]',
               alreadyCompletedToday
-                ? 'border-bronze/40 bg-stone-subtle text-bronze'
-                : 'border-hairline bg-paper text-ink-muted',
+                ? 'border-gold/40 bg-gold/18 text-gold-bright'
+                : 'border-white/20 bg-white/10 text-paper/90',
             ].join(' ')}
           >
             {alreadyCompletedToday ? (
@@ -123,21 +135,10 @@ export function MuseumView({
           </span>
         </div>
 
-        <div className="mt-3 flex items-start gap-2.5 text-sm leading-relaxed text-ink-muted">
-          <Flame
-            className="mt-0.5 h-4 w-4 shrink-0 text-bronze"
-            aria-hidden="true"
-          />
-          <p>
-            60 Sekunden gemischte Fragen aus den Lektionen – zählt für deinen
-            Streak.
-          </p>
-        </div>
-
         <button
           type="button"
           onClick={onStartDailyChallenge}
-          className="mt-4 inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm font-medium text-paper transition-colors hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+          className="mt-5 inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-navy-deep shadow-[0_6px_18px_rgba(200,162,74,0.3)] transition-colors hover:bg-gold-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-bright sm:w-auto sm:min-w-64"
         >
           <span>
             {alreadyCompletedToday
@@ -150,7 +151,7 @@ export function MuseumView({
 
       <section aria-label="Für dich empfohlen" className="space-y-4">
         <div className="space-y-1">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-bronze">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-bronze">
             Empfehlung
           </p>
           <h2 className="font-serif text-2xl font-semibold leading-tight text-ink">
@@ -159,7 +160,7 @@ export function MuseumView({
           {recommendation.matchedByInterest ? (
             <p className="text-sm leading-relaxed text-ink-muted">
               Passend zu deinen Interessen:{' '}
-              <span className="font-medium text-ink">
+              <span className="font-semibold text-ink">
                 {matchedEpochLabels.join(', ')}
               </span>
               .
@@ -180,8 +181,10 @@ export function MuseumView({
             </p>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {recommendation.items.map((lesson) => {
+              const visual = EPOCH_VISUALS[lesson.epochId];
+              const motifUrl = resolveAssetUrl(visual.motifPath);
               const isCompleted = Object.hasOwn(
                 profile.progress.completedLessons,
                 lesson.id,
@@ -194,29 +197,39 @@ export function MuseumView({
                     onClick={() => {
                       onOpenLesson(lesson.id);
                     }}
-                    className="flex min-h-12 w-full min-w-0 flex-col gap-1.5 rounded-2xl border border-hairline bg-surface p-4 text-left shadow-[0_1px_2px_rgba(24,23,21,0.04)] transition-colors hover:border-bronze/50 hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+                    className="flex h-full min-h-12 w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-surface text-left shadow-[0_6px_20px_rgba(18,24,38,0.06)] transition-all hover:border-gold/60 hover:shadow-[0_10px_26px_rgba(18,24,38,0.1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                   >
-                    <span className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-bronze">
-                        {getEpochName(epochs, lesson.epochId)} ·{' '}
-                        {lesson.periodLabel} · {lesson.estimatedMinutes} Min.
-                      </span>
-                      <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted">
-                        {isCompleted ? 'Abgeschlossen' : 'Offen'}
-                      </span>
-                    </span>
-
-                    <span className="flex w-full min-w-0 items-center justify-between gap-3">
-                      <span className="min-w-0 flex-1 space-y-0.5">
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-full bg-gradient-to-r ${visual.bandClass}`}
+                    />
+                    <span className="flex w-full items-start gap-3.5 p-4">
+                      <img
+                        src={motifUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-14 w-20 shrink-0 rounded-xl border border-hairline/70 object-cover shadow-xs"
+                      />
+                      <span className="min-w-0 flex-1 space-y-1.5">
+                        <span className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] ${visual.badgeClass}`}
+                          >
+                            {getEpochName(epochs, lesson.epochId)}
+                          </span>
+                          <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                            {isCompleted ? 'Abgeschlossen' : 'Offen'}
+                          </span>
+                        </span>
                         <span className="block break-words font-serif text-lg font-semibold leading-snug text-ink">
                           {lesson.title}
                         </span>
-                        <span className="block break-words text-sm leading-relaxed text-ink-muted">
-                          {lesson.subtitle}
+                        <span className="block break-words text-xs leading-relaxed text-ink-muted">
+                          {lesson.periodLabel} · {lesson.estimatedMinutes} Min.
                         </span>
                       </span>
                       <ArrowRight
-                        className="h-4 w-4 shrink-0 text-ink-muted"
+                        className="mt-1 h-4 w-4 shrink-0 text-bronze"
                         aria-hidden="true"
                       />
                     </span>
@@ -230,7 +243,7 @@ export function MuseumView({
 
       <section aria-label="Artefakte" className="space-y-4">
         <div className="space-y-1">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-bronze">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-bronze">
             Exponate
           </p>
           <h2 className="font-serif text-2xl font-semibold leading-tight text-ink">
@@ -249,153 +262,174 @@ export function MuseumView({
             </p>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {orderedArtifacts.map((artifact) => {
+              const visual = EPOCH_VISUALS[artifact.epochId];
+              const motifUrl = resolveAssetUrl(visual.motifPath);
               const isInterestMatch = interestSet.has(artifact.epochId);
               const relatedLessonId = artifact.lessonId;
 
               return (
                 <article
                   key={artifact.id}
-                  className="space-y-4 rounded-2xl border border-hairline bg-surface p-5 shadow-[0_1px_2px_rgba(24,23,21,0.04)]"
+                  className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_8px_24px_rgba(18,24,38,0.07)]"
                 >
-                  <header className="space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-bronze">
-                        {getEpochName(epochs, artifact.epochId)} ·{' '}
-                        {artifact.dateLabel}
-                      </p>
-                      {isInterestMatch ? (
-                        <span className="rounded-full border border-bronze/30 bg-stone-subtle px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-bronze">
-                          Interesse
-                        </span>
+                  <div
+                    aria-hidden="true"
+                    className={`h-1.5 w-full bg-gradient-to-r ${visual.bandClass}`}
+                  />
+                  <div className="flex flex-1 flex-col space-y-4 p-5">
+                    <header className="flex items-start gap-4">
+                      <img
+                        src={motifUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-14 w-20 shrink-0 rounded-xl border border-hairline/70 object-cover shadow-xs"
+                      />
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] ${visual.badgeClass}`}
+                          >
+                            {getEpochName(epochs, artifact.epochId)} ·{' '}
+                            {artifact.dateLabel}
+                          </span>
+                          {isInterestMatch ? (
+                            <span className="rounded-full border border-gold/45 bg-gold-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-bronze">
+                              Interesse
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <h3 className="break-words font-serif text-2xl font-semibold leading-snug text-ink">
+                          {artifact.title}
+                        </h3>
+                        <p className="break-words text-sm leading-relaxed text-ink-muted">
+                          {artifact.subtitle}
+                        </p>
+                      </div>
+                    </header>
+
+                    <dl className="grid grid-cols-1 gap-x-4 gap-y-2.5 rounded-xl border border-hairline/80 bg-paper p-3.5 text-sm sm:grid-cols-2">
+                      <div className="min-w-0">
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">
+                          Datierung
+                        </dt>
+                        <dd className="break-words font-medium text-ink">
+                          {artifact.dateLabel}
+                        </dd>
+                      </div>
+
+                      <div className="min-w-0">
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">
+                          Material
+                        </dt>
+                        <dd className="break-words font-medium text-ink">
+                          {artifact.material}
+                        </dd>
+                      </div>
+
+                      {artifact.catalogRef ? (
+                        <div className="min-w-0">
+                          <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">
+                            Katalog
+                          </dt>
+                          <dd className="break-words font-medium text-ink">
+                            {artifact.catalogRef}
+                          </dd>
+                        </div>
                       ) : null}
-                    </div>
 
-                    <h3 className="break-words font-serif text-2xl font-semibold leading-snug text-ink">
-                      {artifact.title}
-                    </h3>
-                    <p className="break-words text-sm leading-relaxed text-ink-muted">
-                      {artifact.subtitle}
-                    </p>
-                  </header>
+                      {artifact.origin ? (
+                        <div className="min-w-0">
+                          <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">
+                            Herkunft
+                          </dt>
+                          <dd className="break-words font-medium text-ink">
+                            {artifact.origin}
+                          </dd>
+                        </div>
+                      ) : null}
+                    </dl>
 
-                  <dl className="grid grid-cols-1 gap-x-4 gap-y-2.5 border-y border-hairline py-3.5 text-sm sm:grid-cols-2">
-                    <div className="min-w-0">
-                      <dt className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
-                        Datierung
-                      </dt>
-                      <dd className="break-words font-medium text-ink">
-                        {artifact.dateLabel}
-                      </dd>
-                    </div>
-
-                    <div className="min-w-0">
-                      <dt className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
-                        Material
-                      </dt>
-                      <dd className="break-words font-medium text-ink">
-                        {artifact.material}
-                      </dd>
-                    </div>
-
-                    {artifact.catalogRef ? (
-                      <div className="min-w-0">
-                        <dt className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
-                          Katalog
-                        </dt>
-                        <dd className="break-words font-medium text-ink">
-                          {artifact.catalogRef}
-                        </dd>
-                      </div>
-                    ) : null}
-
-                    {artifact.origin ? (
-                      <div className="min-w-0">
-                        <dt className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
-                          Herkunft
-                        </dt>
-                        <dd className="break-words font-medium text-ink">
-                          {artifact.origin}
-                        </dd>
-                      </div>
-                    ) : null}
-                  </dl>
-
-                  <div className="space-y-3 text-sm leading-relaxed">
-                    <p className="break-words text-ink">
-                      {artifact.description}
-                    </p>
-                    <div className="space-y-1">
-                      <h4 className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">
-                        Historische Bedeutung
-                      </h4>
-                      <p className="break-words text-ink-muted">
-                        {artifact.historicalSignificance}
+                    <div className="space-y-3 text-sm leading-relaxed">
+                      <p className="break-words text-ink">
+                        {artifact.description}
                       </p>
+                      <div className="space-y-1">
+                        <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                          Historische Bedeutung
+                        </h4>
+                        <p className="break-words text-ink-muted">
+                          {artifact.historicalSignificance}
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  {artifact.uncertainty ? (
-                    <div className="space-y-1.5 rounded-xl border border-hairline bg-stone-subtle/70 p-4">
-                      <div className="flex items-center gap-2 text-bronze">
-                        <CircleAlert
+                    {artifact.uncertainty ? (
+                      <div className="space-y-1.5 rounded-xl border border-gold/40 bg-gold-soft/60 p-4">
+                        <div className="flex items-center gap-2 text-bronze">
+                          <CircleAlert
+                            className="h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+                            Historische Unsicherheit
+                          </h4>
+                        </div>
+                        <p className="break-words text-sm font-medium leading-relaxed text-ink">
+                          {artifact.uncertainty.summary}
+                        </p>
+                        {artifact.uncertainty.details ? (
+                          <p className="break-words text-sm leading-relaxed text-ink-muted">
+                            {artifact.uncertainty.details}
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {artifact.sources.length > 0 ? (
+                      <div className="space-y-2 border-t border-hairline pt-4">
+                        <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                          Quellen
+                        </h4>
+                        <ul className="space-y-2 text-sm leading-relaxed text-ink-muted">
+                          {artifact.sources.map((source) => (
+                            <li key={source.id} className="break-words">
+                              <span className="font-medium text-ink">
+                                {source.author}
+                              </span>
+                              :{' '}
+                              <cite className="italic text-ink">
+                                {source.title}
+                              </cite>
+                              {source.passage ? `, ${source.passage}` : ''}
+                              {source.yearOrPeriod
+                                ? ` (${source.yearOrPeriod})`
+                                : ''}
+                              {source.note ? ` — ${source.note}` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+
+                    {relatedLessonId ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onOpenLesson(relatedLessonId);
+                        }}
+                        className="mt-auto inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-navy/15 bg-navy px-4 py-3 text-sm font-medium text-gold-bright transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                      >
+                        <span>Zur zugehörigen Lektion</span>
+                        <ArrowRight
                           className="h-4 w-4 shrink-0"
                           aria-hidden="true"
                         />
-                        <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em]">
-                          Historische Unsicherheit
-                        </h4>
-                      </div>
-                      <p className="break-words text-sm font-medium leading-relaxed text-ink">
-                        {artifact.uncertainty.summary}
-                      </p>
-                      {artifact.uncertainty.details ? (
-                        <p className="break-words text-sm leading-relaxed text-ink-muted">
-                          {artifact.uncertainty.details}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  {artifact.sources.length > 0 ? (
-                    <div className="space-y-2 border-t border-hairline pt-4">
-                      <h4 className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">
-                        Quellen
-                      </h4>
-                      <ul className="space-y-2 text-sm leading-relaxed text-ink-muted">
-                        {artifact.sources.map((source) => (
-                          <li key={source.id} className="break-words">
-                            <span className="font-medium text-ink">
-                              {source.author}
-                            </span>
-                            : <cite className="italic text-ink">{source.title}</cite>
-                            {source.passage ? `, ${source.passage}` : ''}
-                            {source.yearOrPeriod
-                              ? ` (${source.yearOrPeriod})`
-                              : ''}
-                            {source.note ? ` — ${source.note}` : ''}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-
-                  {relatedLessonId ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onOpenLesson(relatedLessonId);
-                      }}
-                      className="inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-hairline bg-paper px-4 py-3 text-sm font-medium text-ink transition-colors hover:border-bronze/50 hover:bg-stone-subtle/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
-                    >
-                      <span>Zur zugehörigen Lektion</span>
-                      <ArrowRight
-                        className="h-4 w-4 shrink-0 text-bronze"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  ) : null}
+                      </button>
+                    ) : null}
+                  </div>
                 </article>
               );
             })}

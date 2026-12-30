@@ -1,55 +1,34 @@
-import { Clock, Compass, Globe, Landmark, User } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { NavLink } from 'react-router';
-
-interface TabItem {
-  to: string;
-  label: string;
-  icon: LucideIcon;
-  end?: boolean;
-}
-
-const TABS: readonly TabItem[] = [
-  { to: '/', label: 'Start', icon: Compass, end: true },
-  { to: '/timeline', label: 'Timeline', icon: Clock },
-  { to: '/voelker', label: 'Völker', icon: Globe },
-  { to: '/museum', label: 'Museum', icon: Landmark },
-  { to: '/profil', label: 'Profil', icon: User },
-];
+import { NAV_ITEMS } from './navItems.ts';
 
 export function BottomTabBar() {
   return (
     <nav
       aria-label="Hauptnavigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-paper/95 backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/25 bg-navy-deep/95 text-paper shadow-[0_-8px_28px_rgba(14,21,37,0.28)] backdrop-blur-md"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <div className="mx-auto flex w-full max-w-lg items-stretch justify-between px-1">
-        {TABS.map(({ to, label, icon: Icon, end }) => (
+      <div className="mx-auto flex w-full max-w-lg items-stretch justify-between gap-0.5 px-1.5 py-1.5">
+        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             className={({ isActive }) =>
               [
-                'relative flex min-h-14 min-w-12 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium tracking-[0.01em] transition-colors',
-                'focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-bronze',
-                isActive ? 'text-ink' : 'text-ink-muted hover:text-ink',
+                'relative flex min-h-14 min-w-12 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-1.5 text-[10.5px] font-medium tracking-[0.01em] transition-all',
+                'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold',
+                isActive
+                  ? 'bg-gold/18 text-gold-bright shadow-[inset_0_0_0_1px_rgba(200,162,74,0.35)]'
+                  : 'text-paper/70 hover:bg-white/5 hover:text-paper',
               ].join(' ')
             }
           >
             {({ isActive }) => (
               <>
-                <span
-                  aria-hidden="true"
-                  className={[
-                    'absolute top-0 h-0.5 w-8 rounded-full transition-colors',
-                    isActive ? 'bg-bronze' : 'bg-transparent',
-                  ].join(' ')}
-                />
                 <Icon
-                  className="h-5 w-5 shrink-0"
-                  strokeWidth={isActive ? 2.1 : 1.7}
+                  className="h-[19px] w-[19px] shrink-0"
+                  strokeWidth={isActive ? 2.2 : 1.75}
                   aria-hidden="true"
                 />
                 <span className="truncate">{label}</span>

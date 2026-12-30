@@ -8,6 +8,7 @@ import type { AiSettings } from '../../types/index.ts';
 import {
   AiChatDrawer,
   AiClientError,
+  AiHubView,
   AiSettingsPanel,
   buildSuggestedPrompts,
   buildSystemPrompt,
@@ -15,6 +16,7 @@ import {
   sendAiChatRequest,
   type AiChatContext,
 } from './index.ts';
+import type { Epoch, Lesson } from '../../types/index.ts';
 
 const BASE_CONTEXT: AiChatContext = {
   lessonTitle: 'Caesar am Rubikon',
@@ -757,5 +759,104 @@ describe('AiSettingsPanel', () => {
     expect(
       screen.getByText('Alle gespeicherten API-Keys wurden gelöscht.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('AiHubView', () => {
+  const sampleEpochs: readonly Epoch[] = [
+    {
+      id: 'antike',
+      name: 'Antike',
+      shortName: 'Antike',
+      periodLabel: '800 v. Chr.–500 n. Chr.',
+      startYear: -800,
+      endYear: 500,
+      summary: 'Mittelmeerraum',
+      order: 2,
+    },
+  ];
+
+  const sampleLessons: readonly Lesson[] = [
+    {
+      id: 'caesar-rubikon',
+      civilizationId: 'rom_republik',
+      epochId: 'antike',
+      themeId: 'rom',
+      orderInCivilization: 1,
+      title: 'Caesar und der Rubikon',
+      subtitle: 'Die Grenzüberschreitung 49 v. Chr.',
+      periodLabel: '49 v. Chr.',
+      estimatedMinutes: 6,
+      historicalFigure: {
+        name: 'Gaius Iulius Caesar',
+        role: 'Feldherr',
+        eraLabel: 'Späte Republik',
+      },
+      briefingCards: [],
+      questions: [],
+      sources: [],
+    },
+  ];
+
+  it('erlaubt Themenwechsel, zeigt das Zeitzeugen-Banner und sendet Antworten', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      createJsonResponse({
+        candidates: [{ content: { parts: [{ text: 'Antwort aus Rom.' }] } }],
+      }),
+    );
+    const onOpenSettings = vi.fn();
+
+    render(
+      <AiHubView
+        lessons={sampleLessons}
+        epochs={sampleEpochs}
+        aiSettings={createSettings()}
+        onOpenSettings={onOpenSettings}
+        fetchImpl={fetchMock}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Geschichte im Gespräch' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(EYEWITNESS_BANNER_TEXT)).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Gesprächsthema'), {
+      target: { value: 'caesar-rubikon' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Zeitzeugen-Chat' }));
+    expect(screen.getByText(EYEWITNESS_BANNER_TEXT)).toBeInTheDocument();
+
+    fireEvent.change(
+      screen.getByRole('textbox', { name: 'Nachricht an den KI-Begleiter' }),
+      { target: { value: 'Warum 49 v. Chr.?' } },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Nachricht senden' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Antwort aus Rom.')).toBeInTheDocument();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('zeigt fehlenden API-Key-Hinweis und öffnet KI-Einstellungen', () => {
+    const onOpenSettings = vi.fn();
+    render(
+      <AiHubView
+        lessons={sampleLessons}
+        epochs={sampleEpochs}
+        aiSettings={createSettings({
+          activeProvider: 'gemini',
+          gemini: { apiKey: '', modelId: DEFAULT_GEMINI_MODEL },
+        })}
+        onOpenSettings={onOpenSettings}
+      />,
+    );
+
+    expect(screen.getByText('Noch kein API-Key hinterlegt')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Zu den KI-Einstellungen' }),
+    );
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 });

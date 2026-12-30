@@ -27,7 +27,13 @@ export default defineConfig(({ mode }) => {
         : [
             VitePWA({
               registerType: 'prompt',
-              includeAssets: ['favicon.svg', 'icons/*.png'],
+              includeAssets: [
+                'favicon.svg',
+                'icons/icon-192.png',
+                'icons/icon-512.png',
+                'icons/icon-512-maskable.png',
+                'icons/apple-touch-icon.png',
+              ],
               manifest: {
                 name: 'Chronos – Geschichte lernen',
                 short_name: 'Chronos',
@@ -36,8 +42,8 @@ export default defineConfig(({ mode }) => {
                 lang: 'de',
                 display: 'standalone',
                 orientation: 'portrait',
-                theme_color: '#FBF9F5',
-                background_color: '#FBF9F5',
+                theme_color: '#0E1525',
+                background_color: '#0E1525',
                 icons: [
                   {
                     src: 'icons/icon-192.png',
@@ -61,6 +67,7 @@ export default defineConfig(({ mode }) => {
               },
               workbox: {
                 globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+                globIgnores: ['icons/chronos-source.png'],
                 cleanupOutdatedCaches: true,
                 runtimeCaching: [
                   {

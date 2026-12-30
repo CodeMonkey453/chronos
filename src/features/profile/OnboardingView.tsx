@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Check } from 'lucide-react';
 import type { Epoch, EpochId, ProfileIconId } from '../../types/index.ts';
+import { resolveAssetUrl } from '../../utils/assetUrl.ts';
 import { PROFILE_ICON_OPTIONS } from './profileIcons.ts';
 import {
   DAILY_GOAL_XP_OPTIONS,
@@ -34,6 +35,7 @@ export function OnboardingView({
   const [dailyGoalXp, setDailyGoalXp] = useState<number>(DEFAULT_DAILY_GOAL_XP);
 
   const sortedEpochs = [...epochs].sort((a, b) => a.order - b.order);
+  const iconUrl = resolveAssetUrl('icons/icon-192.png');
 
   const toggleInterest = (epochId: EpochId) => {
     setInterests((prev) =>
@@ -61,12 +63,19 @@ export function OnboardingView({
 
   return (
     <div className="min-h-dvh w-full overflow-x-clip bg-paper text-ink">
-      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 py-8">
+      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 py-8">
         <header className="flex items-center justify-between border-b border-hairline pb-4">
-          <span className="font-serif text-xl font-semibold tracking-tight text-ink">
-            Chronos
-          </span>
-          <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+          <div className="flex items-center gap-3">
+            <img
+              src={iconUrl}
+              alt="Chronos Icon"
+              className="h-9 w-9 shrink-0 rounded-xl border border-gold/40 shadow-sm"
+            />
+            <span className="font-serif text-xl font-semibold tracking-tight text-ink">
+              Chronos
+            </span>
+          </div>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze">
             Einführung
           </span>
         </header>
@@ -77,26 +86,36 @@ export function OnboardingView({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: 'easeOut' }}
-            className="flex flex-1 flex-col justify-between py-10"
+            className="flex flex-1 flex-col justify-between py-8"
           >
-            <div className="space-y-8">
-              <div className="space-y-4">
-                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-bronze">
-                  Lokal &amp; ohne Konto
-                </p>
-                <h1 className="font-serif text-4xl font-semibold leading-[1.12] tracking-tight text-ink">
-                  Geschichte verstehen, Schritt für Schritt.
-                </h1>
-                <p className="max-w-prose text-base leading-relaxed text-ink-muted">
+            <div className="space-y-6">
+              <div className="overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_16px_38px_rgba(14,21,37,0.22)] md:p-8">
+                <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+                  <img
+                    src={iconUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-20 w-20 shrink-0 rounded-2xl border border-gold/45 shadow-[0_8px_22px_rgba(0,0,0,0.4)]"
+                  />
+                  <div className="space-y-2.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">
+                      Lokal &amp; ohne Konto
+                    </p>
+                    <h1 className="font-serif text-3xl font-semibold leading-[1.12] tracking-tight text-paper md:text-4xl">
+                      Geschichte verstehen, Schritt für Schritt.
+                    </h1>
+                  </div>
+                </div>
+                <p className="mt-5 max-w-prose text-sm leading-relaxed text-paper/80 md:text-base">
                   Chronos begleitet dich in ruhigen Lektionen von der
                   Frühgeschichte bis ins 20. Jahrhundert. Dein Fortschritt
                   bleibt vollständig auf diesem Gerät.
                 </p>
               </div>
 
-              <dl className="divide-y divide-hairline border-y border-hairline">
+              <dl className="divide-y divide-hairline rounded-2xl border border-hairline bg-surface px-5 shadow-[0_4px_16px_rgba(18,24,38,0.05)]">
                 <div className="flex items-baseline justify-between gap-4 py-3.5">
-                  <dt className="text-sm font-medium text-ink">
+                  <dt className="text-sm font-semibold text-ink">
                     Ohne Passwort
                   </dt>
                   <dd className="text-right text-sm text-ink-muted">
@@ -104,7 +123,7 @@ export function OnboardingView({
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-3.5">
-                  <dt className="text-sm font-medium text-ink">
+                  <dt className="text-sm font-semibold text-ink">
                     Lokaler Speicher
                   </dt>
                   <dd className="text-right text-sm text-ink-muted">
@@ -112,7 +131,7 @@ export function OnboardingView({
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-3.5">
-                  <dt className="text-sm font-medium text-ink">
+                  <dt className="text-sm font-semibold text-ink">
                     Mehrere Profile
                   </dt>
                   <dd className="text-right text-sm text-ink-muted">
@@ -122,18 +141,18 @@ export function OnboardingView({
               </dl>
             </div>
 
-            <div className="mt-10 space-y-3">
+            <div className="mt-8 space-y-3">
               <button
                 type="button"
                 onClick={() => setStep('personal')}
-                className="flex min-h-12 w-full items-center justify-center rounded-xl bg-ink px-5 py-3 text-sm font-medium text-paper transition-colors hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+                className="flex min-h-12 w-full items-center justify-center rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-gold-bright shadow-[0_8px_20px_rgba(14,21,37,0.2)] transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 Persönliches Profil anlegen
               </button>
               <button
                 type="button"
                 onClick={onContinueAsGuest}
-                className="flex min-h-12 w-full items-center justify-center rounded-xl border border-hairline bg-surface px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-stone-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+                className="flex min-h-12 w-full items-center justify-center rounded-xl border border-hairline bg-surface px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-gold/50 hover:bg-stone-subtle/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 Als Gast starten
               </button>

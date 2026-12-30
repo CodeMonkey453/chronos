@@ -1,3 +1,4 @@
+export { resolveAssetUrl } from './assetUrl.ts';
 export { createId } from './id.ts';
 export {
   addHistoricalYears,

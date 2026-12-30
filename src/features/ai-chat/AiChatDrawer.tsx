@@ -210,27 +210,27 @@ function AiChatDrawerSheet({
         aria-modal="true"
         aria-labelledby={titleId}
         style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
-        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-x-clip rounded-t-3xl border border-b-0 border-hairline bg-paper text-ink shadow-xl"
+        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-b-0 border-gold/30 bg-paper text-ink shadow-[0_-12px_40px_rgba(14,21,37,0.3)]"
       >
         {/* Griff & Kopfbereich */}
-        <div className="shrink-0 border-b border-hairline px-5 pt-2.5 pb-3.5">
+        <div className="shrink-0 border-b border-gold/25 bg-gradient-to-br from-navy-deep via-navy to-navy-soft px-5 pt-2.5 pb-4 text-paper">
           <div
             aria-hidden="true"
-            className="mx-auto mb-3 h-1 w-10 rounded-full bg-hairline"
+            className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25"
           />
 
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-bright">
                 {context.periodLabel}
               </p>
               <h2
                 id={titleId}
-                className="mt-0.5 truncate font-serif text-xl font-semibold leading-tight tracking-tight text-ink"
+                className="mt-0.5 truncate font-serif text-xl font-semibold leading-tight tracking-tight text-paper"
               >
                 {context.lessonTitle}
               </h2>
-              <p className="mt-1 truncate text-xs text-ink-muted">
+              <p className="mt-1 truncate text-xs text-paper/65">
                 {providerSummary}
               </p>
             </div>
@@ -239,7 +239,7 @@ function AiChatDrawerSheet({
               type="button"
               onClick={onClose}
               aria-label="Chat schließen"
-              className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border border-hairline bg-surface text-ink transition-colors hover:bg-stone-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+              className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-paper transition-colors hover:bg-white/16 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               <X className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
             </button>
@@ -249,18 +249,18 @@ function AiChatDrawerSheet({
           <div
             role="group"
             aria-label="Chat-Modus"
-            className="mt-3.5 grid grid-cols-2 gap-1.5 rounded-xl border border-hairline bg-stone-subtle p-1"
+            className="mt-3.5 grid grid-cols-2 gap-1.5 rounded-xl border border-white/12 bg-white/8 p-1"
           >
             <button
               type="button"
               aria-pressed={mode === 'explain'}
               onClick={() => handleModeChange('explain')}
               className={[
-                'min-h-12 rounded-lg px-2.5 py-2 text-center text-sm font-medium leading-tight transition-colors',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze',
+                'min-h-12 rounded-lg px-2.5 py-2 text-center text-sm font-semibold leading-tight transition-colors',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
                 mode === 'explain'
-                  ? 'bg-surface text-ink shadow-xs'
-                  : 'text-ink-muted hover:text-ink',
+                  ? 'bg-gold text-navy-deep shadow-xs'
+                  : 'text-paper/80 hover:text-paper',
               ].join(' ')}
             >
               Erklär mir das
@@ -270,11 +270,11 @@ function AiChatDrawerSheet({
               aria-pressed={mode === 'eyewitness'}
               onClick={() => handleModeChange('eyewitness')}
               className={[
-                'min-h-12 rounded-lg px-2.5 py-2 text-center text-sm font-medium leading-tight transition-colors',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze',
+                'min-h-12 rounded-lg px-2.5 py-2 text-center text-sm font-semibold leading-tight transition-colors',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
                 mode === 'eyewitness'
-                  ? 'bg-surface text-ink shadow-xs'
-                  : 'text-ink-muted hover:text-ink',
+                  ? 'bg-gold text-navy-deep shadow-xs'
+                  : 'text-paper/80 hover:text-paper',
               ].join(' ')}
             >
               Zeitzeugen-Chat

@@ -71,6 +71,9 @@ describe('PwaUpdateBanner', () => {
     expect(
       screen.getByText('Chronos ist jetzt auch offline verfügbar.'),
     ).toBeInTheDocument();
+    expect(screen.getByRole('status').getAttribute('style') ?? '').toContain(
+      'top:',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Hinweis schließen' }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();

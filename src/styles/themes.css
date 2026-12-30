@@ -1,75 +1,75 @@
 /*
  * Dynamische Lektions-Themes (strikt gekapselt).
  * Diese Variablen gelten AUSSCHLIESSLICH innerhalb von .lesson-theme-scope[data-theme="..."].
- * Die 5 Haupttabs bleiben davon vollständig unberührt.
+ * Die Haupttabs behalten das zentrale Museum-&-Nachtblau-Gold-System.
  */
 
 .lesson-theme-scope[data-theme='rom'] {
-  --lesson-bg: #faf6f0;
-  --lesson-surface: #fffdf9;
-  --lesson-surface-muted: #f2ebe1;
-  --lesson-ink: #1e1917;
-  --lesson-ink-muted: #62564e;
-  --lesson-accent: #8c2d25;
+  --lesson-bg: #f6efe6;
+  --lesson-surface: #fffcf7;
+  --lesson-surface-muted: #eee3d5;
+  --lesson-ink: #1b1513;
+  --lesson-ink-muted: #5e4f46;
+  --lesson-accent: #82221b;
   --lesson-accent-ink: #ffffff;
-  --lesson-accent-soft: #f4e4e1;
-  --lesson-border: #e4d9cc;
-  --lesson-badge-bg: #efe3d8;
-  --lesson-badge-ink: #6e241e;
+  --lesson-accent-soft: #f5deda;
+  --lesson-border: #ddcbbb;
+  --lesson-badge-bg: #edd7ce;
+  --lesson-badge-ink: #671b16;
 }
 
 .lesson-theme-scope[data-theme='aegypten'] {
-  --lesson-bg: #faf5e8;
-  --lesson-surface: #fffcf4;
-  --lesson-surface-muted: #f1e8d2;
-  --lesson-ink: #1d1b16;
-  --lesson-ink-muted: #5c5646;
-  --lesson-accent: #1e4d6b;
+  --lesson-bg: #f6eedb;
+  --lesson-surface: #fffbf0;
+  --lesson-surface-muted: #ece0c2;
+  --lesson-ink: #181611;
+  --lesson-ink-muted: #574f3d;
+  --lesson-accent: #14496a;
   --lesson-accent-ink: #ffffff;
-  --lesson-accent-soft: #e2edf3;
-  --lesson-border: #e3d7b9;
-  --lesson-badge-bg: #f3e4c3;
-  --lesson-badge-ink: #805214;
+  --lesson-accent-soft: #dae9f2;
+  --lesson-border: #d9c9a3;
+  --lesson-badge-bg: #f2dfb3;
+  --lesson-badge-ink: #6e460c;
 }
 
 .lesson-theme-scope[data-theme='mittelalter'] {
-  --lesson-bg: #f8f4ea;
-  --lesson-surface: #fffdf8;
-  --lesson-surface-muted: #eee7d7;
-  --lesson-ink: #1a1c20;
-  --lesson-ink-muted: #52565e;
-  --lesson-accent: #23395d;
+  --lesson-bg: #f3ede0;
+  --lesson-surface: #fffcf5;
+  --lesson-surface-muted: #e6dcc7;
+  --lesson-ink: #131924;
+  --lesson-ink-muted: #4b5362;
+  --lesson-accent: #1c355c;
   --lesson-accent-ink: #ffffff;
-  --lesson-accent-soft: #e4eaf3;
-  --lesson-border: #ddd5c3;
-  --lesson-badge-bg: #e1eae6;
-  --lesson-badge-ink: #243e33;
+  --lesson-accent-soft: #dde6f4;
+  --lesson-border: #d2c6ae;
+  --lesson-badge-bg: #d9e7e0;
+  --lesson-badge-ink: #1c3d30;
 }
 
 .lesson-theme-scope[data-theme='neuzeit'] {
-  --lesson-bg: #f7f5f0;
-  --lesson-surface: #ffffff;
-  --lesson-surface-muted: #ede8df;
-  --lesson-ink: #1c1a17;
-  --lesson-ink-muted: #5a534a;
-  --lesson-accent: #1f3a52;
+  --lesson-bg: #f2f1eb;
+  --lesson-surface: #fffefb;
+  --lesson-surface-muted: #e6e2d6;
+  --lesson-ink: #141a1d;
+  --lesson-ink-muted: #4e565c;
+  --lesson-accent: #164b54;
   --lesson-accent-ink: #ffffff;
-  --lesson-accent-soft: #e3eaf0;
-  --lesson-border: #ded7cb;
-  --lesson-badge-bg: #efe6dc;
-  --lesson-badge-ink: #5a3c27;
+  --lesson-accent-soft: #d9ebed;
+  --lesson-border: #d0cabd;
+  --lesson-badge-bg: #eee1d2;
+  --lesson-badge-ink: #57361e;
 }
 
 .lesson-theme-scope[data-theme='moderne'] {
-  --lesson-bg: #f4f5f6;
-  --lesson-surface: #ffffff;
-  --lesson-surface-muted: #e8eaed;
-  --lesson-ink: #171b20;
-  --lesson-ink-muted: #525a64;
-  --lesson-accent: #26323d;
-  --lesson-accent-ink: #ffffff;
-  --lesson-accent-soft: #e4e8ec;
-  --lesson-border: #d8dde3;
-  --lesson-badge-bg: #f5e5e4;
-  --lesson-badge-ink: #8f2824;
+  --lesson-bg: #eef0f4;
+  --lesson-surface: #fcfdff;
+  --lesson-surface-muted: #e0e4ec;
+  --lesson-ink: #0f172a;
+  --lesson-ink-muted: #475569;
+  --lesson-accent: #1e293b;
+  --lesson-accent-ink: #f6f2ea;
+  --lesson-accent-soft: #e2e8f0;
+  --lesson-border: #cbd5e1;
+  --lesson-badge-bg: #f6e0df;
+  --lesson-badge-ink: #8b201c;
 }

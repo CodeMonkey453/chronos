@@ -1,0 +1,534 @@
+import {
+  AlertTriangle,
+  BookOpen,
+  History,
+  Loader2,
+  RotateCcw,
+  Send,
+  Settings,
+  Sparkles,
+} from 'lucide-react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
+import {
+  DEFAULT_GEMINI_MODEL,
+  DEFAULT_OPENROUTER_MODEL,
+} from '../../storage/index.ts';
+import type { AiSettings, Epoch, Lesson } from '../../types/index.ts';
+import { createId } from '../../utils/id.ts';
+import { AiClientError, sendAiChatRequest } from './aiClient.ts';
+import {
+  buildSuggestedPrompts,
+  EYEWITNESS_BANNER_TEXT,
+} from './prompts.ts';
+import type { AiChatContext, AiChatMessage, AiChatMode } from './types.ts';
+
+export interface AiHubViewProps {
+  lessons: readonly Lesson[];
+  epochs: readonly Epoch[];
+  aiSettings: AiSettings;
+  onOpenSettings: () => void;
+  fetchImpl?: typeof fetch;
+}
+
+const GENERAL_TOPIC_ID = '__allgemein__';
+
+const GENERAL_CONTEXT: AiChatContext = {
+  lessonTitle: 'Weltgeschichte im Überblick',
+  periodLabel: 'Frühgeschichte bis 20. Jahrhundert',
+  explanation:
+    'Beantworte allgemeine historische Fragen sachlich, auf Deutsch, mit klaren Zeiteinordnungen und ehrlichem Hinweis auf Forschungsunsicherheiten.',
+};
+
+function buildContextFromLesson(lesson: Lesson): AiChatContext {
+  const sourcesSummary =
+    lesson.sources.length > 0
+      ? lesson.sources
+          .map((source) =>
+            [source.author, source.title, source.passage]
+              .filter(Boolean)
+              .join(', '),
+          )
+          .join('; ')
+      : undefined;
+
+  const uncertaintyNotes = lesson.briefingCards
+    .map((card) => card.uncertainty?.summary)
+    .filter((summary): summary is string => Boolean(summary));
+
+  return {
+    lessonTitle: lesson.title,
+    periodLabel: lesson.periodLabel,
+    historicalFigure: lesson.historicalFigure,
+    cardTitle: lesson.subtitle,
+    explanation: lesson.briefingCards
+      .map((card) => card.keyTakeaway)
+      .filter(Boolean)
+      .join(' '),
+    uncertaintySummary:
+      uncertaintyNotes.length > 0 ? uncertaintyNotes.join(' ') : undefined,
+    sourcesSummary,
+  };
+}
+
+function getActiveProviderSummary(settings: AiSettings): {
+  providerLabel: string;
+  modelId: string;
+  hasKey: boolean;
+} {
+  if (settings.activeProvider === 'openrouter') {
+    return {
+      providerLabel: 'OpenRouter',
+      modelId: settings.openrouter.modelId.trim() || DEFAULT_OPENROUTER_MODEL,
+      hasKey: settings.openrouter.apiKey.trim().length > 0,
+    };
+  }
+  return {
+    providerLabel: 'Google Gemini',
+    modelId: settings.gemini.modelId.trim() || DEFAULT_GEMINI_MODEL,
+    hasKey: settings.gemini.apiKey.trim().length > 0,
+  };
+}
+
+/**
+ * Eigenständige KI-Seite im Homescreen (/ki) mit Themenwahl,
+ * „Erklär mir das“ und „Zeitzeugen-Chat“.
+ */
+export function AiHubView({
+  lessons,
+  epochs,
+  aiSettings,
+  onOpenSettings,
+  fetchImpl,
+}: AiHubViewProps) {
+  const [selectedTopicId, setSelectedTopicId] =
+    useState<string>(GENERAL_TOPIC_ID);
+  const [mode, setMode] = useState<AiChatMode>('explain');
+  const [messages, setMessages] = useState<AiChatMessage[]>([]);
+  const [draft, setDraft] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorState, setErrorState] = useState<{
+    message: string;
+    showSettingsAction: boolean;
+  } | null>(null);
+
+  const abortRef = useRef<AbortController | null>(null);
+  const endRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
+  }, [messages.length, isLoading]);
+
+  const selectedLesson = useMemo(
+    () => lessons.find((lesson) => lesson.id === selectedTopicId) ?? null,
+    [lessons, selectedTopicId],
+  );
+
+  const context = useMemo<AiChatContext>(
+    () =>
+      selectedLesson
+        ? buildContextFromLesson(selectedLesson)
+        : GENERAL_CONTEXT,
+    [selectedLesson],
+  );
+
+  const suggestedPrompts = useMemo(
+    () => buildSuggestedPrompts(mode, context),
+    [mode, context],
+  );
+
+  const providerSummary = useMemo(
+    () => getActiveProviderSummary(aiSettings),
+    [aiSettings],
+  );
+
+  const resetConversation = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setMessages([]);
+    setIsLoading(false);
+    setErrorState(null);
+  };
+
+  const handleSelectTopic = (topicId: string) => {
+    if (topicId === selectedTopicId) {
+      return;
+    }
+    setSelectedTopicId(topicId);
+    resetConversation();
+  };
+
+  const handleModeChange = (nextMode: AiChatMode) => {
+    if (nextMode === mode) {
+      return;
+    }
+    setMode(nextMode);
+    resetConversation();
+  };
+
+  const sendMessage = async (rawText: string) => {
+    const trimmed = rawText.trim();
+    if (trimmed.length === 0 || isLoading) {
+      return;
+    }
+
+    const userMessage: AiChatMessage = {
+      id: createId('msg'),
+      role: 'user',
+      content: trimmed,
+      createdAt: new Date().toISOString(),
+    };
+
+    const nextHistory = [...messages, userMessage];
+    setMessages(nextHistory);
+    setDraft('');
+    setErrorState(null);
+    setIsLoading(true);
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const reply = await sendAiChatRequest({
+        settings: aiSettings,
+        mode,
+        context,
+        messages: nextHistory.map((item) => ({
+          role: item.role,
+          content: item.content,
+        })),
+        fetchImpl,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      const assistantMessage: AiChatMessage = {
+        id: createId('msg'),
+        role: 'assistant',
+        content: reply,
+        createdAt: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error) {
+      if (controller.signal.aborted) {
+        return;
+      }
+      if (error instanceof AiClientError) {
+        setErrorState({
+          message: error.message,
+          showSettingsAction:
+            error.code === 'missing_key' || error.code === 'unauthorized',
+        });
+      } else {
+        setErrorState({
+          message:
+            'Die Anfrage konnte nicht verarbeitet werden. Bitte versuche es später erneut.',
+          showSettingsAction: false,
+        });
+      }
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void sendMessage(draft);
+  };
+
+  const getEpochName = (epochId: string): string =>
+    epochs.find((epoch) => epoch.id === epochId)?.shortName ?? epochId;
+
+  return (
+    <div className="w-full min-w-0 space-y-6">
+      <section className="overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_14px_36px_rgba(14,21,37,0.2)]">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-bright">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>KI-Begleiter</span>
+            </p>
+            <h1 className="break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-paper">
+              Geschichte im Gespräch
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-paper/75">
+              Stelle Rückfragen zu Epochen, Quellen oder einzelnen Lektionen — oder wechsle in die klar markierte Zeitzeugen-Perspektive.
+            </p>
+          </div>
+
+          <div className="flex flex-col items-start gap-2.5 sm:items-end">
+            <span
+              className={[
+                'inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium',
+                providerSummary.hasKey
+                  ? 'border-gold/40 bg-gold/15 text-gold-bright'
+                  : 'border-white/20 bg-white/10 text-paper/85',
+              ].join(' ')}
+            >
+              {providerSummary.providerLabel} ·{' '}
+              {providerSummary.hasKey ? 'Bereit' : 'Key fehlt'}
+            </span>
+            <p className="text-[11px] text-paper/55">
+              Modell: {providerSummary.modelId}
+            </p>
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-gold/35 bg-white/8 px-4 text-xs font-medium text-gold-bright transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>KI-Einstellungen</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <aside className="space-y-4">
+          <div className="rounded-2xl border border-hairline bg-surface p-4 shadow-[0_2px_10px_rgba(18,24,38,0.05)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze">
+              Modus
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                aria-pressed={mode === 'explain'}
+                onClick={() => handleModeChange('explain')}
+                className={[
+                  'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors',
+                  mode === 'explain'
+                    ? 'border-navy bg-navy text-gold-bright'
+                    : 'border-hairline bg-paper text-ink hover:bg-stone-subtle',
+                ].join(' ')}
+              >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Erklär mir das</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={mode === 'eyewitness'}
+                onClick={() => handleModeChange('eyewitness')}
+                className={[
+                  'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors',
+                  mode === 'eyewitness'
+                    ? 'border-navy bg-navy text-gold-bright'
+                    : 'border-hairline bg-paper text-ink hover:bg-stone-subtle',
+                ].join(' ')}
+              >
+                <History className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Zeitzeugen-Chat</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-hairline bg-surface p-4 shadow-[0_2px_10px_rgba(18,24,38,0.05)]">
+            <label
+              htmlFor="ai-hub-topic"
+              className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze"
+            >
+              Gesprächsthema
+            </label>
+            <select
+              id="ai-hub-topic"
+              value={selectedTopicId}
+              onChange={(event) => handleSelectTopic(event.target.value)}
+              className="chronos-select mt-2.5 min-h-12 w-full rounded-xl border border-hairline bg-paper px-3.5 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              <option value={GENERAL_TOPIC_ID}>
+                Allgemeine Weltgeschichte
+              </option>
+              {lessons.map((lesson) => (
+                <option key={lesson.id} value={lesson.id}>
+                  {lesson.title} ({getEpochName(lesson.epochId)})
+                </option>
+              ))}
+            </select>
+
+            <div className="mt-3 rounded-xl border border-hairline/80 bg-paper p-3">
+              <p className="text-xs font-semibold text-ink">
+                {context.lessonTitle}
+              </p>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                {context.periodLabel}
+                {context.historicalFigure
+                  ? ` · ${context.historicalFigure.name}`
+                  : ''}
+              </p>
+            </div>
+          </div>
+        </aside>
+
+        <section
+          aria-label="KI-Gespräch"
+          className="flex min-h-[28rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_4px_18px_rgba(18,24,38,0.06)]"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-hairline bg-paper/70 px-4 py-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-ink">
+                {mode === 'explain' ? 'Erklärung & Kontext' : 'Zeitzeugen-Chat'}
+              </p>
+              <p className="truncate text-xs text-ink-muted">
+                {context.lessonTitle}
+              </p>
+            </div>
+            {messages.length > 0 ? (
+              <button
+                type="button"
+                onClick={resetConversation}
+                className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Neu</span>
+              </button>
+            ) : null}
+          </div>
+
+          {mode === 'eyewitness' ? (
+            <div
+              role="note"
+              className="flex items-start gap-2.5 border-b border-gold/40 bg-gold-soft px-4 py-2.5 text-xs font-medium text-[#5C3F12]"
+            >
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-bronze"
+                aria-hidden="true"
+              />
+              <span>{EYEWITNESS_BANNER_TEXT}</span>
+            </div>
+          ) : null}
+
+          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+            {!providerSummary.hasKey && messages.length === 0 ? (
+              <div className="rounded-xl border border-gold/40 bg-gold-soft/75 p-4 text-sm text-ink">
+                <p className="font-medium">Noch kein API-Key hinterlegt</p>
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  Trage deinen Google-Gemini- oder OpenRouter-Schlüssel lokal unter{' '}
+                  <strong>Profil → KI-Einstellungen</strong> ein. Keys bleiben ausschließlich auf diesem Gerät gespeichert.
+                </p>
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-4 text-xs font-semibold text-gold-bright transition-colors hover:bg-navy-soft"
+                >
+                  <Settings className="h-4 w-4" aria-hidden="true" />
+                  <span>Zu den KI-Einstellungen</span>
+                </button>
+              </div>
+            ) : null}
+
+            {messages.length === 0 ? (
+              <div className="space-y-2.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                  Vorgeschlagene Fragen
+                </p>
+                <div className="flex flex-col gap-2">
+                  {suggestedPrompts.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => void sendMessage(prompt)}
+                      className="min-h-12 rounded-xl border border-hairline bg-paper px-4 py-2.5 text-left text-sm leading-snug text-ink transition-colors hover:border-gold/60 hover:bg-gold-soft/40 disabled:opacity-50"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              messages.map((message) => (
+                <div
+                  key={message.id}
+                  className={[
+                    'flex',
+                    message.role === 'user' ? 'justify-end' : 'justify-start',
+                  ].join(' ')}
+                >
+                  <div
+                    className={[
+                      'max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed',
+                      message.role === 'user'
+                        ? 'bg-navy text-paper'
+                        : 'border border-hairline bg-paper text-ink',
+                    ].join(' ')}
+                  >
+                    {message.content}
+                  </div>
+                </div>
+              ))
+            )}
+
+            {isLoading ? (
+              <div className="flex items-center gap-2 text-xs text-ink-muted">
+                <Loader2 className="h-4 w-4 animate-spin text-bronze" aria-hidden="true" />
+                <span>Antwort wird erstellt …</span>
+              </div>
+            ) : null}
+
+            {errorState ? (
+              <div
+                role="alert"
+                className="space-y-2.5 rounded-xl border border-[#C68E88] bg-[#FAEDEB] p-3.5 text-xs leading-relaxed text-[#6E1F1A]"
+              >
+                <p>{errorState.message}</p>
+                {errorState.showSettingsAction ? (
+                  <button
+                    type="button"
+                    onClick={onOpenSettings}
+                    className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#B5746E] bg-white px-3.5 text-xs font-semibold text-[#6E1F1A]"
+                  >
+                    <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Zu den KI-Einstellungen</span>
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div ref={endRef} />
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="flex items-center gap-2 border-t border-hairline bg-paper/70 p-3"
+          >
+            <input
+              type="text"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Frage stellen …"
+              aria-label="Nachricht an den KI-Begleiter"
+              className="min-h-12 min-w-0 flex-1 rounded-xl border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-ink-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            />
+            <button
+              type="submit"
+              disabled={isLoading || draft.trim().length === 0}
+              aria-label="Nachricht senden"
+              className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl bg-navy px-4 text-gold-bright transition-colors hover:bg-navy-soft disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  );
+}

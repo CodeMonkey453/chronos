@@ -8,7 +8,8 @@ export interface PwaUpdateBannerProps {
 }
 
 /**
- * Dezenter redaktioneller Update- und Offline-Hinweis für `registerType: 'prompt'`.
+ * Dezenter Update- und Offline-Hinweis am oberen Rand, damit im Onboarding
+ * und in den Haupttabs keine unteren Bedienelemente überdeckt werden.
  */
 export function PwaUpdateBanner({
   registerSwFn = registerSW,
@@ -56,11 +57,11 @@ export function PwaUpdateBanner({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-x-0 z-50 mx-auto w-full max-w-lg px-4"
-      style={{ bottom: 'calc(4.75rem + env(safe-area-inset-bottom))' }}
+      className="fixed inset-x-0 z-50 mx-auto w-full max-w-xl px-4"
+      style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface/98 px-4 py-3 text-ink shadow-[0_6px_24px_rgba(24,23,21,0.12)] backdrop-blur-md">
-        <p className="min-w-0 flex-1 text-sm leading-snug text-ink">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-navy-deep/95 px-4 py-3 text-paper shadow-[0_10px_30px_rgba(14,21,37,0.35)] backdrop-blur-md">
+        <p className="min-w-0 flex-1 text-sm leading-snug text-paper">
           {needRefresh
             ? 'Eine neue Version von Chronos ist verfügbar.'
             : 'Chronos ist jetzt auch offline verfügbar.'}
@@ -72,14 +73,14 @@ export function PwaUpdateBanner({
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-hairline bg-paper px-3.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 px-3.5 text-sm font-medium text-paper/85 transition-colors hover:bg-white/10 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 Später
               </button>
               <button
                 type="button"
                 onClick={handleUpdate}
-                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-gold px-4 text-sm font-semibold text-navy-deep transition-colors hover:bg-gold-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-bright"
               >
                 <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Aktualisieren</span>
@@ -90,7 +91,7 @@ export function PwaUpdateBanner({
               type="button"
               onClick={handleDismiss}
               aria-label="Hinweis schließen"
-              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-paper px-3.5 text-sm font-medium text-ink transition-colors hover:bg-stone-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-gold/35 bg-gold/15 px-3.5 text-sm font-medium text-gold-bright transition-colors hover:bg-gold/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               <span>Verstanden</span>
               <X className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -45,13 +45,43 @@ function seedOnboardedState(overrides?: {
   return state;
 }
 
+function mockMatchMedia(isDesktop: boolean): () => void {
+  const originalMatchMedia = window.matchMedia;
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: vi.fn((query: string) => ({
+      matches: isDesktop && query.includes('768px'),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+  return () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: originalMatchMedia,
+    });
+  };
+}
+
 describe('App Integration (Phase 2)', () => {
+  let restoreMatchMedia: (() => void) | null = null;
+
   beforeEach(() => {
     localStorage.clear();
     window.location.hash = '#/';
+    restoreMatchMedia = mockMatchMedia(false);
   });
 
   afterEach(() => {
+    restoreMatchMedia?.();
+    restoreMatchMedia = null;
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -76,7 +106,7 @@ describe('App Integration (Phase 2)', () => {
       'env(safe-area-inset-bottom)',
     );
 
-    const tabLabels = ['Start', 'Timeline', 'Völker', 'Museum', 'Profil'];
+    const tabLabels = ['Start', 'Timeline', 'Völker', 'Museum', 'KI', 'Profil'];
     for (const label of tabLabels) {
       const link = screen.getByRole('link', { name: label });
       expect(link).toBeInTheDocument();
@@ -120,7 +150,7 @@ describe('App Integration (Phase 2)', () => {
     expect(activeProfile?.progress.dailyGoalXp).toBe(80);
   });
 
-  it('verdrahtet alle 5 Tabs (Timeline, Völker, Museum, Profil inkl. KI-Einstellungen)', () => {
+  it('verdrahtet alle 6 Tabs (Timeline, Völker, Museum, KI, Profil inkl. KI-Einstellungen)', () => {
     seedOnboardedState();
     render(<App />);
 
@@ -170,6 +200,12 @@ describe('App Integration (Phase 2)', () => {
     }
     expect(
       screen.getByRole('button', { name: /Daily Challenge starten/i }),
+    ).toBeInTheDocument();
+
+    // KI: eigenständige KI-Seite im Homescreen
+    fireEvent.click(screen.getByRole('link', { name: 'KI' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Geschichte im Gespräch' }),
     ).toBeInTheDocument();
 
     // Profil: ProfileView + AiSettingsPanel
@@ -556,5 +592,22 @@ describe('App Integration (Phase 2)', () => {
     expect(
       screen.queryByText(/Der lokale Gerätespeicher ist voll/i),
     ).not.toBeInTheDocument();
+  });
+
+  it('rendert ab Desktop-Breite (>= 768px) die linke Sidebar statt Bottom-Tab-Bar', () => {
+    seedOnboardedState();
+    const restoreDesktop = mockMatchMedia(true);
+
+    try {
+      render(<App />);
+      const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+      expect(nav.closest('aside')).not.toBeNull();
+      expect(screen.getByRole('link', { name: 'KI' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Timeline' }),
+      ).toBeInTheDocument();
+    } finally {
+      restoreDesktop();
+    }
   });
 });

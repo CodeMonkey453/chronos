@@ -22,6 +22,7 @@ import {
 } from './data/index.ts';
 import {
   AiChatDrawer,
+  AiHubView,
   AiSettingsPanel,
   type AiChatContext,
 } from './features/ai-chat/index.ts';
@@ -432,6 +433,7 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
                 navigate(`/lektion/${encodeURIComponent(lessonId)}`)
               }
               onStartReview={() => navigate('/wiederholen')}
+              onOpenAi={() => navigate('/ki')}
             />
           }
         />
@@ -476,6 +478,17 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
                 navigate(`/lektion/${encodeURIComponent(lessonId)}`)
               }
               onStartDailyChallenge={() => navigate('/daily-challenge')}
+            />
+          }
+        />
+        <Route
+          path="/ki"
+          element={
+            <AiHubView
+              lessons={LESSONS}
+              epochs={EPOCHS}
+              aiSettings={chronos.aiSettings}
+              onOpenSettings={() => navigate('/profil')}
             />
           }
         />

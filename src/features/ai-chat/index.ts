@@ -1,6 +1,9 @@
 export { AiChatDrawer } from './AiChatDrawer.tsx';
 export type { AiChatDrawerProps } from './AiChatDrawer.tsx';
 
+export { AiHubView } from './AiHubView.tsx';
+export type { AiHubViewProps } from './AiHubView.tsx';
+
 export { AiSettingsPanel } from './AiSettingsPanel.tsx';
 export type { AiSettingsPanelProps } from './AiSettingsPanel.tsx';
 

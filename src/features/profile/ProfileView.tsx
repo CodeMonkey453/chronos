@@ -293,45 +293,45 @@ export function ProfileView({
 
   return (
     <div className="space-y-6">
-      {/* 1. Aktives Profil */}
+      {/* 1. Aktives Profil (Nachtblau-Gold) */}
       <section
         aria-label="Aktives Profil"
-        className="rounded-2xl border border-hairline bg-surface p-5"
+        className="overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_14px_34px_rgba(14,21,37,0.2)]"
       >
         <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-hairline bg-stone-subtle text-bronze">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gold/40 bg-gold/15 text-gold-bright shadow-sm">
             <ActiveIcon
               className="h-6 w-6"
-              strokeWidth={1.7}
+              strokeWidth={1.8}
               aria-hidden="true"
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-bright">
               {activeProfile.isGuest ? 'Gastkonto' : 'Lokales Profil'}
             </p>
-            <h1 className="mt-1 break-words font-serif text-2xl font-semibold leading-tight tracking-tight text-ink">
+            <h1 className="mt-1 break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-paper">
               {activeProfile.name}
             </h1>
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-ink-muted">
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-paper/80">
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles
-                  className="h-4 w-4 text-bronze"
+                  className="h-4 w-4 text-gold-bright"
                   strokeWidth={1.8}
                   aria-hidden="true"
                 />
-                <span className="font-medium text-ink">
+                <span className="font-semibold text-gold-bright">
                   {activeProfile.progress.totalXp} XP
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Flame
-                  className="h-4 w-4 text-bronze"
+                  className="h-4 w-4 text-gold-bright"
                   strokeWidth={1.8}
                   aria-hidden="true"
                 />
                 <span>
-                  <span className="font-medium text-ink">
+                  <span className="font-semibold text-paper">
                     {activeProfile.progress.currentStreak}
                   </span>{' '}
                   {streakLabel}
@@ -342,10 +342,12 @@ export function ProfileView({
         </div>
       </section>
 
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+      <div className="space-y-6">
       {/* 2. Profile wechseln, anlegen, entfernen */}
       <section
         aria-labelledby="profiles-section-heading"
-        className="space-y-4 rounded-2xl border border-hairline bg-surface p-5"
+        className="space-y-4 rounded-2xl border border-hairline bg-surface p-5 shadow-[0_4px_18px_rgba(18,24,38,0.06)]"
       >
         <div className="flex items-baseline justify-between gap-3">
           <h2
@@ -800,9 +802,11 @@ export function ProfileView({
       </section>
 
       {/* 4. Datensicherung */}
+      </div>
+      <div className="space-y-6">
       <section
         aria-labelledby="backup-section-heading"
-        className="space-y-4 rounded-2xl border border-hairline bg-surface p-5"
+        className="space-y-4 rounded-2xl border border-hairline bg-surface p-5 shadow-[0_4px_18px_rgba(18,24,38,0.06)]"
       >
         <h2
           id="backup-section-heading"
@@ -872,6 +876,8 @@ export function ProfileView({
 
       {/* 5. Erweiterungs-Slot (Phase 2: KI-Einstellungen) */}
       {extraSections}
+      </div>
+      </div>
     </div>
   );
 }
