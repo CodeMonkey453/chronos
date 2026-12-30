@@ -9,6 +9,7 @@ export interface AiChatHistoricalFigure {
 export interface AiChatContext {
   lessonTitle: string;
   periodLabel: string;
+  isGeneralOverview?: boolean;
   historicalFigure?: AiChatHistoricalFigure;
   cardTitle?: string;
   cardBody?: string;

@@ -226,6 +226,28 @@ describe('prompts', () => {
     expect(eyewitnessPrompts.length).toBeGreaterThanOrEqual(2);
     expect(eyewitnessPrompts.length).toBeLessThanOrEqual(3);
   });
+
+  it('erlaubt historisches Allgemeinwissen im allgemeinen Überblicks-Modus', () => {
+    const generalContext: AiChatContext = {
+      isGeneralOverview: true,
+      lessonTitle: 'Weltgeschichte im Überblick',
+      periodLabel: 'Frühgeschichte bis 20. Jahrhundert',
+      cardBody: '- Antike (ca. 800 v. Chr. – 500 n. Chr.): Mittelmeerraum.',
+    };
+    const prompt = buildSystemPrompt('explain', generalContext);
+    expect(prompt).not.toContain(
+      'ausschließlich auf Grundlage des untenstehenden Kontexts',
+    );
+    expect(prompt).toContain('Allgemeinwissens');
+    expect(prompt).toContain('Antike (ca. 800 v. Chr. – 500 n. Chr.)');
+
+    const suggested = buildSuggestedPrompts('explain', generalContext);
+    expect(suggested).toHaveLength(3);
+    expect(suggested.join(' ')).not.toContain(
+      'Überblick über „Weltgeschichte im Überblick“',
+    );
+    expect(suggested[0]).toContain('sechs historischen Epochen');
+  });
 });
 
 describe('aiClient Helper (Normalisierung, Provider-Check & Redaktion)', () => {
@@ -1580,5 +1602,49 @@ describe('AiHubView', () => {
       screen.getByRole('button', { name: 'Zu OpenRouter wechseln' }),
     );
     expect(onChangeProvider).toHaveBeenCalledWith('openrouter');
+  });
+
+  it('übergibt Epochen-Zusammenfassungen im System-Prompt bei „Allgemeine Weltgeschichte“', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      createJsonResponse({
+        choices: [{ message: { content: 'Kompakter Überblick.' } }],
+      }),
+    );
+
+    render(
+      <AiHubView
+        lessons={sampleLessons}
+        epochs={sampleEpochs}
+        aiSettings={createSettings({
+          activeProvider: 'openrouter',
+          openrouter: {
+            apiKey: FAKE_OPENROUTER_KEY,
+            modelId: 'anthropic/claude-3.5-sonnet',
+          },
+        })}
+        onOpenSettings={vi.fn()}
+        fetchImpl={fetchMock}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Gib mir einen kompakten Überblick über die sechs historischen Epochen.',
+      }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Kompakter Überblick.')).toBeInTheDocument();
+    });
+
+    const parsedBody = JSON.parse(
+      String(fetchMock.mock.calls[0]?.[1]?.body),
+    ) as { messages: Array<{ role: string; content: string }> };
+    const systemMessage = parsedBody.messages[0]?.content ?? '';
+    expect(systemMessage).toContain('Antike (800 v. Chr.–500 n. Chr.): Mittelmeerraum');
+    expect(systemMessage).toContain('Caesar und der Rubikon');
+    expect(systemMessage).not.toContain(
+      'ausschließlich auf Grundlage des untenstehenden Kontexts',
+    );
   });
 });

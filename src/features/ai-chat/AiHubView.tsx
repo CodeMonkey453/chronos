@@ -40,12 +40,32 @@ export interface AiHubViewProps {
 
 const GENERAL_TOPIC_ID = '__allgemein__';
 
-const GENERAL_CONTEXT: AiChatContext = {
-  lessonTitle: 'Weltgeschichte im Überblick',
-  periodLabel: 'Frühgeschichte bis 20. Jahrhundert',
-  explanation:
-    'Beantworte allgemeine historische Fragen sachlich, auf Deutsch, mit klaren Zeiteinordnungen und ehrlichem Hinweis auf Forschungsunsicherheiten.',
-};
+function buildGeneralContext(
+  epochs: readonly Epoch[],
+  lessons: readonly Lesson[],
+): AiChatContext {
+  const sortedEpochs = [...epochs].sort(
+    (a, b) => a.order - b.order || a.id.localeCompare(b.id),
+  );
+  const overviewLines = sortedEpochs.map((epoch) => {
+    const lessonTitles = lessons
+      .filter((lesson) => lesson.epochId === epoch.id)
+      .map((lesson) => lesson.title);
+    const suffix =
+      lessonTitles.length > 0 ? ` Lektionen: ${lessonTitles.join(', ')}.` : '';
+    return `- ${epoch.name} (${epoch.periodLabel}): ${epoch.summary}${suffix}`;
+  });
+
+  return {
+    isGeneralOverview: true,
+    lessonTitle: 'Weltgeschichte im Überblick',
+    periodLabel: 'Frühgeschichte bis 20. Jahrhundert',
+    cardBody:
+      overviewLines.length > 0 ? overviewLines.join('\n') : undefined,
+    explanation:
+      'Allgemeiner Überblick über die Weltgeschichte entlang der sechs Chronos-Epochen (Frühgeschichte bis 20. Jahrhundert).',
+  };
+}
 
 function buildContextFromLesson(lesson: Lesson): AiChatContext {
   const sourcesSummary =
@@ -59,6 +79,10 @@ function buildContextFromLesson(lesson: Lesson): AiChatContext {
           .join('; ')
       : undefined;
 
+  const cardBodyLines = lesson.briefingCards
+    .map((card) => `${card.title}: ${card.body}`)
+    .filter((line) => line.trim().length > 0);
+
   const uncertaintyNotes = lesson.briefingCards
     .map((card) => card.uncertainty?.summary)
     .filter((summary): summary is string => Boolean(summary));
@@ -68,6 +92,8 @@ function buildContextFromLesson(lesson: Lesson): AiChatContext {
     periodLabel: lesson.periodLabel,
     historicalFigure: lesson.historicalFigure,
     cardTitle: lesson.subtitle,
+    cardBody:
+      cardBodyLines.length > 0 ? cardBodyLines.join('\n\n') : undefined,
     explanation: lesson.briefingCards
       .map((card) => card.keyTakeaway)
       .filter(Boolean)
@@ -174,8 +200,8 @@ export function AiHubView({
     () =>
       selectedLesson
         ? buildContextFromLesson(selectedLesson)
-        : GENERAL_CONTEXT,
-    [selectedLesson],
+        : buildGeneralContext(epochs, lessons),
+    [selectedLesson, epochs, lessons],
   );
 
   const suggestedPrompts = useMemo(
