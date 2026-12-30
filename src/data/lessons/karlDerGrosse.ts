@@ -18,6 +18,14 @@ export const KARL_DER_GROSSE_LESSON: Lesson = {
     role: 'König der Franken und römischer Kaiser',
     eraLabel: '747/748–814 n. Chr.',
   },
+  imageSrc: 'images/aachen-pfalzkapelle.webp',
+  imageAlt:
+    'Achteckiger Zentralbau der karolingischen Pfalzkapelle im Aachener Dom, umgeben von späteren gotischen und neuzeitlichen Anbauten',
+  imageAttribution: {
+    credit: 'Lokilech',
+    license: 'CC BY-SA 3.0',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Aachener_Dom_Oktogon.jpg',
+  },
   sources: [
     {
       id: 'src-karl-einhard',
@@ -263,6 +271,96 @@ export const KARL_DER_GROSSE_LESSON: Lesson = {
         'Die Zuordnung zeigt das Zusammenspiel aus militärischer Durchsetzung, Verwaltungs- und Münzreformen, Papstpolitik und frühmittelalterlicher Bildungskultur.',
       sourceIds: ['src-karl-arf', 'src-karl-frankfurt', 'src-karl-einhard'],
       xpReward: 30,
+    },
+    {
+      id: 'karl-q-6',
+      lessonId: 'karl-der-grosse',
+      type: 'image_choice',
+      prompt:
+        'Welche Reform Karls des Großen dokumentiert dieser Silberdenar mit Kreuz und „CARLVS REX FR“ auf der Vorderseite sowie dem KAROLVS-Monogramm auf der Rückseite?',
+      imageSrc: 'images/karl-silberdenar.webp',
+      imageAlt:
+        'Vorder- und Rückseite eines karolingischen Silberdenars mit Kreuz und Umschrift CARLVS REX FR sowie KAROLVS-Monogramm',
+      imageCaption: 'Reformdenar Karls des Großen (Vorder- und Rückseite)',
+      imageAttribution: {
+        credit: 'CNG',
+        license: 'CC BY-SA 2.5',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Charlemagne_denier_78001907.jpg',
+      },
+      options: [
+        {
+          id: 'a',
+          text: 'Die reichsweite Münzreform von 793/794 (Capitulare Francofurtense), die den neuen Silberdenar verbindlich vorschrieb.',
+        },
+        {
+          id: 'b',
+          text: 'Die Einführung einer reinen Goldwährung als Ablösung des Silberhandels im Frankenreich.',
+        },
+        {
+          id: 'c',
+          text: 'Eine Gedenkprägung zur Kaiserkrönung in Rom im Jahr 800 n. Chr.',
+        },
+        {
+          id: 'd',
+          text: 'Eine Soldmünze zur Bezahlung oströmischer Truppen in den Sachsenkriegen.',
+        },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Die Vorderseite nennt Karl als König der Franken („CARLVS REX FR“) um ein Kreuz, die Rückseite zeigt das charakteristische KAROLVS-Monogramm. Das Capitulare Francofurtense von Juni 794 schrieb die Annahme dieser neuen, reinen Silberdenare (novi denarii) unter Strafandrohung reichsweit vor.',
+      uncertainty: {
+        summary: 'Einzelne Münzstätten und die tatsächliche Akzeptanz im Alltag sind nur lückenhaft dokumentiert.',
+        details:
+          'Gerade die Strafandrohung im Capitulare Francofurtense lässt erkennen, dass sich die neuen Silberdenare im täglichen Handel nicht überall sofort und reibungslos durchsetzten; auch das genaue Prägejahr einzelner Stücke lässt sich meist nur innerhalb eines Zeitraums nach 793/794 eingrenzen.',
+        sourceIds: ['src-karl-frankfurt'],
+      },
+      sourceIds: ['src-karl-frankfurt'],
+      xpReward: 20,
+    },
+    {
+      id: 'karl-q-7',
+      lessonId: 'karl-der-grosse',
+      type: 'image_choice',
+      prompt:
+        'Welcher baugeschichtliche Befund lässt sich an dieser Außenansicht des Aachener Doms unmittelbar ablesen?',
+      imageSrc: 'images/aachen-pfalzkapelle.webp',
+      imageAlt:
+        'Außenansicht des Aachener Doms mit dem achteckigen Oktogon der karolingischen Pfalzkapelle und deutlich höheren gotischen Kapellen- und Chorbauten',
+      imageCaption: 'Aachener Dom: Oktogon der ehemaligen Pfalzkapelle mit späteren Anbauten',
+      imageAttribution: {
+        credit: 'Lokilech',
+        license: 'CC BY-SA 3.0',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Aachener_Dom_Oktogon.jpg',
+      },
+      options: [
+        {
+          id: 'a',
+          text: 'Der achteckige karolingische Zentralbau (Oktogon) ist von deutlich späteren gotischen und neuzeitlichen Anbauten umgeben.',
+        },
+        {
+          id: 'b',
+          text: 'Die Fassade zeigt unverändert den vollständigen Bauzustand des Jahres 800 n. Chr.',
+        },
+        {
+          id: 'c',
+          text: 'Es handelt sich um ein umfunktioniertes antikes Amphitheater mit Rundtribüne.',
+        },
+        {
+          id: 'd',
+          text: 'Der gesamte Bau wurde erst nach der Aufhebung der Pfalz im 19. Jahrhundert errichtet.',
+        },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Im Hintergrund links erhebt sich das Oktogon der karolingischen Pfalzkapelle, das Karl als geistliches Zentrum seiner Aachener Pfalz errichten ließ (erwähnt auch bei Einhard). Davor stehen deutlich jüngere gotische Bauteile mit Maßwerkfenstern und Fialen; auch der geschweifte Dachhelm des Oktogons stammt aus späterer Zeit.',
+      uncertainty: {
+        summary: 'Der Baubeginn der Pfalzkapelle ist nicht taggenau urkundlich gesichert.',
+        details:
+          'Die Forschung datiert den Bau meist ab etwa 793–795 n. Chr. und die Weihe traditionell auf 805 n. Chr. Die heute sichtbare Silhouette verbindet diesen karolingischen Kern mit jahrhundertelangen Um- und Anbauten.',
+        sourceIds: ['src-karl-einhard'],
+      },
+      sourceIds: ['src-karl-einhard'],
+      xpReward: 20,
     },
   ],
 };

@@ -12,6 +12,7 @@ import { triggerHaptic } from '../haptics.ts';
 import { FEEDBACK_COLORS, LESSON_VARS } from '../themeTokens.ts';
 import { CauseEffectView } from './CauseEffectView.tsx';
 import { FactOrMythView } from './FactOrMythView.tsx';
+import { ImageChoiceView } from './ImageChoiceView.tsx';
 import { MultipleChoiceView } from './MultipleChoiceView.tsx';
 import { TimelineOrderView } from './TimelineOrderView.tsx';
 import { YearSliderView } from './YearSliderView.tsx';
@@ -27,6 +28,7 @@ const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   timeline_order: 'Zeitstrahl ordnen',
   year_slider: 'Jahr schätzen',
   cause_effect: 'Ursache & Wirkung',
+  image_choice: 'Bildfrage',
 };
 
 function assertUnreachable(value: never): never {
@@ -96,6 +98,8 @@ function QuestionRendererInner({
         return <YearSliderView question={question} {...sharedProps} />;
       case 'cause_effect':
         return <CauseEffectView question={question} {...sharedProps} />;
+      case 'image_choice':
+        return <ImageChoiceView question={question} {...sharedProps} />;
       default:
         return assertUnreachable(question);
     }

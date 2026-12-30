@@ -15,13 +15,13 @@ import {
   useState,
   type FormEvent,
 } from 'react';
-import {
-  DEFAULT_GEMINI_MODEL,
-  DEFAULT_OPENROUTER_MODEL,
-} from '../../storage/index.ts';
 import type { AiSettings, Epoch, Lesson } from '../../types/index.ts';
 import { createId } from '../../utils/id.ts';
-import { AiClientError, sendAiChatRequest } from './aiClient.ts';
+import {
+  AiClientError,
+  isAutoModelId,
+  sendAiChatRequest,
+} from './aiClient.ts';
 import {
   buildSuggestedPrompts,
   EYEWITNESS_BANNER_TEXT,
@@ -82,15 +82,17 @@ function getActiveProviderSummary(settings: AiSettings): {
   hasKey: boolean;
 } {
   if (settings.activeProvider === 'openrouter') {
+    const model = settings.openrouter.modelId.trim();
     return {
       providerLabel: 'OpenRouter',
-      modelId: settings.openrouter.modelId.trim() || DEFAULT_OPENROUTER_MODEL,
+      modelId: isAutoModelId(model) ? 'Automatisch' : model,
       hasKey: settings.openrouter.apiKey.trim().length > 0,
     };
   }
+  const model = settings.gemini.modelId.trim();
   return {
     providerLabel: 'Google Gemini',
-    modelId: settings.gemini.modelId.trim() || DEFAULT_GEMINI_MODEL,
+    modelId: isAutoModelId(model) ? 'Automatisch' : model,
     hasKey: settings.gemini.apiKey.trim().length > 0,
   };
 }
@@ -114,6 +116,7 @@ export function AiHubView({
   const [isLoading, setIsLoading] = useState(false);
   const [errorState, setErrorState] = useState<{
     message: string;
+    apiDetail?: string;
     showSettingsAction: boolean;
   } | null>(null);
 
@@ -231,8 +234,11 @@ export function AiHubView({
       if (error instanceof AiClientError) {
         setErrorState({
           message: error.message,
+          apiDetail: error.apiDetail,
           showSettingsAction:
-            error.code === 'missing_key' || error.code === 'unauthorized',
+            error.code === 'missing_key' ||
+            error.code === 'unauthorized' ||
+            error.code === 'provider_mismatch',
         });
       } else {
         setErrorState({
@@ -490,6 +496,11 @@ export function AiHubView({
                 className="space-y-2.5 rounded-xl border border-[#C68E88] bg-[#FAEDEB] p-3.5 text-xs leading-relaxed text-[#6E1F1A]"
               >
                 <p>{errorState.message}</p>
+                {errorState.apiDetail ? (
+                  <p className="break-words text-[11px] text-[#6E1F1A]/85">
+                    API-Meldung: {errorState.apiDetail}
+                  </p>
+                ) : null}
                 {errorState.showSettingsAction ? (
                   <button
                     type="button"

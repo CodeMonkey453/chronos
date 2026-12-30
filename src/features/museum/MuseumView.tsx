@@ -3,8 +3,12 @@ import {
   CheckCircle2,
   CircleAlert,
   Clock,
+  ExternalLink,
   Flame,
+  X,
+  ZoomIn,
 } from 'lucide-react';
+import { useCallback, useState } from 'react';
 import { EPOCH_VISUALS } from '../../styles/epochVisuals.ts';
 import type {
   Artifact,
@@ -15,6 +19,7 @@ import type {
   UserProfile,
 } from '../../types/index.ts';
 import { resolveAssetUrl } from '../../utils/assetUrl.ts';
+import { useCloseWatcher } from '../../utils/useCloseWatcher.ts';
 import {
   getRecommendedArtifacts,
   getRecommendedLessons,
@@ -64,6 +69,12 @@ export function MuseumView({
   onOpenLesson,
   onStartDailyChallenge,
 }: MuseumViewProps) {
+  const [zoomArtifact, setZoomArtifact] = useState<Artifact | null>(null);
+  const closeZoomArtifact = useCallback(() => {
+    setZoomArtifact(null);
+  }, []);
+  useCloseWatcher(zoomArtifact !== null, closeZoomArtifact);
+
   const alreadyCompletedToday =
     profile.progress.completedDailyChallenges.includes(today);
   const recommendation = getRecommendedLessons(
@@ -205,7 +216,7 @@ export function MuseumView({
                     />
                     <span className="flex w-full items-start gap-3.5 p-4">
                       <img
-                        src={motifUrl}
+                        src={lesson.imageSrc ? resolveAssetUrl(lesson.imageSrc) : motifUrl}
                         alt=""
                         aria-hidden="true"
                         className="h-14 w-20 shrink-0 rounded-xl border border-hairline/70 object-cover shadow-xs"
@@ -278,14 +289,42 @@ export function MuseumView({
                     aria-hidden="true"
                     className={`h-1.5 w-full bg-gradient-to-r ${visual.bandClass}`}
                   />
+                  {artifact.imageSrc ? (
+                    <div className="border-b border-hairline bg-[#0E1525]">
+                      <button
+                        type="button"
+                        onClick={() => setZoomArtifact(artifact)}
+                        aria-label={`${artifact.title} vergrößern`}
+                        className="group relative block w-full p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
+                      >
+                        <img
+                          src={resolveAssetUrl(artifact.imageSrc)}
+                          alt={artifact.imageAlt ?? artifact.title}
+                          className="mx-auto h-48 w-full rounded-xl object-contain"
+                        />
+                        <span className="absolute right-3.5 bottom-3.5 inline-flex items-center gap-1 rounded-full border border-white/25 bg-[#0E1525]/85 px-2.5 py-1 text-[10.5px] font-semibold text-paper">
+                          <ZoomIn className="h-3.5 w-3.5 text-gold-bright" aria-hidden="true" />
+                          <span>Vergrößern</span>
+                        </span>
+                      </button>
+                      {artifact.imageAttribution ? (
+                        <p className="border-t border-white/10 px-4 py-1.5 text-[10.5px] text-paper/75">
+                          Bild: {artifact.imageAttribution.credit} ·{' '}
+                          {artifact.imageAttribution.license}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
                   <div className="flex flex-1 flex-col space-y-4 p-5">
                     <header className="flex items-start gap-4">
-                      <img
-                        src={motifUrl}
-                        alt=""
-                        aria-hidden="true"
-                        className="h-14 w-20 shrink-0 rounded-xl border border-hairline/70 object-cover shadow-xs"
-                      />
+                      {!artifact.imageSrc ? (
+                        <img
+                          src={motifUrl}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-14 w-20 shrink-0 rounded-xl border border-hairline/70 object-cover shadow-xs"
+                        />
+                      ) : null}
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span
@@ -436,6 +475,68 @@ export function MuseumView({
           </div>
         )}
       </section>
+
+      {zoomArtifact?.imageSrc ? (
+        <div
+          data-testid="artifact-lightbox-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              closeZoomArtifact();
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy-deep/92 p-4 backdrop-blur-xs"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={zoomArtifact.title}
+            className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-gold/35 bg-navy text-paper shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+          >
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+              <p className="min-w-0 truncate font-serif text-base font-semibold text-paper">
+                {zoomArtifact.title}
+              </p>
+              <button
+                type="button"
+                onClick={closeZoomArtifact}
+                aria-label="Bildansicht schließen"
+                className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-paper transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto p-4">
+              <img
+                src={resolveAssetUrl(zoomArtifact.imageSrc)}
+                alt={zoomArtifact.imageAlt ?? zoomArtifact.title}
+                className="mx-auto max-h-[68dvh] w-full object-contain"
+              />
+            </div>
+            {zoomArtifact.imageAttribution ? (
+              <div
+                className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 px-4 py-3 text-xs text-paper/80"
+                style={{
+                  paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+                }}
+              >
+                <p className="min-w-0">
+                  {zoomArtifact.imageAttribution.credit} ·{' '}
+                  {zoomArtifact.imageAttribution.license}
+                </p>
+                <a
+                  href={zoomArtifact.imageAttribution.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center gap-1.5 font-medium text-gold-bright underline underline-offset-4 hover:text-paper"
+                >
+                  <span>Quelle öffnen</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

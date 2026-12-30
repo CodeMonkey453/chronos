@@ -10,6 +10,8 @@ export type {
   HistoricalFigure,
   HistoricalUncertainty,
   HistoricalYear,
+  ImageAttribution,
+  ImageChoiceQuestion,
   Lesson,
   LocalDateString,
   MultipleChoiceOption,

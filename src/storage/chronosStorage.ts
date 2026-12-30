@@ -25,8 +25,9 @@ export const CHRONOS_STORAGE_KEYS = {
   GEMINI: 'chronos.ai.gemini.v1',
 } as const;
 
-export const DEFAULT_OPENROUTER_MODEL = 'google/gemini-2.5-flash';
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+export const AUTO_MODEL_ID = 'auto';
+export const DEFAULT_OPENROUTER_MODEL = AUTO_MODEL_ID;
+export const DEFAULT_GEMINI_MODEL = AUTO_MODEL_ID;
 
 const VALID_EPOCH_IDS: ReadonlySet<string> = new Set<EpochId>([
   'fruehgeschichte',
@@ -506,6 +507,15 @@ export function saveAppState(
   }
 }
 
+function normalizeStoredGeminiModel(rawModelId: string): string {
+  const trimmed = rawModelId.trim();
+  if (trimmed.length === 0 || trimmed.toLowerCase() === AUTO_MODEL_ID) {
+    return AUTO_MODEL_ID;
+  }
+  const stripped = trimmed.replace(/^(?:models\/)+/i, '').trim();
+  return stripped.length > 0 ? stripped : AUTO_MODEL_ID;
+}
+
 function parseProviderConfig(
   raw: string | null,
   fallbackModelId: string,
@@ -519,7 +529,7 @@ function parseProviderConfig(
       return { apiKey: '', modelId: fallbackModelId };
     }
     return {
-      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : '',
       modelId:
         typeof parsed.modelId === 'string' && parsed.modelId.trim().length > 0
           ? parsed.modelId.trim()
@@ -566,7 +576,7 @@ export function saveOpenRouterConfig(
 ): StorageWriteResult {
   const payload: OpenRouterConfig = {
     apiKey: config.apiKey.trim(),
-    modelId: config.modelId.trim() || DEFAULT_OPENROUTER_MODEL,
+    modelId: config.modelId.trim() || AUTO_MODEL_ID,
   };
   return writeRaw(
     CHRONOS_STORAGE_KEYS.OPENROUTER,
@@ -581,7 +591,7 @@ export function saveGeminiConfig(
 ): StorageWriteResult {
   const payload: GeminiConfig = {
     apiKey: config.apiKey.trim(),
-    modelId: config.modelId.trim() || DEFAULT_GEMINI_MODEL,
+    modelId: normalizeStoredGeminiModel(config.modelId),
   };
   return writeRaw(
     CHRONOS_STORAGE_KEYS.GEMINI,

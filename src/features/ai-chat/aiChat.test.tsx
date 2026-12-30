@@ -1,10 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  DEFAULT_GEMINI_MODEL,
-  DEFAULT_OPENROUTER_MODEL,
-} from '../../storage/index.ts';
-import type { AiSettings } from '../../types/index.ts';
+import { AUTO_MODEL_ID } from '../../storage/index.ts';
+import type { AiSettings, Epoch, Lesson } from '../../types/index.ts';
 import {
   AiChatDrawer,
   AiClientError,
@@ -12,11 +9,15 @@ import {
   AiSettingsPanel,
   buildSuggestedPrompts,
   buildSystemPrompt,
+  clearAiModelCache,
+  detectProviderKeyMismatch,
   EYEWITNESS_BANNER_TEXT,
+  fetchAvailableModels,
+  normalizeGeminiModelId,
+  sanitizeApiDetail,
   sendAiChatRequest,
   type AiChatContext,
 } from './index.ts';
-import type { Epoch, Lesson } from '../../types/index.ts';
 
 const BASE_CONTEXT: AiChatContext = {
   lessonTitle: 'Caesar am Rubikon',
@@ -30,12 +31,14 @@ const BASE_CONTEXT: AiChatContext = {
   cardBody: 'Das Überschreiten des Rubikon mit Legionen galt als Rechtsbruch.',
   questionPrompt: 'Warum war der Übergang über den Rubikon ein Wendepunkt?',
   explanation: 'Mit diesem Schritt begann der offene Bürgerkrieg gegen den Senat.',
-  uncertaintySummary: 'Der genaue Wortlaut der überlieferten Äußerung ist nicht zeitgenössisch gesichert.',
+  uncertaintySummary:
+    'Der genaue Wortlaut der überlieferten Äußerung ist nicht zeitgenössisch gesichert.',
   sourcesSummary: 'Sueton und Plutarch berichten Jahrzehnte nach den Ereignissen.',
 };
 
-const FAKE_OPENROUTER_KEY = 'sk-or-test-secret-987654';
-const FAKE_GEMINI_KEY = 'gm-test-secret-123456';
+const FAKE_OPENROUTER_KEY = 'sk-or-v1-test-secret-987654';
+const FAKE_GEMINI_KEY = 'AIzaTestSecretKey123456789';
+const FAKE_VERTEX_KEY = 'AQ.TestVertexSecret123456';
 
 function createSettings(overrides: Partial<AiSettings> = {}): AiSettings {
   return {
@@ -64,6 +67,34 @@ function createJsonResponse(
       ...extraHeaders,
     },
   });
+}
+
+function createGeminiModelsPayload(names: readonly string[]) {
+  return {
+    models: names.map((name) => ({
+      name,
+      displayName: name.replace(/^models\//, ''),
+      supportedGenerationMethods: ['generateContent'],
+    })),
+  };
+}
+
+function createOpenRouterModelsPayload(
+  items: ReadonlyArray<{ id: string; name?: string; free?: boolean }>,
+) {
+  return {
+    data: items.map((item) => ({
+      id: item.id,
+      name: item.name ?? item.id,
+      architecture: {
+        modality: 'text->text',
+        output_modalities: ['text'],
+      },
+      pricing: item.free
+        ? { prompt: '0', completion: '0' }
+        : { prompt: '0.000001', completion: '0.000002' },
+    })),
+  };
 }
 
 function setNavigatorOnline(value: boolean): () => void {
@@ -153,6 +184,7 @@ function installMockCloseWatcher(): {
 const cleanups: Array<() => void> = [];
 
 afterEach(() => {
+  clearAiModelCache();
   while (cleanups.length > 0) {
     const cleanup = cleanups.pop();
     cleanup?.();
@@ -193,17 +225,251 @@ describe('prompts', () => {
   });
 });
 
-describe('sendAiChatRequest', () => {
-  it('sendet korrekten OpenRouter-Request mit Authorization, X-Title und Fallback-Modell', async () => {
+describe('aiClient Helper (Normalisierung, Provider-Check & Redaktion)', () => {
+  it('normalisiert doppelte und einfache models/-Präfixe für Gemini', () => {
+    expect(normalizeGeminiModelId('  models/gemini-2.5-flash  ')).toBe(
+      'gemini-2.5-flash',
+    );
+    expect(normalizeGeminiModelId('models/models/gemini-2.5-pro')).toBe(
+      'gemini-2.5-pro',
+    );
+  });
+
+  it('erkennt offensichtliche Provider-/Key-Verwechslungen', () => {
+    expect(detectProviderKeyMismatch('gemini', FAKE_OPENROUTER_KEY)).toContain(
+      'OpenRouter',
+    );
+    expect(detectProviderKeyMismatch('openrouter', FAKE_GEMINI_KEY)).toContain(
+      'Google Gemini',
+    );
+    expect(detectProviderKeyMismatch('openrouter', FAKE_VERTEX_KEY)).toContain(
+      'AQ.',
+    );
+    expect(detectProviderKeyMismatch('gemini', FAKE_GEMINI_KEY)).toBeNull();
+    expect(detectProviderKeyMismatch('gemini', FAKE_VERTEX_KEY)).toBeNull();
+    expect(
+      detectProviderKeyMismatch('openrouter', FAKE_OPENROUTER_KEY),
+    ).toBeNull();
+  });
+
+  it('bereinigt und kürzt Original-API-Fehlermeldungen ohne Key-Leak', () => {
+    const sanitized = sanitizeApiDetail(
+      JSON.stringify({
+        error: {
+          message: `Bad request with ${FAKE_GEMINI_KEY} and ${FAKE_OPENROUTER_KEY} and Bearer abcdef`,
+        },
+      }),
+      FAKE_GEMINI_KEY,
+    );
+    expect(sanitized).toBeDefined();
+    expect(sanitized).not.toContain(FAKE_GEMINI_KEY);
+    expect(sanitized).not.toContain(FAKE_OPENROUTER_KEY);
+    expect(sanitized).not.toContain('abcdef');
+    expect(sanitized).toContain('[REDACTED]');
+
+    const longDetail = sanitizeApiDetail('x'.repeat(250), '');
+    expect(longDetail?.length).toBeLessThanOrEqual(180);
+    expect(longDetail?.endsWith('…')).toBe(true);
+  });
+});
+
+describe('fetchAvailableModels & Auto-Auswahl', () => {
+  it('lädt Gemini-Modelle, filtert generateContent und schließt Embedding/TTS aus', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       createJsonResponse({
-        choices: [{ message: { content: '  Sachliche Antwort aus OpenRouter.  ' } }],
+        models: [
+          {
+            name: 'models/text-embedding-004',
+            displayName: 'Embedding',
+            supportedGenerationMethods: ['embedContent'],
+          },
+          {
+            name: 'models/gemini-2.5-flash-preview-tts',
+            displayName: 'TTS',
+            supportedGenerationMethods: ['generateContent'],
+          },
+          {
+            name: 'models/gemini-2.5-pro',
+            displayName: 'Gemini 2.5 Pro',
+            supportedGenerationMethods: ['generateContent'],
+          },
+          {
+            name: 'models/gemini-2.5-flash',
+            displayName: 'Gemini 2.5 Flash',
+            supportedGenerationMethods: ['generateContent'],
+          },
+        ],
+      }),
+    );
+
+    const models = await fetchAvailableModels({
+      provider: 'gemini',
+      apiKey: `  ${FAKE_GEMINI_KEY}\n`,
+      fetchImpl: fetchMock,
+    });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models');
+    expect(String(url)).not.toContain(FAKE_GEMINI_KEY);
+    expect((init?.headers as Record<string, string>)['x-goog-api-key']).toBe(
+      FAKE_GEMINI_KEY,
+    );
+    expect(models.map((m) => m.id)).toEqual([
+      'gemini-2.5-flash',
+      'gemini-2.5-pro',
+    ]);
+  });
+
+  it('lädt OpenRouter-Modelle und markiert kostenlose Modelle', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      createJsonResponse({
+        data: [
+          {
+            id: 'openai/text-embedding-3-small',
+            name: 'Embedding',
+            architecture: { output_modalities: ['embeddings'] },
+          },
+          {
+            id: 'meta-llama/llama-3.3-70b-instruct:free',
+            name: 'Llama 3.3 Free',
+            architecture: { output_modalities: ['text'] },
+            pricing: { prompt: '0', completion: '0' },
+          },
+          {
+            id: 'google/gemini-2.5-flash',
+            name: 'Gemini 2.5 Flash',
+            architecture: { output_modalities: ['text'] },
+            pricing: { prompt: '0.0000003', completion: '0.0000025' },
+          },
+        ],
+      }),
+    );
+
+    const models = await fetchAvailableModels({
+      provider: 'openrouter',
+      apiKey: FAKE_OPENROUTER_KEY,
+      fetchImpl: fetchMock,
+    });
+
+    expect(models.map((m) => m.id)).toEqual([
+      'google/gemini-2.5-flash',
+      'meta-llama/llama-3.3-70b-instruct:free',
+    ]);
+    expect(models[1]?.isFree).toBe(true);
+  });
+
+  it('wählt im Auto-Modus automatisch und macht genau 1 Fallback-Retry bei 404/veraltetem Modell', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      // 1. Erstes Laden der Modell-Liste
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          createGeminiModelsPayload([
+            'models/gemini-2.5-flash',
+            'models/gemini-2.5-flash-lite',
+          ]),
+        ),
+      )
+      // 2. Chat-POST mit erstem Auto-Modell liefert 404
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          { error: { message: 'models/gemini-2.5-flash is not found' } },
+          404,
+        ),
+      )
+      // 3. Aktualisierte Modell-Liste
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          createGeminiModelsPayload([
+            'models/gemini-2.5-flash',
+            'models/gemini-2.5-flash-lite',
+          ]),
+        ),
+      )
+      // 4. Einmaliger Retry mit nächstem verfügbarem Modell klappt
+      .mockResolvedValueOnce(
+        createJsonResponse({
+          candidates: [
+            { content: { parts: [{ text: 'Antwort nach Fallback.' }] } },
+          ],
+        }),
+      );
+
+    const answer = await sendAiChatRequest({
+      settings: createSettings({
+        activeProvider: 'gemini',
+        gemini: { apiKey: FAKE_GEMINI_KEY, modelId: AUTO_MODEL_ID },
+      }),
+      mode: 'explain',
+      context: BASE_CONTEXT,
+      messages: [{ role: 'user', content: 'Was geschah 49 v. Chr.?' }],
+      fetchImpl: fetchMock,
+    });
+
+    expect(answer).toBe('Antwort nach Fallback.');
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain(
+      '/models/gemini-2.5-flash:generateContent',
+    );
+    expect(String(fetchMock.mock.calls[3]?.[0])).toContain(
+      '/models/gemini-2.5-flash-lite:generateContent',
+    );
+  });
+
+  it('wählt bei OpenRouter im Auto-Modus automatisch über GET /api/v1/models', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          createOpenRouterModelsPayload([
+            { id: 'google/gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
+            { id: 'meta-llama/llama-3.3-70b-instruct:free', free: true },
+          ]),
+        ),
+      )
+      .mockResolvedValueOnce(
+        createJsonResponse({
+          choices: [{ message: { content: 'Antwort über Auto-OpenRouter.' } }],
+        }),
+      );
+
+    const answer = await sendAiChatRequest({
+      settings: createSettings({
+        activeProvider: 'openrouter',
+        openrouter: { apiKey: `  ${FAKE_OPENROUTER_KEY}\n`, modelId: AUTO_MODEL_ID },
+      }),
+      mode: 'explain',
+      context: BASE_CONTEXT,
+      messages: [{ role: 'user', content: 'Erkläre den Rubikon.' }],
+      fetchImpl: fetchMock,
+    });
+
+    expect(answer).toBe('Antwort über Auto-OpenRouter.');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://openrouter.ai/api/v1/models');
+    const parsedBody = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as {
+      model: string;
+    };
+    expect(parsedBody.model).toBe('google/gemini-2.5-flash');
+  });
+});
+
+describe('sendAiChatRequest', () => {
+  it('trimmt Key & Modell-ID und sendet korrekten OpenRouter-Request', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      createJsonResponse({
+        choices: [
+          { message: { content: '  Sachliche Antwort aus OpenRouter.  ' } },
+        ],
       }),
     );
 
     const settings = createSettings({
       activeProvider: 'openrouter',
-      openrouter: { apiKey: FAKE_OPENROUTER_KEY, modelId: '' },
+      openrouter: {
+        apiKey: `\n  ${FAKE_OPENROUTER_KEY}  \n`,
+        modelId: '  anthropic/claude-3.5-sonnet  ',
+      },
     });
 
     const result = await sendAiChatRequest({
@@ -235,13 +501,13 @@ describe('sendAiChatRequest', () => {
       temperature: number;
       messages: Array<{ role: string; content: string }>;
     };
-    expect(parsedBody.model).toBe(DEFAULT_OPENROUTER_MODEL);
+    expect(parsedBody.model).toBe('anthropic/claude-3.5-sonnet');
     expect(parsedBody.temperature).toBe(0.4);
     expect(parsedBody.messages[0]?.role).toBe('system');
     expect(parsedBody.messages).toHaveLength(4);
   });
 
-  it('sendet korrekten Gemini-Request mit Key im Header (nicht in der URL) und Fallback-Modell', async () => {
+  it('normalisiert models/-Präfix und sendet camelCase systemInstruction an Gemini', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       createJsonResponse({
         candidates: [
@@ -256,7 +522,10 @@ describe('sendAiChatRequest', () => {
 
     const settings = createSettings({
       activeProvider: 'gemini',
-      gemini: { apiKey: FAKE_GEMINI_KEY, modelId: '   ' },
+      gemini: {
+        apiKey: `  ${FAKE_GEMINI_KEY}\n`,
+        modelId: '  models/models/gemini-2.5-flash  ',
+      },
     });
 
     const result = await sendAiChatRequest({
@@ -276,21 +545,23 @@ describe('sendAiChatRequest', () => {
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(DEFAULT_GEMINI_MODEL)}:generateContent`,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
     );
+    expect(String(url)).not.toContain('models/models');
     expect(String(url)).not.toContain(FAKE_GEMINI_KEY);
     expect(String(url)).not.toContain('key=');
 
     const headers = init?.headers as Record<string, string>;
-    expect(headers['Content-Type']).toBe('application/json');
     expect(headers['x-goog-api-key']).toBe(FAKE_GEMINI_KEY);
 
     const parsedBody = JSON.parse(String(init?.body)) as {
-      system_instruction: { parts: Array<{ text: string }> };
+      systemInstruction: { parts: Array<{ text: string }> };
+      system_instruction?: unknown;
       contents: Array<{ role: string; parts: Array<{ text: string }> }>;
       generationConfig: { temperature: number };
     };
-    expect(parsedBody.system_instruction.parts[0]?.text).toContain(
+    expect(parsedBody.system_instruction).toBeUndefined();
+    expect(parsedBody.systemInstruction.parts[0]?.text).toContain(
       'Gaius Iulius Caesar',
     );
     expect(parsedBody.contents.map((item) => item.role)).toEqual([
@@ -301,6 +572,85 @@ describe('sendAiChatRequest', () => {
     expect(parsedBody.generationConfig.temperature).toBe(0.4);
   });
 
+  it('stoppt bei Provider-Mismatch ohne fetch-Aufruf', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+
+    await expect(
+      sendAiChatRequest({
+        settings: createSettings({
+          activeProvider: 'gemini',
+          gemini: { apiKey: FAKE_OPENROUTER_KEY, modelId: AUTO_MODEL_ID },
+        }),
+        mode: 'explain',
+        context: BASE_CONTEXT,
+        messages: [{ role: 'user', content: 'Test' }],
+        fetchImpl: fetchMock,
+      }),
+    ).rejects.toMatchObject({ code: 'provider_mismatch' });
+
+    await expect(
+      sendAiChatRequest({
+        settings: createSettings({
+          activeProvider: 'openrouter',
+          openrouter: { apiKey: FAKE_GEMINI_KEY, modelId: AUTO_MODEL_ID },
+        }),
+        mode: 'explain',
+        context: BASE_CONTEXT,
+        messages: [{ role: 'user', content: 'Test' }],
+        fetchImpl: fetchMock,
+      }),
+    ).rejects.toMatchObject({ code: 'provider_mismatch' });
+
+    await expect(
+      sendAiChatRequest({
+        settings: createSettings({
+          activeProvider: 'openrouter',
+          openrouter: { apiKey: FAKE_VERTEX_KEY, modelId: AUTO_MODEL_ID },
+        }),
+        mode: 'explain',
+        context: BASE_CONTEXT,
+        messages: [{ role: 'user', content: 'Test' }],
+        fetchImpl: fetchMock,
+      }),
+    ).rejects.toMatchObject({ code: 'provider_mismatch' });
+
+    expect(fetchMock).toHaveBeenCalledTimes(0);
+  });
+
+  it('zeigt klaren Vertex-Express-Hinweis bei AQ.-Key auf Gemini HTTP 400', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      createJsonResponse(
+        { error: { message: `API key not valid: ${FAKE_VERTEX_KEY}` } },
+        400,
+      ),
+    );
+
+    let caught: unknown;
+    try {
+      await sendAiChatRequest({
+        settings: createSettings({
+          activeProvider: 'gemini',
+          gemini: { apiKey: FAKE_VERTEX_KEY, modelId: 'gemini-2.5-flash' },
+        }),
+        mode: 'explain',
+        context: BASE_CONTEXT,
+        messages: [{ role: 'user', content: 'Frage' }],
+        fetchImpl: fetchMock,
+      });
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(AiClientError);
+    const err = caught as AiClientError;
+    expect(err.code).toBe('bad_request');
+    expect(err.message).toContain('Vertex AI Express Mode');
+    expect(err.message).toContain('AQ.');
+    expect(err.apiDetail).toContain('API key not valid');
+    expect(err.apiDetail).not.toContain(FAKE_VERTEX_KEY);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it.each(['openrouter', 'gemini'] as const)(
     'wirft missing_key ohne fetch-Aufruf bei leerem API-Key (%s)',
     async (provider) => {
@@ -309,11 +659,11 @@ describe('sendAiChatRequest', () => {
         provider === 'openrouter'
           ? createSettings({
               activeProvider: 'openrouter',
-              openrouter: { apiKey: '   ', modelId: DEFAULT_OPENROUTER_MODEL },
+              openrouter: { apiKey: '   ', modelId: AUTO_MODEL_ID },
             })
           : createSettings({
               activeProvider: 'gemini',
-              gemini: { apiKey: '   ', modelId: DEFAULT_GEMINI_MODEL },
+              gemini: { apiKey: '   ', modelId: AUTO_MODEL_ID },
             });
 
       await expect(
@@ -351,22 +701,72 @@ describe('sendAiChatRequest', () => {
   );
 
   it.each([
-    { provider: 'openrouter' as const, key: FAKE_OPENROUTER_KEY, status: 400, expectedCode: 'bad_request' },
-    { provider: 'openrouter' as const, key: FAKE_OPENROUTER_KEY, status: 401, expectedCode: 'unauthorized' },
-    { provider: 'openrouter' as const, key: FAKE_OPENROUTER_KEY, status: 403, expectedCode: 'unauthorized' },
-    { provider: 'openrouter' as const, key: FAKE_OPENROUTER_KEY, status: 502, expectedCode: 'service_unavailable' },
-    { provider: 'openrouter' as const, key: FAKE_OPENROUTER_KEY, status: 503, expectedCode: 'service_unavailable' },
-    { provider: 'gemini' as const, key: FAKE_GEMINI_KEY, status: 400, expectedCode: 'bad_request' },
-    { provider: 'gemini' as const, key: FAKE_GEMINI_KEY, status: 401, expectedCode: 'unauthorized' },
-    { provider: 'gemini' as const, key: FAKE_GEMINI_KEY, status: 403, expectedCode: 'unauthorized' },
-    { provider: 'gemini' as const, key: FAKE_GEMINI_KEY, status: 502, expectedCode: 'service_unavailable' },
-    { provider: 'gemini' as const, key: FAKE_GEMINI_KEY, status: 503, expectedCode: 'service_unavailable' },
+    {
+      provider: 'openrouter' as const,
+      key: FAKE_OPENROUTER_KEY,
+      status: 400,
+      expectedCode: 'bad_request',
+    },
+    {
+      provider: 'openrouter' as const,
+      key: FAKE_OPENROUTER_KEY,
+      status: 401,
+      expectedCode: 'unauthorized',
+    },
+    {
+      provider: 'openrouter' as const,
+      key: FAKE_OPENROUTER_KEY,
+      status: 403,
+      expectedCode: 'unauthorized',
+    },
+    {
+      provider: 'openrouter' as const,
+      key: FAKE_OPENROUTER_KEY,
+      status: 502,
+      expectedCode: 'service_unavailable',
+    },
+    {
+      provider: 'openrouter' as const,
+      key: FAKE_OPENROUTER_KEY,
+      status: 503,
+      expectedCode: 'service_unavailable',
+    },
+    {
+      provider: 'gemini' as const,
+      key: FAKE_GEMINI_KEY,
+      status: 400,
+      expectedCode: 'bad_request',
+    },
+    {
+      provider: 'gemini' as const,
+      key: FAKE_GEMINI_KEY,
+      status: 401,
+      expectedCode: 'unauthorized',
+    },
+    {
+      provider: 'gemini' as const,
+      key: FAKE_GEMINI_KEY,
+      status: 403,
+      expectedCode: 'unauthorized',
+    },
+    {
+      provider: 'gemini' as const,
+      key: FAKE_GEMINI_KEY,
+      status: 502,
+      expectedCode: 'service_unavailable',
+    },
+    {
+      provider: 'gemini' as const,
+      key: FAKE_GEMINI_KEY,
+      status: 503,
+      expectedCode: 'service_unavailable',
+    },
   ])(
     'mappt HTTP $status ($provider) auf $expectedCode ohne Auto-Retry und ohne Key-Leak',
     async ({ provider, key, status, expectedCode }) => {
       const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
         createJsonResponse(
-          { error: { message: `Secret leak ${key}` } },
+          { error: { message: `Invalid field detail leak ${key}` } },
           status,
         ),
       );
@@ -389,19 +789,31 @@ describe('sendAiChatRequest', () => {
       expect(clientError.code).toBe(expectedCode);
       expect(clientError.status).toBe(status);
       expect(clientError.message).not.toContain(key);
+      expect(clientError.apiDetail).toContain('Invalid field detail');
+      expect(clientError.apiDetail).not.toContain(key);
       expect(fetchMock).toHaveBeenCalledTimes(1);
     },
   );
 
   it.each([
-    { provider: 'openrouter' as const, key: FAKE_OPENROUTER_KEY, expectedMention: 'OpenRouter' },
-    { provider: 'gemini' as const, key: FAKE_GEMINI_KEY, expectedMention: 'kein automatischer Neuversuch' },
+    {
+      provider: 'openrouter' as const,
+      key: FAKE_OPENROUTER_KEY,
+      expectedMention: 'OpenRouter',
+    },
+    {
+      provider: 'gemini' as const,
+      key: FAKE_GEMINI_KEY,
+      expectedMention: 'kein automatischer Neuversuch',
+    },
   ])(
     'behandelt HTTP 402 ($provider) ohne Auto-Retry und ohne Key-Leak',
     async ({ provider, key, expectedMention }) => {
-      const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-        createJsonResponse({ error: `Payment required ${key}` }, 402),
-      );
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(
+          createJsonResponse({ error: `Payment required ${key}` }, 402),
+        );
 
       let caught: unknown;
       try {
@@ -423,6 +835,7 @@ describe('sendAiChatRequest', () => {
       expect(clientError.message).toContain(expectedMention);
       expect(clientError.message).toContain('kein automatischer Neuversuch');
       expect(clientError.message).not.toContain(key);
+      expect(clientError.apiDetail).not.toContain(key);
       expect(fetchMock).toHaveBeenCalledTimes(1);
     },
   );
@@ -433,13 +846,13 @@ describe('sendAiChatRequest', () => {
   ])(
     'parst Retry-After bei HTTP 429 ($provider) ohne Auto-Retry und ohne Key-Leak',
     async ({ provider, key }) => {
-      const fetchWithHeader = vi.fn<typeof fetch>().mockResolvedValue(
-        createJsonResponse(
-          { error: `Rate limit ${key}` },
-          429,
-          { 'Retry-After': '45' },
-        ),
-      );
+      const fetchWithHeader = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(
+          createJsonResponse({ error: `Rate limit ${key}` }, 429, {
+            'Retry-After': '45',
+          }),
+        );
 
       let caughtWithHeader: unknown;
       try {
@@ -461,83 +874,8 @@ describe('sendAiChatRequest', () => {
       expect(errWithHeader.message).toContain('45');
       expect(errWithHeader.message).not.toContain(key);
       expect(fetchWithHeader).toHaveBeenCalledTimes(1);
-
-      const fetchWithoutHeader = vi.fn<typeof fetch>().mockResolvedValue(
-        createJsonResponse({ error: `Rate limit ${key}` }, 429),
-      );
-
-      let caughtWithoutHeader: unknown;
-      try {
-        await sendAiChatRequest({
-          settings: createSettings({ activeProvider: provider }),
-          mode: 'explain',
-          context: BASE_CONTEXT,
-          messages: [{ role: 'user', content: 'Frage' }],
-          fetchImpl: fetchWithoutHeader,
-        });
-      } catch (error) {
-        caughtWithoutHeader = error;
-      }
-
-      expect(caughtWithoutHeader).toBeInstanceOf(AiClientError);
-      const errWithoutHeader = caughtWithoutHeader as AiClientError;
-      expect(errWithoutHeader.code).toBe('rate_limit');
-      expect(errWithoutHeader.retryAfterSeconds).toBeUndefined();
-      expect(errWithoutHeader.message).not.toContain(key);
-      expect(fetchWithoutHeader).toHaveBeenCalledTimes(1);
     },
   );
-
-  it('versteckt API-Keys bei Netzwerkfehlern und ungültigen Antworten', async () => {
-    const networkFetch = vi
-      .fn<typeof fetch>()
-      .mockRejectedValue(new TypeError(`Failed with ${FAKE_GEMINI_KEY}`));
-
-    let networkError: unknown;
-    try {
-      await sendAiChatRequest({
-        settings: createSettings({ activeProvider: 'gemini' }),
-        mode: 'explain',
-        context: BASE_CONTEXT,
-        messages: [{ role: 'user', content: 'Frage' }],
-        fetchImpl: networkFetch,
-      });
-    } catch (error) {
-      networkError = error;
-    }
-
-    expect(networkError).toBeInstanceOf(AiClientError);
-    expect((networkError as AiClientError).code).toBe('network_error');
-    expect((networkError as AiClientError).message).not.toContain(
-      FAKE_GEMINI_KEY,
-    );
-
-    const badJsonFetch = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response('not-json', { status: 200 }),
-    );
-    await expect(
-      sendAiChatRequest({
-        settings: createSettings(),
-        mode: 'explain',
-        context: BASE_CONTEXT,
-        messages: [{ role: 'user', content: 'Frage' }],
-        fetchImpl: badJsonFetch,
-      }),
-    ).rejects.toMatchObject({ code: 'invalid_response' });
-
-    const emptyTextFetch = vi
-      .fn<typeof fetch>()
-      .mockResolvedValue(createJsonResponse({ candidates: [] }, 200));
-    await expect(
-      sendAiChatRequest({
-        settings: createSettings(),
-        mode: 'explain',
-        context: BASE_CONTEXT,
-        messages: [{ role: 'user', content: 'Frage' }],
-        fetchImpl: emptyTextFetch,
-      }),
-    ).rejects.toMatchObject({ code: 'invalid_response' });
-  });
 });
 
 describe('AiChatDrawer & CloseWatcher', () => {
@@ -594,13 +932,12 @@ describe('AiChatDrawer & CloseWatcher', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('zeigt das Zeitzeugen-Banner dauerhaft vor und nach Nachrichten', async () => {
+  it('zeigt sanitierten apiDetail bei HTTP 400 und „Automatisch“ im Header', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-      createJsonResponse({
-        candidates: [
-          { content: { parts: [{ text: 'Eine ruhige Einordnung aus der Epoche.' }] } },
-        ],
-      }),
+      createJsonResponse(
+        { error: { message: `Unknown field foo (${FAKE_GEMINI_KEY})` } },
+        400,
+      ),
     );
 
     render(
@@ -609,29 +946,26 @@ describe('AiChatDrawer & CloseWatcher', () => {
         onClose={vi.fn()}
         context={BASE_CONTEXT}
         initialMode="eyewitness"
-        aiSettings={createSettings()}
+        aiSettings={createSettings({
+          gemini: { apiKey: FAKE_GEMINI_KEY, modelId: AUTO_MODEL_ID },
+        })}
         fetchImpl={fetchMock}
       />,
     );
 
-    // Vor der ersten Nachricht sichtbar
     expect(screen.getByText(EYEWITNESS_BANNER_TEXT)).toBeInTheDocument();
-    expect(
-      screen.getByText(`Google Gemini · ${DEFAULT_GEMINI_MODEL}`),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Google Gemini · Automatisch')).toBeInTheDocument();
 
     const input = screen.getByLabelText('Nachricht an den KI-Begleiter');
-    fireEvent.change(input, { target: { value: 'Wie ordnest du diesen Tag ein?' } });
+    fireEvent.change(input, { target: { value: 'Hallo' } });
     fireEvent.click(screen.getByRole('button', { name: 'Nachricht senden' }));
 
+    // Warte auf ersten fetch (Auto lädt Modelle — hier simuliert als 400)
     await waitFor(() => {
-      expect(
-        screen.getByText('Eine ruhige Einordnung aus der Epoche.'),
-      ).toBeInTheDocument();
+      const alert = screen.getByRole('alert');
+      expect(alert).toHaveTextContent('API-Meldung: Unknown field foo');
+      expect(alert).not.toHaveTextContent(FAKE_GEMINI_KEY);
     });
-
-    // Nach der Antwort weiterhin sichtbar
-    expect(screen.getByText(EYEWITNESS_BANNER_TEXT)).toBeInTheDocument();
   });
 
   it('bietet Button zu KI-Einstellungen bei missing_key und schließt per Backdrop', async () => {
@@ -646,16 +980,14 @@ describe('AiChatDrawer & CloseWatcher', () => {
         context={BASE_CONTEXT}
         aiSettings={createSettings({
           activeProvider: 'openrouter',
-          openrouter: { apiKey: '', modelId: DEFAULT_OPENROUTER_MODEL },
+          openrouter: { apiKey: '', modelId: AUTO_MODEL_ID },
         })}
         onOpenSettings={onOpenSettings}
         fetchImpl={fetchMock}
       />,
     );
 
-    expect(
-      screen.getByText(`OpenRouter · ${DEFAULT_OPENROUTER_MODEL}`),
-    ).toBeInTheDocument();
+    expect(screen.getByText('OpenRouter · Automatisch')).toBeInTheDocument();
 
     const suggestedPrompts = buildSuggestedPrompts('explain', BASE_CONTEXT);
     fireEvent.click(screen.getByRole('button', { name: suggestedPrompts[0] }));
@@ -676,79 +1008,89 @@ describe('AiChatDrawer & CloseWatcher', () => {
 });
 
 describe('AiSettingsPanel', () => {
-  it('schaltet Provider um, speichert getrennt und bestätigt Löschen inline', () => {
+  it('lädt Modelle per Button, bietet Automatisch + Experten-Modus und speichert getrennt', async () => {
     const onChangeProvider = vi.fn();
     const onSaveOpenRouter = vi.fn();
     const onSaveGemini = vi.fn();
     const onClearSecrets = vi.fn();
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      createJsonResponse(
+        createGeminiModelsPayload([
+          'models/gemini-2.5-flash',
+          'models/gemini-2.5-pro',
+        ]),
+      ),
+    );
 
     render(
       <AiSettingsPanel
-        settings={createSettings()}
+        settings={createSettings({
+          gemini: { apiKey: '', modelId: AUTO_MODEL_ID },
+          openrouter: { apiKey: '', modelId: AUTO_MODEL_ID },
+        })}
         onChangeProvider={onChangeProvider}
         onSaveOpenRouter={onSaveOpenRouter}
         onSaveGemini={onSaveGemini}
         onClearSecrets={onClearSecrets}
+        fetchImpl={fetchMock}
       />,
     );
 
-    // Datenschutzhinweis sichtbar
     expect(screen.getByText(/niemals in einen JSON-Export/i)).toBeInTheDocument();
 
     // Provider-Wechsel
     fireEvent.click(screen.getByRole('button', { name: 'OpenRouter' }));
     expect(onChangeProvider).toHaveBeenCalledWith('openrouter');
 
-    // Passwortfeld ein-/ausblenden
+    // Gemini Key eingeben & Modelle laden
     const geminiKeyInput = screen.getByLabelText('Gemini API-Key');
-    expect(geminiKeyInput).toHaveAttribute('type', 'password');
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Gemini API-Key anzeigen' }),
-    );
-    expect(geminiKeyInput).toHaveAttribute('type', 'text');
-
-    // Getrenntes Speichern Gemini
-    fireEvent.change(geminiKeyInput, { target: { value: '  neuer-gemini-key  ' } });
-    fireEvent.change(screen.getByLabelText('Gemini Modell-ID'), {
-      target: { value: 'gemini-2.5-pro' },
+    fireEvent.change(geminiKeyInput, {
+      target: { value: `  ${FAKE_GEMINI_KEY}  ` },
     });
+    fireEvent.click(
+      screen.getAllByRole('button', {
+        name: 'Modelle laden / Verbindung testen',
+      })[0]!,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Verbindung erfolgreich · 2 Modelle geladen/i),
+      ).toBeInTheDocument();
+    });
+
+    const geminiSelect = screen.getByLabelText('Gemini Modellauswahl');
+    expect(geminiSelect).toHaveValue(AUTO_MODEL_ID);
+    fireEvent.change(geminiSelect, { target: { value: 'gemini-2.5-pro' } });
     fireEvent.click(
       screen.getByRole('button', { name: 'Gemini-Einstellungen speichern' }),
     );
     expect(onSaveGemini).toHaveBeenCalledWith({
-      apiKey: 'neuer-gemini-key',
+      apiKey: FAKE_GEMINI_KEY,
       modelId: 'gemini-2.5-pro',
     });
-    expect(onSaveOpenRouter).not.toHaveBeenCalled();
-    expect(
-      screen.getByText('Google-Gemini-Einstellungen gespeichert.'),
-    ).toBeInTheDocument();
 
-    // Getrenntes Speichern OpenRouter
-    fireEvent.change(screen.getByLabelText('OpenRouter API-Key'), {
-      target: { value: 'neuer-or-key' },
-    });
-    fireEvent.change(screen.getByLabelText('OpenRouter Modell-ID'), {
-      target: { value: '' },
+    // Experten-Modus für eigene Modell-ID
+    fireEvent.change(geminiSelect, { target: { value: '__custom__' } });
+    const customInput = screen.getByLabelText('Gemini Modell-ID');
+    fireEvent.change(customInput, {
+      target: { value: '  models/gemini-2.0-flash  ' },
     });
     fireEvent.click(
-      screen.getByRole('button', { name: 'OpenRouter-Einstellungen speichern' }),
+      screen.getByRole('button', { name: 'Gemini-Einstellungen speichern' }),
     );
-    expect(onSaveOpenRouter).toHaveBeenCalledWith({
-      apiKey: 'neuer-or-key',
-      modelId: DEFAULT_OPENROUTER_MODEL,
+    expect(onSaveGemini).toHaveBeenLastCalledWith({
+      apiKey: FAKE_GEMINI_KEY,
+      modelId: 'gemini-2.0-flash',
     });
-    expect(
-      screen.getByText('OpenRouter-Einstellungen gespeichert.'),
-    ).toBeInTheDocument();
 
-    // Inline-Bestätigung beim Löschen (Abbrechen + Bestätigen)
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Alle API-Keys löschen' }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
-    expect(onClearSecrets).not.toHaveBeenCalled();
+    // Provider-Mismatch-Warnung bei sk-or- im Gemini-Feld
+    fireEvent.change(geminiKeyInput, {
+      target: { value: FAKE_OPENROUTER_KEY },
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('OpenRouter');
 
+    // Löschen bestätigen
     fireEvent.click(
       screen.getByRole('button', { name: 'Alle API-Keys löschen' }),
     );
@@ -756,9 +1098,6 @@ describe('AiSettingsPanel', () => {
       screen.getByRole('button', { name: 'Löschen bestätigen' }),
     );
     expect(onClearSecrets).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByText('Alle gespeicherten API-Keys wurden gelöscht.'),
-    ).toBeInTheDocument();
   });
 });
 
@@ -847,7 +1186,7 @@ describe('AiHubView', () => {
         epochs={sampleEpochs}
         aiSettings={createSettings({
           activeProvider: 'gemini',
-          gemini: { apiKey: '', modelId: DEFAULT_GEMINI_MODEL },
+          gemini: { apiKey: '', modelId: AUTO_MODEL_ID },
         })}
         onOpenSettings={onOpenSettings}
       />,

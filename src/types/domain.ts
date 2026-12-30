@@ -136,9 +136,25 @@ export interface CauseEffectPair {
   effect: string;
 }
 
+export interface ImageAttribution {
+  credit: string;
+  license: string;
+  sourceUrl: string;
+}
+
 export interface CauseEffectQuestion extends QuestionBase {
   type: 'cause_effect';
   pairs: readonly CauseEffectPair[];
+}
+
+export interface ImageChoiceQuestion extends QuestionBase {
+  type: 'image_choice';
+  imageSrc: string;
+  imageAlt: string;
+  imageCaption?: string;
+  imageAttribution: ImageAttribution;
+  options: readonly MultipleChoiceOption[];
+  correctOptionId: string;
 }
 
 export type Question =
@@ -146,7 +162,8 @@ export type Question =
   | FactOrMythQuestion
   | TimelineOrderQuestion
   | YearSliderQuestion
-  | CauseEffectQuestion;
+  | CauseEffectQuestion
+  | ImageChoiceQuestion;
 
 export type QuestionType = Question['type'];
 
@@ -167,6 +184,9 @@ export interface Lesson {
   periodLabel: string;
   estimatedMinutes: number;
   historicalFigure?: HistoricalFigure;
+  imageSrc?: string;
+  imageAlt?: string;
+  imageAttribution?: ImageAttribution;
   briefingCards: readonly BriefingCard[];
   questions: readonly Question[];
   sources: readonly SourceReference[];
@@ -184,6 +204,9 @@ export interface Artifact {
   material: string;
   catalogRef?: string;
   origin?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+  imageAttribution?: ImageAttribution;
   description: string;
   historicalSignificance: string;
   uncertainty?: HistoricalUncertainty;

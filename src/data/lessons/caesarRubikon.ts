@@ -19,6 +19,15 @@ export const CAESAR_RUBIKON_LESSON: Lesson = {
     role: 'Feldherr, Politiker und späterer Diktator',
     eraLabel: '100–44 v. Chr.',
   },
+  imageSrc: 'images/caesar-tusculum.webp',
+  imageAlt:
+    'Römisches Marmorporträt (sogenannter Typus Tusculum) eines älteren Mannes mit zurückweichendem Haar, Falten auf Stirn und Hals, gedeutet als zeitnahes Bildnis Gaius Iulius Caesars',
+  imageAttribution: {
+    credit: 'Ángel M. Felicísimo from Mérida, España',
+    license: 'Public domain',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:Retrato_de_Julio_C%C3%A9sar_(26724093101)_(cropped).jpg',
+  },
   sources: [
     {
       id: 'src-caesar-sueton',
@@ -43,6 +52,14 @@ export const CAESAR_RUBIKON_LESSON: Lesson = {
       passage: '1,7–8',
       yearOrPeriod: 'ca. 49–45 v. Chr.',
       note: 'Zeitgenössische Eigendarstellung Caesars; genaue Abfassungs- und Publikationszeit sind in der Forschung diskutiert. Erwähnt weder den Rubikon noch den berühmten Ausspruch.',
+    },
+    {
+      id: 'src-caesar-crawford',
+      author: 'Michael H. Crawford',
+      title: 'Roman Republican Coinage',
+      passage: 'Nr. 443/1 (Elefanten-Denar Caesars, 49/48 v. Chr.)',
+      yearOrPeriod: '1974',
+      note: 'Standardkatalog der republikanischen Münzprägung Roms; dokumentiert die mobile Feldprägung zu Beginn des Bürgerkriegs.',
     },
   ],
   briefingCards: [
@@ -253,6 +270,100 @@ export const CAESAR_RUBIKON_LESSON: Lesson = {
         'Die vier Paare verknüpfen politische Eskalation, Kriegsausbruch, Kalenderreform und Überlieferungsgeschichte rund um den Januar 49 v. Chr.',
       sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
       xpReward: 30,
+    },
+    {
+      id: 'caesar-q-6',
+      lessonId: 'caesar-rubikon',
+      type: 'image_choice',
+      prompt:
+        'Diese Silbermünze (RRC 443/1) wurde 49/48 v. Chr. in großer Zahl zur Besoldung von Caesars Truppen geprägt. Was zeigt die Rückseite rechts?',
+      imageSrc: 'images/caesar-elefanten-denar.webp',
+      imageAlt:
+        'Beide Seiten eines römischen Silberdenars Caesars (RRC 443/1): links ein nach rechts schreitender Elefant über dem Schriftzug CAESAR, rechts vier Priestergeräte (Schöpfkelle, Wedel, Opferbeil und Priestermütze)',
+      imageCaption:
+        'Elefanten-Denar Caesars (RRC 443/1, 49/48 v. Chr.), Vorder- und Rückseite.',
+      imageAttribution: {
+        credit: 'The Other 95%',
+        license: 'CC BY-SA 4.0',
+        sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:Caesar_Agustus_Silver_Elephant_Denarius_Reverse_and_Inverse.jpg',
+      },
+      options: [
+        {
+          id: 'a',
+          text: 'Vier Kultgeräte des Pontifex maximus — Symbol von Caesars oberpriesterlicher Autorität.',
+        },
+        {
+          id: 'b',
+          text: 'Eine maßstabsgetreue Karte des Flusses Rubikon und der Stadt Ariminum.',
+        },
+        {
+          id: 'c',
+          text: 'Die Waffen der römischen Senatoren nach den Iden des März.',
+        },
+        {
+          id: 'd',
+          text: 'Das Monogramm eines späteren karolingischen Kaisers.',
+        },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Auf der Rückseite erscheinen simpulum (Schöpfkelle), aspergillum (Wedel), securis (Opferbeil) und apex (Priestermütze) — die Insignien des Oberpriesteramts (Pontifex maximus), das Caesar seit 63 v. Chr. bekleidete. Ohne sein eigenes Porträt zu zeigen, verbindet die Münze seinen Namen mit religiöser Legitimation und militärischer Macht.',
+      uncertainty: {
+        summary: 'Die Deutung des vom Elefanten zertretenen Objekts auf der Vorderseite ist umstritten.',
+        details:
+          'Numismatiker interpretieren das gekrümmte Gebilde unter den Füßen des Elefanten meist entweder als Schlange bzw. Drache oder als keltische Kriegstrompete (Carnyx), die auf Siege in Gallien verweist.',
+        sourceIds: ['src-caesar-crawford'],
+      },
+      sourceIds: ['src-caesar-crawford', 'src-caesar-bc'],
+      xpReward: 20,
+    },
+    {
+      id: 'caesar-q-7',
+      lessonId: 'caesar-rubikon',
+      type: 'image_choice',
+      prompt:
+        'Dieses Marmorporträt wurde 1825 in Tusculum entdeckt (heute in Turin). Warum gilt es in der Forschung als besonders wichtiges Bildnis Caesars?',
+      imageSrc: 'images/caesar-tusculum.webp',
+      imageAlt:
+        'Marmorbüste des sogenannten Typus Tusculum mit realistischen Alterszügen, markanter Stirn- und Halspartie vor dunklem Hintergrund',
+      imageCaption:
+        'Marmorporträt Caesars (Typus Tusculum, ca. 50–40 v. Chr.), Musei Reali Turin.',
+      imageAttribution: {
+        credit: 'Ángel M. Felicísimo from Mérida, España',
+        license: 'Public domain',
+        sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:Retrato_de_Julio_C%C3%A9sar_(26724093101)_(cropped).jpg',
+      },
+      options: [
+        {
+          id: 'a',
+          text: 'Es gehört zu den wenigen erhaltenen Porträts, die Caesars Gesichtszüge vermutlich noch zu Lebzeiten oder kurz nach seinem Tod im realistischen Stil der späten Republik überliefern.',
+        },
+        {
+          id: 'b',
+          text: 'Es trägt eine von Caesar selbst signierte Inschrift mit dem Satz „Alea iacta est“.',
+        },
+        {
+          id: 'c',
+          text: 'Es entstand erst im 19. Jahrhundert als freie Phantasiearbeit nach Sueton.',
+        },
+        {
+          id: 'd',
+          text: 'Es wurde nachweislich direkt im Flussbett des heutigen Rubicone geborgen.',
+        },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Das 1825 in Tusculum ausgegrabene und 1940 wieder als Caesar identifizierte Porträt stimmt in entscheidenden Merkmalen (Kopfform, Haaransatz, Stirn- und Nasenprofil) mit den Münzbildnissen seiner letzten Lebensjahre überein und unterscheidet sich deutlich von später idealisierten Kaiserporträts.',
+      uncertainty: {
+        summary: 'Ob die konkrete Marmorfassung noch vor 44 v. Chr. entstand, ist nicht völlig sicher.',
+        details:
+          'Einige Fachleute datieren die erhaltene Büste in die Zeit unmittelbar nach Caesars Tod als Kopie eines zeitgenössischen Bronzeoriginals; zudem ist die Identifikation nicht mit einer Inschrift am Sockel gesichert, sondern beruht auf dem Münzvergleich.',
+        sourceIds: ['src-caesar-sueton', 'src-caesar-crawford'],
+      },
+      sourceIds: ['src-caesar-sueton', 'src-caesar-crawford'],
+      xpReward: 20,
     },
   ],
 };

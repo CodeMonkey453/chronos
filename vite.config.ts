@@ -9,9 +9,10 @@ const pwaRegisterStubPath = decodeURIComponent(
 
 export default defineConfig(({ mode }) => {
   const isTest = mode === 'test';
+  const basePath = mode === 'production' ? '/chronos/' : '/';
 
   return {
-    base: mode === 'production' ? '/chronos/' : '/',
+    base: basePath,
     resolve: isTest
       ? {
           alias: {
@@ -35,6 +36,9 @@ export default defineConfig(({ mode }) => {
                 'icons/apple-touch-icon.png',
               ],
               manifest: {
+                id: basePath,
+                start_url: basePath,
+                scope: basePath,
                 name: 'Chronos – Geschichte lernen',
                 short_name: 'Chronos',
                 description:
@@ -66,7 +70,7 @@ export default defineConfig(({ mode }) => {
                 ],
               },
               workbox: {
-                globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+                globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
                 globIgnores: ['icons/chronos-source.png'],
                 cleanupOutdatedCaches: true,
                 runtimeCaching: [

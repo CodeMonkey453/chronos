@@ -17,6 +17,7 @@ import {
   type ProfileIconId,
 } from '../../types/index.ts';
 import {
+  ImageCreditsSection,
   OnboardingView,
   PROFILE_ICON_OPTIONS,
   ProfileView,
@@ -474,5 +475,37 @@ describe('ProfileView', () => {
         /kein gültiges JSON/i,
       );
     });
+  });
+});
+
+describe('ImageCreditsSection', () => {
+  it('ist standardmäßig eingeklappt und zeigt beim Öffnen Bildautor, Lizenz und Quellenlink', () => {
+    render(
+      <ImageCreditsSection
+        credits={[
+          {
+            imageSrc: 'images/rosetta-stone.webp',
+            title: 'Stein von Rosette',
+            credit: 'Hans Hillewaert',
+            license: 'CC BY-SA 4.0',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rosetta_Stone.JPG',
+          },
+        ]}
+      />,
+    );
+
+    const toggle = screen.getByRole('button', {
+      name: /Bildnachweise anzeigen \(1 Bild\)/i,
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Stein von Rosette')).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(screen.getByText('Stein von Rosette')).toBeInTheDocument();
+    expect(screen.getByText('CC BY-SA 4.0')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Quelle ansehen/i })).toHaveAttribute(
+      'href',
+      'https://commons.wikimedia.org/wiki/File:Rosetta_Stone.JPG',
+    );
   });
 });

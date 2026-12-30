@@ -110,9 +110,18 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const TWO_LESSONS: readonly Lesson[] = [
+  LESSONS.find((lesson) => lesson.id === 'caesar-rubikon')!,
+  LESSONS.find((lesson) => lesson.id === 'karl-der-grosse')!,
+];
+const TWO_ARTIFACTS = [
+  ARTIFACTS.find((artifact) => artifact.id === 'art-elefanten-denar')!,
+  ARTIFACTS.find((artifact) => artifact.id === 'art-silberdenar-karl')!,
+];
+
 describe('recommendations', () => {
   it('filtert Lektionen nach Interessen und meldet matchedByInterest=true', () => {
-    const result = getRecommendedLessons(LESSONS, ['mittelalter'], {});
+    const result = getRecommendedLessons(TWO_LESSONS, ['mittelalter'], {});
 
     expect(result.matchedByInterest).toBe(true);
     expect(result.items).toHaveLength(1);
@@ -120,7 +129,7 @@ describe('recommendations', () => {
   });
 
   it('priorisiert unvollendete Lektionen vor abgeschlossenen innerhalb der Interessen', () => {
-    const baseLesson = LESSONS[0];
+    const baseLesson = TWO_LESSONS[0];
     const extraLesson: Lesson = {
       ...baseLesson,
       id: 'antike-offen',
@@ -142,7 +151,7 @@ describe('recommendations', () => {
   });
 
   it('fällt ohne Interessen auf alle Lektionen mit unvollendeten zuerst zurück', () => {
-    const result = getRecommendedLessons(LESSONS, [], {
+    const result = getRecommendedLessons(TWO_LESSONS, [], {
       'caesar-rubikon': createCompletion('caesar-rubikon'),
     });
 
@@ -154,7 +163,7 @@ describe('recommendations', () => {
   });
 
   it('fällt ohne Treffer für gewählte Interessen sauber zurück', () => {
-    const result = getRecommendedLessons(LESSONS, ['jh20'], {
+    const result = getRecommendedLessons(TWO_LESSONS, ['jh20'], {
       'caesar-rubikon': createCompletion('caesar-rubikon'),
     });
 
@@ -166,9 +175,9 @@ describe('recommendations', () => {
   });
 
   it('sortiert passende Artefakte nach vorne, ohne andere auszublenden', () => {
-    const ordered = getRecommendedArtifacts(ARTIFACTS, ['mittelalter']);
+    const ordered = getRecommendedArtifacts(TWO_ARTIFACTS, ['mittelalter']);
 
-    expect(ordered).toHaveLength(ARTIFACTS.length);
+    expect(ordered).toHaveLength(TWO_ARTIFACTS.length);
     expect(ordered[0]?.id).toBe('art-silberdenar-karl');
     expect(ordered[1]?.id).toBe('art-elefanten-denar');
   });
@@ -183,7 +192,7 @@ describe('recommendations', () => {
 });
 
 describe('MuseumView', () => {
-  it('zeigt beide Artefakte inkl. Quellen, Unsicherheiten und Lektionslinks', () => {
+  it('zeigt alle 12 Artefakte inkl. Quellen, Unsicherheiten und Lektionslinks', () => {
     const onOpenLesson = vi.fn();
     const onStartDailyChallenge = vi.fn();
 
@@ -201,7 +210,7 @@ describe('MuseumView', () => {
 
     const artifactsSection = screen.getByRole('region', { name: 'Artefakte' });
     const artifactCards = within(artifactsSection).getAllByRole('article');
-    expect(artifactCards).toHaveLength(2);
+    expect(artifactCards).toHaveLength(12);
 
     // Mittelalter-Artefakt wird aufgrund der Interessen zuerst gezeigt
     expect(artifactCards[0]).toHaveTextContent('Silberdenar Karls des Großen');
@@ -213,18 +222,21 @@ describe('MuseumView', () => {
     expect(artifactCards[0]).toHaveTextContent('Philip Grierson & Mark Blackburn');
     expect(artifactCards[0]).toHaveTextContent('Karl F. Morrison & Henry Grunthal');
 
-    expect(artifactCards[1]).toHaveTextContent('Elefanten-Denar Caesars');
-    expect(artifactCards[1]).toHaveTextContent('RRC 443/1');
-    expect(artifactCards[1]).toHaveTextContent(
+    const caesarCard = artifactCards.find((card) =>
+      card.textContent?.includes('Elefanten-Denar Caesars'),
+    );
+    expect(caesarCard).toBeDefined();
+    expect(caesarCard).toHaveTextContent('RRC 443/1');
+    expect(caesarCard).toHaveTextContent(
       'Die Symbolik des zertretenen Objekts unter dem Elefanten ist nicht eindeutig geklärt.',
     );
-    expect(artifactCards[1]).toHaveTextContent('Michael H. Crawford');
-    expect(artifactCards[1]).toHaveTextContent('Bellum Civile');
+    expect(caesarCard).toHaveTextContent('Michael H. Crawford');
+    expect(caesarCard).toHaveTextContent('Bellum Civile');
 
     const lessonButtons = within(artifactsSection).getAllByRole('button', {
       name: 'Zur zugehörigen Lektion',
     });
-    expect(lessonButtons).toHaveLength(2);
+    expect(lessonButtons).toHaveLength(12);
 
     fireEvent.click(lessonButtons[0]);
     expect(onOpenLesson).toHaveBeenCalledWith('karl-der-grosse');

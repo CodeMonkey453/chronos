@@ -25,8 +25,15 @@ export interface AiChatMessage {
   createdAt: string;
 }
 
+export interface AiModelOption {
+  id: string;
+  displayName: string;
+  isFree?: boolean;
+}
+
 export type AiErrorCode =
   | 'missing_key'
+  | 'provider_mismatch'
   | 'offline'
   | 'bad_request'
   | 'unauthorized'

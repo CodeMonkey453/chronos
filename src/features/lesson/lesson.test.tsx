@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   BriefingCard,
   CauseEffectQuestion,
   FactOrMythQuestion,
+  ImageChoiceQuestion,
   Lesson,
   LessonResult,
   MultipleChoiceQuestion,
@@ -21,6 +22,7 @@ import {
   evaluateYearSlider,
   FactOrMythView,
   historicalYearToSliderValue,
+  ImageChoiceView,
   LessonSession,
   MultipleChoiceView,
   QuestionRenderer,
@@ -556,5 +558,118 @@ describe('ReviewSession', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Zurück zur Übersicht' }));
     expect(onExit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ImageChoiceView & Bildfrage im QuestionRenderer', () => {
+  const SAMPLE_IMAGE_QUESTION: ImageChoiceQuestion = {
+    id: 'q-img-1',
+    lessonId: 'les-rom-1',
+    type: 'image_choice',
+    prompt: 'Welches Bauwerk oder Objekt ist hier abgebildet?',
+    imageSrc: 'images/caesar-tusculum.webp',
+    imageAlt: 'Marmorbüste von Gaius Iulius Caesar aus Tusculum',
+    imageCaption: 'Tusculum-Porträt (1. Jh. v. Chr.)',
+    imageAttribution: {
+      credit: 'Wikimedia Commons',
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+    },
+    options: [
+      { id: 'a', text: 'Gaius Iulius Caesar' },
+      { id: 'b', text: 'Karl der Große' },
+      { id: 'c', text: 'Perikles' },
+    ],
+    correctOptionId: 'a',
+    explanation: 'Das Tusculum-Porträt gilt als einziges erhaltenes zeitgenössisches Caesar-Bildnis.',
+    sourceIds: ['src-sueton'],
+    xpReward: 20,
+  };
+
+  it('rendert Bild, Lizenzhinweis, Zoom-Lightbox mit CloseWatcher/Escape und wertet Antworten aus', () => {
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+
+    render(
+      <QuestionRenderer
+        question={SAMPLE_IMAGE_QUESTION}
+        sources={SAMPLE_SOURCES}
+        hapticsEnabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+
+    expect(screen.getByText('Bildfrage')).toBeInTheDocument();
+    expect(screen.getByText(/Wikimedia Commons · Public domain/i)).toBeInTheDocument();
+
+    // Zoom öffnen und per Button schließen
+    fireEvent.click(screen.getByRole('button', { name: 'Bild vergrößern' }));
+    const dialog = screen.getByRole('dialog', { name: 'Bildansicht' });
+    expect(dialog).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: /Quelle öffnen/i })).toHaveAttribute(
+      'href',
+      'https://commons.wikimedia.org/wiki/File:Example.jpg',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Bildansicht schließen' }));
+    expect(screen.queryByRole('dialog', { name: 'Bildansicht' })).not.toBeInTheDocument();
+
+    // Zoom öffnen und per Escape schließen
+    fireEvent.click(screen.getByRole('button', { name: 'Bild vergrößern' }));
+    expect(screen.getByRole('dialog', { name: 'Bildansicht' })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Bildansicht' })).not.toBeInTheDocument();
+
+    // Antwort prüfen
+    fireEvent.click(screen.getByRole('radio', { name: /Gaius Iulius Caesar/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-img-1',
+        isCorrect: true,
+        scoreRatio: 1,
+        earnedXp: 20,
+      }),
+    );
+    expect(screen.getByText(/Tusculum-Porträt gilt als einziges/i)).toBeInTheDocument();
+  });
+
+  it('schließt Zoom-Lightbox per CloseWatcher (Android-Zurück-Taste)', () => {
+    let triggerClose: (() => void) | undefined;
+    const prevCw: unknown = Reflect.get(window, 'CloseWatcher');
+    class FakeCloseWatcher {
+      addEventListener(_type: 'close', cb: () => void) {
+        triggerClose = cb;
+      }
+      removeEventListener() {
+        triggerClose = undefined;
+      }
+      destroy() {}
+    }
+    Object.defineProperty(window, 'CloseWatcher', {
+      configurable: true,
+      writable: true,
+      value: FakeCloseWatcher,
+    });
+
+    try {
+      render(
+        <ImageChoiceView
+          question={SAMPLE_IMAGE_QUESTION}
+          hapticsEnabled={false}
+          onAnswer={vi.fn()}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Bild vergrößern' }));
+      expect(screen.getByRole('dialog', { name: 'Bildansicht' })).toBeInTheDocument();
+      act(() => {
+        triggerClose?.();
+      });
+      expect(screen.queryByRole('dialog', { name: 'Bildansicht' })).not.toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, 'CloseWatcher', {
+        configurable: true,
+        writable: true,
+        value: prevCw,
+      });
+    }
   });
 });

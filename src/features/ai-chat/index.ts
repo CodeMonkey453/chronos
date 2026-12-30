@@ -7,9 +7,20 @@ export type { AiHubViewProps } from './AiHubView.tsx';
 export { AiSettingsPanel } from './AiSettingsPanel.tsx';
 export type { AiSettingsPanelProps } from './AiSettingsPanel.tsx';
 
-export { AiClientError, sendAiChatRequest } from './aiClient.ts';
+export {
+  AiClientError,
+  clearAiModelCache,
+  detectProviderKeyMismatch,
+  fetchAvailableModels,
+  isAutoModelId,
+  normalizeGeminiModelId,
+  sanitizeApiDetail,
+  selectPreferredAutoModel,
+  sendAiChatRequest,
+} from './aiClient.ts';
 export type {
   AiClientErrorOptions,
+  FetchAvailableModelsParams,
   SendAiChatRequestParams,
 } from './aiClient.ts';
 
@@ -27,4 +38,5 @@ export type {
   AiChatMessage,
   AiChatMode,
   AiErrorCode,
+  AiModelOption,
 } from './types.ts';

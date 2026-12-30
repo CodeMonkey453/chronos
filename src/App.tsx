@@ -14,6 +14,7 @@ import { PwaUpdateBanner } from './components/PwaUpdateBanner.tsx';
 import {
   ARTIFACTS,
   CIVILIZATIONS,
+  collectImageCredits,
   EPOCHS,
   getAllQuestions,
   getLessonById,
@@ -42,7 +43,11 @@ import {
   MuseumView,
   type DailyChallengePoolItem,
 } from './features/museum/index.ts';
-import { OnboardingView, ProfileView } from './features/profile/index.ts';
+import {
+  ImageCreditsSection,
+  OnboardingView,
+  ProfileView,
+} from './features/profile/index.ts';
 import {
   useChronosState,
   type UseChronosStateResult,
@@ -505,13 +510,18 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               onDeleteProfile={chronos.deleteProfileById}
               onImportProfileJson={chronos.importProfileJson}
               extraSections={
-                <AiSettingsPanel
-                  settings={chronos.aiSettings}
-                  onChangeProvider={chronos.setAiProvider}
-                  onSaveOpenRouter={chronos.updateOpenRouterConfig}
-                  onSaveGemini={chronos.updateGeminiConfig}
-                  onClearSecrets={chronos.clearStoredAiSecrets}
-                />
+                <>
+                  <AiSettingsPanel
+                    settings={chronos.aiSettings}
+                    onChangeProvider={chronos.setAiProvider}
+                    onSaveOpenRouter={chronos.updateOpenRouterConfig}
+                    onSaveGemini={chronos.updateGeminiConfig}
+                    onClearSecrets={chronos.clearStoredAiSecrets}
+                  />
+                  <ImageCreditsSection
+                    credits={collectImageCredits(LESSONS, ARTIFACTS)}
+                  />
+                </>
               }
             />
           }

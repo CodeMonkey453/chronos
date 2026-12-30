@@ -1,4 +1,5 @@
 import type {
+  Artifact,
   Civilization,
   Epoch,
   EpochId,
@@ -8,14 +9,40 @@ import type {
 import { ARTIFACTS } from './artifacts.ts';
 import { CIVILIZATIONS } from './civilizations.ts';
 import { EPOCHS } from './epochs.ts';
+import { AEGYPTEN_PYRAMIDEN_LESSON } from './lessons/aegyptenPyramiden.ts';
+import { ATHEN_DEMOKRATIE_LESSON } from './lessons/athenDemokratie.ts';
 import { CAESAR_RUBIKON_LESSON } from './lessons/caesarRubikon.ts';
+import { ERSTER_WELTKRIEG_LESSON } from './lessons/ersterWeltkrieg.ts';
+import { GUTENBERG_BUCHDRUCK_LESSON } from './lessons/gutenbergBuchdruck.ts';
+import { HOCHMITTELALTER_KATHEDRALEN_LESSON } from './lessons/hochmittelalterKathedralen.ts';
+import { INDUSTRIELLE_REVOLUTION_LESSON } from './lessons/industrielleRevolution.ts';
 import { KARL_DER_GROSSE_LESSON } from './lessons/karlDerGrosse.ts';
+import { LASCAUX_HOEHLENKUNST_LESSON } from './lessons/lascauxHoehlenkunst.ts';
+import { LEONARDO_RENAISSANCE_LESSON } from './lessons/leonardoRenaissance.ts';
+import { MONDLANDUNG_1969_LESSON } from './lessons/mondlandung1969.ts';
+import { NEOLITHISCHE_REVOLUTION_LESSON } from './lessons/neolithischeRevolution.ts';
+import { POMPEJI_VESUV_LESSON } from './lessons/pompejiVesuv.ts';
+import { WIENER_KONGRESS_1848_LESSON } from './lessons/wienerKongress1848.ts';
+import { WIKINGER_SEEFAHRT_LESSON } from './lessons/wikingerSeefahrt.ts';
 
 export { ARTIFACTS, CIVILIZATIONS, EPOCHS };
 
 export const LESSONS: readonly Lesson[] = [
+  LASCAUX_HOEHLENKUNST_LESSON,
+  NEOLITHISCHE_REVOLUTION_LESSON,
+  AEGYPTEN_PYRAMIDEN_LESSON,
+  ATHEN_DEMOKRATIE_LESSON,
   CAESAR_RUBIKON_LESSON,
+  POMPEJI_VESUV_LESSON,
   KARL_DER_GROSSE_LESSON,
+  WIKINGER_SEEFAHRT_LESSON,
+  HOCHMITTELALTER_KATHEDRALEN_LESSON,
+  GUTENBERG_BUCHDRUCK_LESSON,
+  LEONARDO_RENAISSANCE_LESSON,
+  INDUSTRIELLE_REVOLUTION_LESSON,
+  WIENER_KONGRESS_1848_LESSON,
+  ERSTER_WELTKRIEG_LESSON,
+  MONDLANDUNG_1969_LESSON,
 ];
 
 export function getEpochById(id: EpochId): Epoch | undefined {
@@ -49,6 +76,62 @@ export function getAllQuestions(): ReadonlyArray<{
     }
   }
   return result;
+}
+
+export interface ImageCreditEntry {
+  imageSrc: string;
+  title: string;
+  credit: string;
+  license: string;
+  sourceUrl: string;
+}
+
+export function collectImageCredits(
+  lessons: readonly Lesson[],
+  artifacts: readonly Artifact[],
+): readonly ImageCreditEntry[] {
+  const bySource = new Map<string, ImageCreditEntry>();
+
+  for (const lesson of lessons) {
+    if (
+      lesson.imageSrc &&
+      lesson.imageAttribution &&
+      !bySource.has(lesson.imageSrc)
+    ) {
+      bySource.set(lesson.imageSrc, {
+        imageSrc: lesson.imageSrc,
+        title: lesson.title,
+        ...lesson.imageAttribution,
+      });
+    }
+    for (const question of lesson.questions) {
+      if (question.type === 'image_choice' && !bySource.has(question.imageSrc)) {
+        bySource.set(question.imageSrc, {
+          imageSrc: question.imageSrc,
+          title: question.imageCaption ?? question.imageAlt,
+          ...question.imageAttribution,
+        });
+      }
+    }
+  }
+
+  for (const artifact of artifacts) {
+    if (
+      artifact.imageSrc &&
+      artifact.imageAttribution &&
+      !bySource.has(artifact.imageSrc)
+    ) {
+      bySource.set(artifact.imageSrc, {
+        imageSrc: artifact.imageSrc,
+        title: artifact.title,
+        ...artifact.imageAttribution,
+      });
+    }
+  }
+
+  return Array.from(bySource.values()).sort((a, b) =>
+    a.title.localeCompare(b.title, 'de-DE'),
+  );
 }
 
 export function getQuestionById(

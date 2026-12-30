@@ -7,13 +7,13 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import {
-  DEFAULT_GEMINI_MODEL,
-  DEFAULT_OPENROUTER_MODEL,
-} from '../../storage/index.ts';
 import type { AiSettings } from '../../types/index.ts';
 import { createId } from '../../utils/id.ts';
-import { AiClientError, sendAiChatRequest } from './aiClient.ts';
+import {
+  AiClientError,
+  isAutoModelId,
+  sendAiChatRequest,
+} from './aiClient.ts';
 import {
   buildSuggestedPrompts,
   EYEWITNESS_BANNER_TEXT,
@@ -33,12 +33,11 @@ export interface AiChatDrawerProps {
 
 function getActiveProviderSummary(aiSettings: AiSettings): string {
   if (aiSettings.activeProvider === 'openrouter') {
-    const model =
-      aiSettings.openrouter.modelId.trim() || DEFAULT_OPENROUTER_MODEL;
-    return `OpenRouter · ${model}`;
+    const model = aiSettings.openrouter.modelId.trim();
+    return `OpenRouter · ${isAutoModelId(model) ? 'Automatisch' : model}`;
   }
-  const model = aiSettings.gemini.modelId.trim() || DEFAULT_GEMINI_MODEL;
-  return `Google Gemini · ${model}`;
+  const model = aiSettings.gemini.modelId.trim();
+  return `Google Gemini · ${isAutoModelId(model) ? 'Automatisch' : model}`;
 }
 
 function isAbortException(error: unknown): boolean {
@@ -188,7 +187,9 @@ function AiChatDrawerSheet({
 
   const showSettingsButton =
     Boolean(onOpenSettings) &&
-    (error?.code === 'missing_key' || error?.code === 'unauthorized');
+    (error?.code === 'missing_key' ||
+      error?.code === 'unauthorized' ||
+      error?.code === 'provider_mismatch');
 
   const assistantLabel =
     mode === 'explain'
@@ -393,7 +394,14 @@ function AiChatDrawerSheet({
                   className="mt-0.5 h-4 w-4 shrink-0"
                   aria-hidden="true"
                 />
-                <p className="min-w-0 leading-relaxed">{error.message}</p>
+                <div className="min-w-0 space-y-1">
+                  <p className="leading-relaxed">{error.message}</p>
+                  {error.apiDetail ? (
+                    <p className="break-words text-xs leading-relaxed text-[#8c2d23]/85">
+                      API-Meldung: {error.apiDetail}
+                    </p>
+                  ) : null}
+                </div>
               </div>
 
               {showSettingsButton && onOpenSettings ? (

@@ -154,7 +154,7 @@ describe('App Integration (Phase 2)', () => {
     seedOnboardedState();
     render(<App />);
 
-    // Timeline: 6 Epochen + „Bald verfügbar“
+    // Timeline: alle 6 Epochen mit Lektionen befüllt
     fireEvent.click(screen.getByRole('link', { name: 'Timeline' }));
     expect(
       screen.getByRole('heading', {
@@ -167,9 +167,7 @@ describe('App Integration (Phase 2)', () => {
         screen.getByRole('heading', { level: 2, name: epoch.name }),
       ).toBeInTheDocument();
     }
-    expect(screen.getAllByText('Bald verfügbar').length).toBeGreaterThanOrEqual(
-      1,
-    );
+    expect(screen.queryByText('Bald verfügbar')).not.toBeInTheDocument();
 
     // Völker: Suche + Epochen-Filter
     fireEvent.click(screen.getByRole('link', { name: 'Völker' }));
@@ -291,6 +289,25 @@ describe('App Integration (Phase 2)', () => {
       fireEvent.click(screen.getByRole('button', { name: pair.effect }));
     }
     fireEvent.click(screen.getByRole('button', { name: 'Prüfen (4/4)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Fragen 6 & 7: Bildfragen (image_choice) richtig beantworten
+    const q6 = caesarLesson.questions[5];
+    if (q6.type !== 'image_choice') {
+      throw new Error('Erwartete image_choice-Frage als Frage 6.');
+    }
+    const q6Correct = q6.options.find((opt) => opt.id === q6.correctOptionId)!;
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(q6Correct.text.slice(0, 20), 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    const q7 = caesarLesson.questions[6];
+    if (q7.type !== 'image_choice') {
+      throw new Error('Erwartete image_choice-Frage als Frage 7.');
+    }
+    const q7Correct = q7.options.find((opt) => opt.id === q7.correctOptionId)!;
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(q7Correct.text.slice(0, 20), 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
     fireEvent.click(screen.getByRole('button', { name: 'Abschließen' }));
 
     fireEvent.click(
@@ -325,19 +342,33 @@ describe('App Integration (Phase 2)', () => {
       fireEvent.change(yearSlider, { target: { value: '0' } });
       fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
     } else {
-      const checkOrItems = screen.getAllByRole('button');
-      for (const btn of checkOrItems) {
-        if (btn.textContent?.includes('Prüfen')) {
-          break;
+      // cause_effect oder timeline_order: gezielt über Kontext + Frage lösen
+      const heading = screen.getByRole('heading', { level: 2 }).textContent ?? '';
+      const matched = LESSONS.flatMap((l) =>
+        l.questions.map((q) => ({ lesson: l, question: q })),
+      ).find(
+        ({ lesson, question }) =>
+          question.prompt === heading &&
+          screen.queryByText(lesson.title) !== null,
+      )?.question;
+      if (matched?.type === 'cause_effect') {
+        for (const pair of matched.pairs) {
+          fireEvent.click(screen.getByRole('button', { name: pair.cause }));
+          fireEvent.click(screen.getByRole('button', { name: pair.effect }));
         }
-        const label = btn.getAttribute('aria-label') ?? '';
-        if (label !== 'Daily Challenge beenden') {
-          fireEvent.click(btn);
+        fireEvent.click(
+          screen.getByRole('button', {
+            name: `Prüfen (${matched.pairs.length}/${matched.pairs.length})`,
+          }),
+        );
+      } else if (matched?.type === 'timeline_order') {
+        for (const id of matched.correctOrderIds) {
+          const item = matched.items.find((entry) => entry.id === id);
+          if (item) {
+            fireEvent.click(screen.getByRole('button', { name: item.label }));
+          }
         }
-      }
-      const checkBtn = screen.queryByRole('button', { name: /Prüfen/i });
-      if (checkBtn) {
-        fireEvent.click(checkBtn);
+        fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
       }
     }
 
@@ -544,18 +575,38 @@ describe('App Integration (Phase 2)', () => {
       fireEvent.click(screen.getByRole('button', { name: pair.effect }));
     }
     fireEvent.click(screen.getByRole('button', { name: 'Prüfen (4/4)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 6: Bildfrage Elefanten-Denar (+20 XP)
+    const q6 = caesarLesson.questions[5];
+    if (q6.type !== 'image_choice') {
+      throw new Error('Erwartete image_choice-Frage als Frage 6.');
+    }
+    const q6Correct = q6.options.find((opt) => opt.id === q6.correctOptionId)!;
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(q6Correct.text.slice(0, 20), 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 7: Bildfrage Tusculum-Porträt (+20 XP)
+    const q7 = caesarLesson.questions[6];
+    if (q7.type !== 'image_choice') {
+      throw new Error('Erwartete image_choice-Frage als Frage 7.');
+    }
+    const q7Correct = q7.options.find((opt) => opt.id === q7.correctOptionId)!;
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(q7Correct.text.slice(0, 20), 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
     fireEvent.click(screen.getByRole('button', { name: 'Abschließen' }));
 
-    expect(screen.getByText('+115')).toBeInTheDocument();
+    expect(screen.getByText('+155')).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Zurück zur Übersicht' }),
     );
-    expect(screen.getByText('115 / 50 XP')).toBeInTheDocument();
+    expect(screen.getByText('155 / 50 XP')).toBeInTheDocument();
     expect(screen.getByText('Abgeschlossen')).toBeInTheDocument();
 
     const persisted = loadAppState();
-    expect(persisted.profiles[0].progress.totalXp).toBe(115);
+    expect(persisted.profiles[0].progress.totalXp).toBe(155);
     expect(
       persisted.profiles[0].progress.completedLessons['caesar-rubikon'],
     ).toBeDefined();

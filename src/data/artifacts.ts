@@ -1,9 +1,206 @@
 import type { Artifact } from '../types/domain.ts';
 
 /**
- * Kuratierte Museumsartefakte der Phase 1 mit Katalogverweisen und expliziten Unsicherheiten.
+ * Kuratierte Museumsartefakte über alle sechs Epochen mit Bildnachweisen,
+ * überprüfbaren Quellen und expliziten Unsicherheiten.
  */
 export const ARTIFACTS: readonly Artifact[] = [
+  {
+    id: 'art-venus-willendorf',
+    title: 'Venus von Willendorf',
+    subtitle: 'Paläolithische Frauenfigur aus oolithischem Kalkstein',
+    epochId: 'fruehgeschichte',
+    civilizationId: 'fruehzeit_europa',
+    lessonId: 'lascaux-hoehlenkunst',
+    dateLabel: 'ca. 29.500 Jahre vor heute (Gravettien)',
+    year: -27500,
+    material: 'Oolithischer Kalkstein (mit Rötelspuren)',
+    origin: 'Willendorf in der Wachau, Niederösterreich (entdeckt 1908)',
+    imageSrc: 'images/venus-willendorf.webp',
+    imageAlt:
+      'Kleine gelblich-rötliche Kalksteinfigur einer Frau mit betonten Körperproportionen und fein gemusterter Kopfbedeckung oder Frisur ohne ausgearbeitetes Gesicht',
+    imageAttribution: {
+      credit: 'MatthiasKabel',
+      license: 'CC BY 2.5',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Venus_von_Willendorf_01.jpg',
+    },
+    description:
+      'Die rund 11 Zentimeter hohe Statuette zeigt eine nackte Frau mit stark betonten Brüsten, Bauch und Hüften, schmalen Armen über der Brust und einer gleichmäßig gegliederten Haartracht oder Kappe, die das Gesicht vollständig verdeckt. Spuren roter Farberde (Ocker/Rötel) deuten auf eine ursprüngliche Bemalung hin.',
+    historicalSignificance:
+      'Als eines der bekanntesten Zeugnisse eiszeitlicher Kleinkunst belegt die Figur überregionale Mobilität und komplexe Symbolwelten im europäischen Jungpaläolithikum. Mikro-CT-Analysen weisen auf eine Herkunft des Gesteins außerhalb des Fundorts hin, mutmaßlich aus Norditalien oder Osteuropa.',
+    uncertainty: {
+      summary: 'Funktion, Bedeutung und ursprüngliche Benennung sind nicht belegt.',
+      details:
+        'Mangels Schriftquellen lässt sich nicht klären, ob die Statuette als Fruchtbarkeitssymbol, Ritualobjekt, Talisman oder Porträt diente; der Name „Venus“ ist eine moderne Forschungsbezeichnung. Auch die zeitliche Einordnung der Fundschicht umfasst eine archäologische Spanne von mehreren Jahrtausenden.',
+      sourceIds: ['src-art-venus-antl', 'src-art-venus-weber'],
+    },
+    sources: [
+      {
+        id: 'src-art-venus-antl',
+        author: 'Walpurga Antl-Weiser',
+        title: 'Die Frau von W. — Die Venus von Willendorf, ihre Zeit und die Geschichte(n) um ihre Auffindung',
+        passage: 'Fundgeschichte und Datierung',
+        yearOrPeriod: '2008',
+        note: 'Veröffentlichung des Naturhistorischen Museums Wien.',
+      },
+      {
+        id: 'src-art-venus-weber',
+        author: 'Gerhard W. Weber et al.',
+        title: 'The microstructure and the origin of the Venus from Willendorf',
+        passage: 'Scientific Reports 12, Artikel 2926',
+        yearOrPeriod: '2022',
+        note: 'Mikro-Computertomografie zur Herkunft des oolithischen Kalksteins.',
+      },
+    ],
+  },
+  {
+    id: 'art-oetzi-rekonstruktion',
+    title: 'Rekonstruktion des Mannes aus dem Eis („Ötzi“)',
+    subtitle: 'Museale Nachbildung einer kupferzeitlichen Gletschermumie in Quinson',
+    epochId: 'fruehgeschichte',
+    civilizationId: 'fruehzeit_europa',
+    lessonId: 'neolithische-revolution',
+    dateLabel: 'Original: ca. 3350–3100 v. Chr.',
+    year: -3250,
+    material: 'Museums-Rekonstruktion (Original: natürlich mumifizierter Körper)',
+    origin:
+      'Nachbildung im Musée de Préhistoire des Gorges du Verdon, Quinson (Originalfund 1991: Tisenjoch, Südtirol)',
+    imageSrc: 'images/oetzi-kupferbeil.webp',
+    imageAlt:
+      'Museale Rekonstruktion des Mannes aus dem Eis (Ötzi) auf dunkler Ausstellungsfläche im Musée de Préhistoire in Quinson',
+    imageAttribution: {
+      credit: '120 (Wikimedia Commons)',
+      license: 'CC BY-SA 3.0',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Otzi-Quinson.jpg',
+    },
+    description:
+      'Das Foto zeigt eine museale Nachbildung der 1991 in den Ötztaler Alpen entdeckten Gletschermumie in Ausstellungsbeleuchtung. Die Haltung mit dem zur Seite geführten linken Arm entspricht dem Fundzustand des Originals, das zusammen mit Kleidung, Bogen, Dolch und einem Beil mit Kupferklinge geborgen wurde.',
+    historicalSignificance:
+      'Der Fund vom Tisenjoch liefert außergewöhnlich direkte Einblicke in Alltag, Kleidung, Ernährung, Gesundheit und frühe Kupfermetallurgie des späten Neolithikums bzw. der Kupferzeit im Alpenraum.',
+    uncertainty: {
+      summary:
+        'Abgebildet ist eine Museums-Rekonstruktion in Quinson — nicht die Originalmumie in Bozen.',
+      details:
+        'Das echte Original wird unter strengen Kühlbedingungen im Südtiroler Archäologiemuseum in Bozen aufbewahrt; hier ist ausdrücklich eine Rekonstruktion im Musée de Préhistoire in Quinson zu sehen. Auch beim Original selbst sind einzelne Umstände — etwa der genaue Konflikt vor dem tödlichen Pfeilschuss und die soziale Stellung des Mannes — Gegenstand fortlaufender Forschung, und die Radiokarbondatierung spannt etwa 250 Jahre.',
+      sourceIds: ['src-art-oetzi-spindler', 'src-art-oetzi-fleckinger'],
+    },
+    sources: [
+      {
+        id: 'src-art-oetzi-spindler',
+        author: 'Konrad Spindler',
+        title: 'Der Mann im Eis. Neue sensationelle Erkenntnisse über die Mumie aus den Ötztaler Alpen',
+        passage: 'Bergung, Datierung und Beifunde',
+        yearOrPeriod: '1993',
+        note: 'Frühe Gesamtdarstellung durch den Leiter der wissenschaftlichen Erstuntersuchung.',
+      },
+      {
+        id: 'src-art-oetzi-fleckinger',
+        author: 'Angelika Fleckinger',
+        title: 'Ötzi, der Mann aus dem Eis',
+        passage: 'Aktuelle Befunde zu Kupferzeit, Todesursache und Konservierung',
+        yearOrPeriod: 'Südtiroler Archäologiemuseum Bozen',
+        note: 'Aktualisierte Museumsmonografie auf Grundlage moderner medizinischer und archäologischer Analysen.',
+      },
+    ],
+  },
+  {
+    id: 'art-stein-von-rosette',
+    title: 'Stein von Rosette',
+    subtitle: 'Dreisprachige Granodiorit-Stele aus ptolemäischer Zeit',
+    epochId: 'antike',
+    civilizationId: 'altes_aegypten',
+    lessonId: 'aegypten-pyramiden',
+    dateLabel: '196 v. Chr.',
+    year: -196,
+    material: 'Granodiorit',
+    catalogRef: 'British Museum, EA 24',
+    origin: 'Memphis (gefunden 1799 bei Raschid/Rosette, Ägypten); heute British Museum, London',
+    imageSrc: 'images/rosetta-stone.webp',
+    imageAlt:
+      'Bruchstück einer dunklen Granodiorit-Stele mit drei übereinander angeordneten Textblöcken in Hieroglyphen, Demotisch und Altgriechisch',
+    imageAttribution: {
+      credit: 'Hans Hillewaert',
+      license: 'CC BY-SA 4.0',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rosetta_Stone.JPG',
+    },
+    description:
+      'Die gebrochene dunkle Stele überliefert ein und dasselbe Priesterdekret zu Ehren König Ptolemaios’ V. in drei Schriftsystemen: oben in ägyptischen Hieroglyphen, in der Mitte in demotischer Alltagsschrift und unten in Altgriechisch.',
+    historicalSignificance:
+      'Da das Altgriechische bekannt war, wurde der Stein zum entscheidenden Schlüssel für die Entzifferung der ägyptischen Hieroglyphen durch Jean-François Champollion (1822) — ein Durchbruch, der die moderne Ägyptologie ermöglichte.',
+    uncertainty: {
+      summary: 'Die Stele ist unvollständig erhalten und deutlich jünger als die Pyramidenzeit.',
+      details:
+        'Vom oberen Hieroglyphen-Register fehlen große Teile, weil die Stele nur ein Fragment eines ursprünglich höheren Denkmals ist. Zudem entstand sie mehr als zwei Jahrtausende nach den großen Pyramiden von Gizeh — sie erschloss die Sprache, stammt aber aus der griechisch geprägten Ptolemäerzeit.',
+      sourceIds: ['src-art-rosetta-dekret', 'src-art-rosetta-champollion'],
+    },
+    sources: [
+      {
+        id: 'src-art-rosetta-dekret',
+        author: 'Priestersynode von Memphis',
+        title: 'Dekret von Memphis (Ptolemaios V. Epiphanes)',
+        passage: 'Dreisprachige Inschrift (Hieroglyphen, Demotisch, Altgriechisch)',
+        yearOrPeriod: '196 v. Chr.',
+        note: 'Verwaltungs- und Ehrenbeschluss auf der Granodiorit-Stele (British Museum EA 24).',
+      },
+      {
+        id: 'src-art-rosetta-champollion',
+        author: 'Jean-François Champollion',
+        title: "Lettre à M. Dacier relative à l'alphabet des hiéroglyphes phonétiques",
+        passage: 'Grundlegung der phonetischen Hieroglyphenlesung',
+        yearOrPeriod: '1822',
+        note: 'Schlüsselpublikation zur Entzifferung der altägyptischen Schrift.',
+      },
+    ],
+  },
+  {
+    id: 'art-ostrakon-themistokles',
+    title: 'Ostrakon des Themistokles',
+    subtitle: 'Keramikscherbe vom athenischen Scherbengericht (Ostrakismos)',
+    epochId: 'antike',
+    civilizationId: 'klassisches_griechenland',
+    lessonId: 'athen-demokratie',
+    dateLabel: 'ca. 480er Jahre oder 471 v. Chr.',
+    year: -471,
+    material: 'Schwarz gefirnisste Tonkeramik (Gefäßfuß)',
+    origin: 'Athen; heute Agora-Museum, Athen',
+    imageSrc: 'images/ostrakon-athen.webp',
+    imageAlt:
+      'Runder, schwarz gefirnisster Gefäßfuß aus Ton mit eingeritzter griechischer Inschrift „Themistokles, Sohn des Neokles“',
+    imageAttribution: {
+      credit: 'Marsyas',
+      license: 'CC BY-SA 2.5',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:AGMA_Ostrakon_Th%C3%A9mistocle_2.jpg',
+    },
+    description:
+      'Auf dem kreisrunden Fuß eines zerbrochenen Tongefäßes ist in griechischer Schrift der Name des Politikers und Strategen „Themistokles, Sohn des Neokles“ eingeritzt. Das Stück ist gebrochen und auf einer Halterung zusammengesetzt.',
+    historicalSignificance:
+      'Solche Scherben (Ostraka) dienten in der klassischen athenischen Demokratie als Stimmzettel beim Scherbengericht (Ostrakismos): Bürger konnten einen Politiker, dessen Macht ihnen zu groß erschien, für zehn Jahre aus der Stadt verbannen.',
+    uncertainty: {
+      summary: 'Die genaue Zuordnung zu einer einzelnen Abstimmung ist nicht eindeutig möglich.',
+      details:
+        'Themistokles war bei mehreren Ostrakismos-Abstimmungen der 480er Jahre sowie bei seiner tatsächlichen Verbannung um 471 v. Chr. auf Scherben genannt. Zudem fand die Archäologie auf dem Nordhang der Akropolis Bündel vorab von denselben Händen beschrifteter Themistokles-Ostraka — ein Hinweis auf organisierte Einflussnahme bei demokratischen Verfahren.',
+      sourceIds: ['src-art-ostrakon-arist', 'src-art-ostrakon-thuk'],
+    },
+    sources: [
+      {
+        id: 'src-art-ostrakon-arist',
+        author: 'Aristoteles (bzw. Schule des Aristoteles)',
+        title: 'Athenaion Politeia (Der Staat der Athener)',
+        passage: 'Kap. 22 und 43,5',
+        yearOrPeriod: 'ca. 330 v. Chr.',
+        note: 'Antike Hauptquelle zum Verfahren und Ziel des athenischen Ostrakismos.',
+      },
+      {
+        id: 'src-art-ostrakon-thuk',
+        author: 'Thukydides',
+        title: 'Der Peloponnesische Krieg',
+        passage: 'Buch 1,135',
+        yearOrPeriod: 'spätes 5. Jh. v. Chr.',
+        note: 'Berichtet über die Verbannung des Themistokles aus Athen.',
+      },
+    ],
+  },
   {
     id: 'art-elefanten-denar',
     title: 'Elefanten-Denar Caesars',
@@ -16,6 +213,15 @@ export const ARTIFACTS: readonly Artifact[] = [
     material: 'Silber',
     catalogRef: 'RRC 443/1',
     origin: 'Mobile Feldmünzstätte Caesars (Oberitalien oder Gallien)',
+    imageSrc: 'images/caesar-elefanten-denar.webp',
+    imageAlt:
+      'Vorder- und Rückseite eines römischen Silberdenars: links ein Elefant über dem Schriftzug CAESAR, rechts vier Kultgeräte des Oberpriesteramts',
+    imageAttribution: {
+      credit: 'The Other 95%',
+      license: 'CC BY-SA 4.0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Caesar_Agustus_Silver_Elephant_Denarius_Reverse_and_Inverse.jpg',
+    },
     description:
       'Auf der Vorderseite schreitet ein Elefant nach rechts und zertritt ein langgestrecktes, gekrümmtes Objekt; darunter steht die Legende „CAESAR“. Die Rückseite zeigt vier Kultgeräte des Pontifex maximus (simpulum, aspergillum, securis und apex), des römischen Oberpriesteramts.',
     historicalSignificance:
@@ -46,6 +252,55 @@ export const ARTIFACTS: readonly Artifact[] = [
     ],
   },
   {
+    id: 'art-alexandermosaik',
+    title: 'Alexandermosaik aus Pompeji',
+    subtitle: 'Bodenmosaik aus der Casa del Fauno mit Schlachtszene',
+    epochId: 'antike',
+    civilizationId: 'rom_republik',
+    lessonId: 'pompeji-vesuv',
+    dateLabel: 'ca. 100 v. Chr. (nach älterem Gemälde)',
+    year: -100,
+    material: 'Stein- und Glastesserae (Opus vermiculatum)',
+    origin: 'Casa del Fauno, Pompeji (entdeckt 1831); heute Archäologisches Nationalmuseum Neapel',
+    imageSrc: 'images/pompeji-mosaik.webp',
+    imageAlt:
+      'Großformatiges antikes Bodenmosaik mit Schlachtszene zwischen Reitern und Streitwagen vor erhobenen Lanzen, links große Fehlstelle',
+    imageAttribution: {
+      credit: 'Unbekannter antiker Künstler (Archäologisches Nationalmuseum Neapel)',
+      license: 'Public domain',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Battle_of_Issus_mosaic_-_Museo_Archeologico_Nazionale_-_Naples_2013-05-16_16-25-06_BW.jpg',
+    },
+    description:
+      'Das rund 5,8 × 3,1 Meter große Mosaik besteht aus winzigen farbigen Steinchen und zeigt den Zusammenprall zwischen Alexander dem Großen (links) und dem Perserkönig Dareios III. (rechts im Streitwagen) unter einem Wald aus makedonischen Lanzen. Eine große Fläche auf der linken Seite ist verloren.',
+    historicalSignificance:
+      'Durch die Verschüttung Pompejis beim Vesuvausbruch 79 n. Chr. blieb eine der aufwendigsten Bildkompositionen der Antike erhalten. Sie dokumentiert sowohl römischen Repräsentationsanspruch als auch die Nachwirkung hellenistischer Monumentalmalerei.',
+    uncertainty: {
+      summary: 'Vorlage und genaue Schlacht sind archäologisch nicht zweifelsfrei gesichert.',
+      details:
+        'Die Forschung diskutiert, ob das Mosaik auf ein Gemälde des Philoxenos von Eretria oder eines anderen hellenistischen Meisters zurückgeht und ob es die Schlacht bei Issos (333 v. Chr.) oder jene bei Gaugamela (331 v. Chr.) abbildet. Zudem fehlen links wesentliche Partien um Alexander und sein Gefolge.',
+      sourceIds: ['src-art-mosaik-plinius', 'src-art-mosaik-andreae'],
+    },
+    sources: [
+      {
+        id: 'src-art-mosaik-plinius',
+        author: 'Plinius der Ältere',
+        title: 'Naturalis historia',
+        passage: 'Buch 35,110',
+        yearOrPeriod: 'ca. 77 n. Chr.',
+        note: 'Nennt ein berühmtes Schlachtgemälde Alexanders gegen Dareios von Philoxenos von Eretria.',
+      },
+      {
+        id: 'src-art-mosaik-andreae',
+        author: 'Bernard Andreae',
+        title: 'Das Alexandermosaik aus Pompeji',
+        passage: 'Stilanalyse, Befundlage und Deutungsgeschichte',
+        yearOrPeriod: '1977',
+        note: 'Grundlegende archäologische Untersuchung des Mosaiks aus der Casa del Fauno.',
+      },
+    ],
+  },
+  {
     id: 'art-silberdenar-karl',
     title: 'Silberdenar Karls des Großen',
     subtitle: 'Monogramm-Denar der karolingischen Münzreform (Klasse 3)',
@@ -57,6 +312,14 @@ export const ARTIFACTS: readonly Artifact[] = [
     material: 'Silber',
     catalogRef: 'MEC 1 / Morrison–Grunthal (Klasse 3)',
     origin: 'Königliche Münzstätten des Frankenreichs (u. a. Melle, Mainz, Tours, Mailand)',
+    imageSrc: 'images/karl-silberdenar.webp',
+    imageAlt:
+      'Vorder- und Rückseite eines mittelalterlichen Silberdenars Karls des Großen mit gleichschenkligem Kreuz und Karolus-Monogramm',
+    imageAttribution: {
+      credit: 'CNG',
+      license: 'CC BY-SA 2.5',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Charlemagne_denier_78001907.jpg',
+    },
     description:
       'Auf der Vorderseite trägt der reformierte Silberdenar ein gleichschenkliges Kreuz und den lateinischen Königstitel („CARLVS REX FR“). Die Rückseite zeigt das kreuzförmig angeordnete „KAROLVS“-Monogramm zusammen mit der Nennung der jeweiligen Münzstätte.',
     historicalSignificance:
@@ -91,6 +354,251 @@ export const ARTIFACTS: readonly Artifact[] = [
         passage: 'Monogramm-Denare Karls des Großen (Klasse 3, ab 793/794)',
         yearOrPeriod: '1967',
         note: 'Umfassender Typenkatalog der karolingischen Münzstätten.',
+      },
+    ],
+  },
+  {
+    id: 'art-oseberg-schiff',
+    title: 'Oseberg-Schiff',
+    subtitle: 'Beschnitztes wikingerzeitliches Klinkerschiff aus einem Frauen-Schiffsgrab',
+    epochId: 'mittelalter',
+    civilizationId: 'wikingerzeit',
+    lessonId: 'wikinger-seefahrt',
+    dateLabel: 'gebaut ca. 820; Grablegung 834 n. Chr.',
+    year: 820,
+    material: 'Eichenholz (Klinkerbauweise)',
+    origin: 'Oseberg bei Tønsberg, Norwegen (ausgegraben 1904); Wikingerschiffsmuseum Oslo',
+    imageSrc: 'images/oseberg-wikingerschiff.webp',
+    imageAlt:
+      'Dunkles, langgestrecktes Wikingerschiff aus Eichenholz mit spiralförmig geschnitztem Bug in einer hellen Museumshalle in Oslo',
+    imageAttribution: {
+      credit: 'Larry Lamsa',
+      license: 'CC BY 2.0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Oseberg_Ship_-_Viking_Ship_Museum_(Oslo).jpg',
+    },
+    description:
+      'Das rund 21,5 Meter lange Klinkerschiff aus Eichenplanken trägt am Steven fein gearbeitete Tierschnitzereien und eine markante Spiralendung. Es wurde 1904 zusammen mit Schlitten, Wagen und Alltagsgegenständen in einem Grabhügel geborgen.',
+    historicalSignificance:
+      'Das Oseberg-Schiff belegt die handwerkliche und künstlerische Höhe skandinavischer Schiffsbauer des frühen 9. Jahrhunderts sowie die herausragende Stellung hochgestellter Frauen in der wikingerzeitlichen Gesellschaft.',
+    uncertainty: {
+      summary: 'Die Identität der beiden bestatteten Frauen bleibt ungeklärt.',
+      details:
+        'Zwar wurden die Toten oft mit sagenhaften oder königlichen Personen wie Königin Åsa in Verbindung gebracht, ein historischer Nachweis fehlt jedoch. Zudem spricht der niedrige Freibord dafür, dass dieses Schiff eher repräsentativen Fahrten in Küstengewässern als langen Überquerungen des offenen Atlantiks diente.',
+      sourceIds: ['src-art-oseberg-pub', 'src-art-oseberg-dendro'],
+    },
+    sources: [
+      {
+        id: 'src-art-oseberg-pub',
+        author: 'Anton Wilhelm Brøgger & Haakon Shetelig (Hrsg.)',
+        title: 'Osebergfundet',
+        passage: 'Grabungsdokumentation und Fundkatalog',
+        yearOrPeriod: '1917–1928',
+        note: 'Amtliche norwegische Erstpublikation des Oseberg-Grabhügels.',
+      },
+      {
+        id: 'src-art-oseberg-dendro',
+        author: 'Niels Bonde & Arne Emil Christensen',
+        title: 'Dendrochronological dating of the Viking Age ship burials at Oseberg, Gokstad and Tune, Norway',
+        passage: 'Antiquity 67 (1993), S. 575–583',
+        yearOrPeriod: '1993',
+        note: 'Jahrringanalyse zur präzisen Datierung von Schiffbau (ca. 820) und Grabkammer (834).',
+      },
+    ],
+  },
+  {
+    id: 'art-gutenberg-bibel',
+    title: 'Gutenberg-Bibel (42-zeilig)',
+    subtitle: 'Frühes Hauptwerk des Buchdrucks mit beweglichen Metalllettern',
+    epochId: 'fruehe_neuzeit',
+    civilizationId: 'renaissance_buchdruck',
+    lessonId: 'gutenberg-buchdruck',
+    dateLabel: 'ca. 1452–1454 n. Chr.',
+    year: 1454,
+    material: 'Papier und Pergament, Druckerfarbe (nachträglich rubriziert)',
+    catalogRef: '42-zeilige Bibel (Lenox-Exemplar, NYPL)',
+    origin: 'Mainz (Werkstatt Johannes Gutenberg); abgebildetes Exemplar: New York Public Library',
+    imageSrc: 'images/gutenberg-bibel.webp',
+    imageAlt:
+      'Aufgeschlagener Band der zweispaltigen 42-zeiligen Gutenberg-Bibel mit gotischen Lettern und farbig ausgemalten Initialen auf einem Ständer',
+    imageAttribution: {
+      credit: 'NYC Wanderer (Kevin Eng)',
+      license: 'CC BY-SA 2.0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Gutenberg_Bible,_Lenox_Copy,_New_York_Public_Library,_2009._Pic_01.jpg',
+    },
+    description:
+      'Die aufgeschlagene Lenox-Ausgabe zeigt den zweispaltigen lateinischen Vulgata-Text in gleichmäßiger Textura-Schrift. Farbige Überschriften und Initialen wurden nach dem Druck in Handarbeit (Rubrikation) eingefügt.',
+    historicalSignificance:
+      'Mit dem Handgießinstrument, einer haltbaren Legierung und fetthaltiger Druckerschwärze machte Johannes Gutenbergs Werkstatt die massenhafte, gleichbleibend präzise Vervielfältigung von Büchern wirtschaftlich — ein Motor für Humanismus, Wissenschaft und Reformation.',
+    uncertainty: {
+      summary: 'Exaktes Druckdatum und genaue Gesamtauflage sind nicht direkt überliefert.',
+      details:
+        'Das Werk enthält kein Impressum. Die Datierung stützt sich vor allem auf nachträgliche handschriftliche Rubrikations- und Bindevermerke (etwa im Pariser Exemplar auf August 1456). Auch die Gesamtauflage — häufig auf rund 180 Stück (ca. 150 Papier, ca. 30 Pergament) geschätzt — beruht auf Indizien.',
+      sourceIds: ['src-art-gutenberg-bibel', 'src-art-gutenberg-fuessel'],
+    },
+    sources: [
+      {
+        id: 'src-art-gutenberg-bibel',
+        author: 'Johannes Gutenberg (Werkstatt)',
+        title: 'Biblia Latina (42-zeilige Bibel)',
+        passage: 'Lenox Copy, New York Public Library',
+        yearOrPeriod: 'ca. 1452–1454',
+        note: 'Erhaltenes Papierexemplar der Mainzer Erstausgabe.',
+      },
+      {
+        id: 'src-art-gutenberg-fuessel',
+        author: 'Stephan Füssel',
+        title: 'Johannes Gutenberg',
+        passage: 'Kapitel zur 42-zeiligen Bibel und Auflagenberechnung',
+        yearOrPeriod: '1999',
+        note: 'Standardbiografie und Einführung in die Mainzer Quellenlage.',
+      },
+    ],
+  },
+  {
+    id: 'art-vitruvianischer-mensch',
+    title: 'Vitruvianischer Mensch',
+    subtitle: 'Proportionsstudie Leonardo da Vincis nach Vitruv',
+    epochId: 'fruehe_neuzeit',
+    civilizationId: 'renaissance_buchdruck',
+    lessonId: 'leonardo-renaissance',
+    dateLabel: 'um 1490 n. Chr.',
+    year: 1490,
+    material: 'Feder und Tinte über Metallstift auf Papier',
+    catalogRef: 'Gallerie dell’Accademia, Venedig',
+    origin: 'Mailand (Norditalien); heute Gallerie dell’Accademia, Venedig',
+    imageSrc: 'images/leonardo-vitruv.webp',
+    imageAlt:
+      'Federzeichnung Leonardo da Vincis eines Mannes mit ausgestreckten Armen und Beinen in Kreis und Quadrat, begleitet von Notizen in Spiegelschrift',
+    imageAttribution: {
+      credit: 'Leonardo da Vinci',
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg',
+    },
+    description:
+      'Die rund 34 × 24 Zentimeter große Blattzeichnung überlagert zwei Haltungen eines männlichen Körpers innerhalb eines Quadrats und eines Kreises. Oben und unten erläutert Leonardo in seiner charakteristischen Spiegelschrift Proportionsmaße nach dem römischen Architekten Vitruv.',
+    historicalSignificance:
+      'Das Blatt verdichtet das Renaissance-Ideal der Verbindung von antiker Autorität, Geometrie und eigener Naturbeobachtung: Kunst erscheint zugleich als mathematische und empirische Wissenschaft.',
+    uncertainty: {
+      summary: 'Das genaue Entstehungsjahr ist nicht vermerkt.',
+      details:
+        'Da Leonardo die Studie nicht datierte, ordnet die Kunstgeschichte sie meist um 1490 (teils im Zeitraum 1487–1492) ein. Bemerkenswert ist zudem, dass Leonardo Vitruvs Angaben nicht blind übernahm, sondern durch eigene anatomische Messungen anpasste und für Kreis und Quadrat bewusst verschiedene Mittelpunkte wählte.',
+      sourceIds: ['src-art-vitruv-text', 'src-art-vitruv-leo'],
+    },
+    sources: [
+      {
+        id: 'src-art-vitruv-text',
+        author: 'Vitruv (Marcus Vitruvius Pollio)',
+        title: 'De architectura (Zehn Bücher über Architektur)',
+        passage: 'Buch 3,1,2–3',
+        yearOrPeriod: 'um 30–20 v. Chr.',
+        note: 'Antike Proportionslehre des menschlichen Körpers in Kreis und Quadrat.',
+      },
+      {
+        id: 'src-art-vitruv-leo',
+        author: 'Leonardo da Vinci',
+        title: 'Proportionalstudie (Uomo vitruviano)',
+        passage: 'Blatt mit Beischriften in Spiegelschrift',
+        yearOrPeriod: 'um 1490',
+        note: 'Originalzeichnung in den Gallerie dell’Accademia, Venedig.',
+      },
+    ],
+  },
+  {
+    id: 'art-stephenson-rocket',
+    title: 'Stephensons „Rocket“',
+    subtitle: 'Frühe Dampflokomotive für das Rennen von Rainhill (1829)',
+    epochId: 'jh19',
+    civilizationId: 'industrialisierung_europa',
+    lessonId: 'industrielle-revolution',
+    dateLabel: '1829',
+    year: 1829,
+    material: 'Schmiede- und Gusseisen, Kupfer (Heizrohre), Holz (Radspeichen)',
+    origin: 'Robert Stephenson & Co., Newcastle upon Tyne; heute Science Museum, London',
+    imageSrc: 'images/stephenson-rocket.webp',
+    imageAlt:
+      'Schwarze historische Dampflokomotive mit hohem Schornstein, schräg angebrachtem Zylinder und großen hölzernen Speichen-Antriebsrädern auf einem Museumspodest',
+    imageAttribution: {
+      credit: 'William M. Connolley',
+      license: 'CC BY-SA 3.0',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Stephenson%27s_Rocket.jpg',
+    },
+    description:
+      'Die kompakte Lokomotive kombinierte einen vielröhrigen Kupfer-Heizkessel mit einem Blasrohr im hohen Schornstein zur besseren Feuerung. Auf den großen vorderen Antriebsrädern mit Holzspeichen wirkten zwei seitlich angebrachte Zylinder direkt auf die Achse.',
+    historicalSignificance:
+      'Mit dem Gewinn der Rainhill-Versuche im Oktober 1829 bewies die „Rocket“ die Praxistauglichkeit von Dampflokomotiven für die Liverpool and Manchester Railway (eröffnet 1830) und prägte den technischen Grundaufbau des Eisenbahnzeitalters.',
+    uncertainty: {
+      summary: 'Die ausgestellte Maschine entspricht nicht mehr dem exakten Bauzustand von Oktober 1829.',
+      details:
+        'Bereits ab 1830 wurde die Lokomotive mehrfach umgebaut — unter anderem verlegte man die Zylinder in eine flachere Position. Zudem fehlt im heutigen Londoner Science Museum der ursprüngliche Tender.',
+      sourceIds: ['src-art-rocket-booth', 'src-art-rocket-rolt'],
+    },
+    sources: [
+      {
+        id: 'src-art-rocket-booth',
+        author: 'Henry Booth',
+        title: 'An Account of the Liverpool and Manchester Railway',
+        passage: 'Bericht über die Rainhill-Versuche vom Oktober 1829',
+        yearOrPeriod: '1830',
+        note: 'Zeitgenössische Darstellung des Sekretärs der Bahngesellschaft.',
+      },
+      {
+        id: 'src-art-rocket-rolt',
+        author: 'L. T. C. Rolt',
+        title: 'George and Robert Stephenson: The Railway Revolution',
+        passage: 'Rainhill-Konstruktion und spätere Umbauten der „Rocket“',
+        yearOrPeriod: '1960',
+        note: 'Standardwerk zur frühen Eisenbahntechnikgeschichte.',
+      },
+    ],
+  },
+  {
+    id: 'art-apollo11-aufnahme',
+    title: 'Apollo-11-Fotografie AS11-40-5903',
+    subtitle: 'Originalaufnahme von Buzz Aldrin im Meer der Ruhe',
+    epochId: 'jh20',
+    civilizationId: 'raumfahrt_kalter_krieg',
+    lessonId: 'mondlandung-1969',
+    dateLabel: '20. Juli 1969 (UTC)',
+    year: 1969,
+    material: '70-mm-Umkehrfilm (Hasselblad-Kamera)',
+    catalogRef: 'NASA AS11-40-5903',
+    origin: 'Mare Tranquillitatis, Mond (aufgenommen von Neil Armstrong)',
+    imageSrc: 'images/apollo11-aldrin.webp',
+    imageAlt:
+      'Astronaut Buzz Aldrin steht im weißen Raumanzug auf der Mondoberfläche, im goldverspiegelten Visier spiegeln sich Mondlandefähre Eagle und Neil Armstrong',
+    imageAttribution: {
+      credit: 'Neil Armstrong',
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11_original.jpg',
+    },
+    description:
+      'Die mit einer Brustkamera aufgenommene Fotografie zeigt Buzz Aldrin mit langem Schlagschatten auf dem grauen Mondregolith. Im goldbedampften Visier spiegeln sich deutlich die Mondlandefähre „Eagle“ sowie der Fotograf Neil Armstrong. Feine schwarze Kreuze auf dem Bild stammen von der eingebauten Glasplatte der Kamera.',
+    historicalSignificance:
+      'Das Bild gilt als eines der bekanntesten historischen Fotos des 20. Jahrhunderts. Es dokumentiert zugleich das wissenschaftliche Vermessungssystem der Mission: Die schwarzen Réseau-Marken dienten der nachträglichen photogrammetrischen Auswertung.',
+    uncertainty: {
+      summary: 'Verbreitete Druckfassungen weichen oft vom unbeschnittenen Originalbild ab.',
+      details:
+        'In zahlreichen Zeitschriften und Büchern wurde der obere schwarze Himmelsstreifen künstlich vergrößert oder das Bild leicht gedreht, um die Komposition ruhiger wirken zu lassen. Die hier gezeigte unbeschnittene Originalfassung rückt Aldrins Rucksack dicht an den oberen Bildrand.',
+      sourceIds: ['src-art-apollo-report', 'src-art-apollo-journal'],
+    },
+    sources: [
+      {
+        id: 'src-art-apollo-report',
+        author: 'NASA (National Aeronautics and Space Administration)',
+        title: 'Apollo 11 Mission Report (NASA SP-238)',
+        passage: 'Abschnitt zur Mondoberflächen-Aktivität (EVA)',
+        yearOrPeriod: '1971',
+        note: 'Technischer Gesamtbericht der NASA zu Apollo 11.',
+      },
+      {
+        id: 'src-art-apollo-journal',
+        author: 'Eric M. Jones (Hrsg., NASA)',
+        title: 'Apollo 11 Lunar Surface Journal',
+        passage: 'Foto-Dokumentation AS11-40-5903',
+        yearOrPeriod: 'NASA History Division',
+        note: 'Kommentiertes Bild- und Funkarchiv der Außenbordaktivität.',
       },
     ],
   },

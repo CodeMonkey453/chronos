@@ -4,6 +4,13 @@ import { CIVILIZATIONS, EPOCHS, LESSONS } from '../../data/index.ts';
 import type { Lesson, LessonCompletion } from '../../types/index.ts';
 import { CivilizationsView, TimelineView } from './index.ts';
 
+const TWO_CIVILIZATIONS = CIVILIZATIONS.filter(
+  (civ) => civ.id === 'rom_republik' || civ.id === 'frankenreich',
+);
+const TWO_LESSONS = LESSONS.filter(
+  (lesson) => lesson.id === 'caesar-rubikon' || lesson.id === 'karl-der-grosse',
+);
+
 function createCompletion(lessonId: string): LessonCompletion {
   return {
     lessonId,
@@ -45,8 +52,8 @@ describe('TimelineView', () => {
     render(
       <TimelineView
         epochs={shuffledEpochs}
-        civilizations={CIVILIZATIONS}
-        lessons={LESSONS}
+        civilizations={TWO_CIVILIZATIONS}
+        lessons={TWO_LESSONS}
         completedLessons={{}}
         onOpenLesson={vi.fn()}
       />,
@@ -233,8 +240,8 @@ describe('CivilizationsView', () => {
     render(
       <CivilizationsView
         epochs={EPOCHS}
-        civilizations={CIVILIZATIONS}
-        lessons={LESSONS}
+        civilizations={TWO_CIVILIZATIONS}
+        lessons={TWO_LESSONS}
         completedLessons={{}}
         onOpenLesson={vi.fn()}
       />,

@@ -12,6 +12,7 @@ export type { ReviewSessionItem, ReviewSessionProps } from './ReviewSession.tsx'
 
 export { CauseEffectView } from './questions/CauseEffectView.tsx';
 export { FactOrMythView } from './questions/FactOrMythView.tsx';
+export { ImageChoiceView } from './questions/ImageChoiceView.tsx';
 export { MultipleChoiceView } from './questions/MultipleChoiceView.tsx';
 export { QuestionRenderer } from './questions/QuestionRenderer.tsx';
 export type { QuestionRendererWithSourcesProps } from './questions/QuestionRenderer.tsx';

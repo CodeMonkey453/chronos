@@ -113,7 +113,7 @@ describe('chronosStorage', () => {
       storage,
     );
     saveGeminiConfig(
-      { apiKey: 'gem-test-456', modelId: 'gemini-2.5-flash' },
+      { apiKey: '  gem-test-456  ', modelId: '  models/gemini-2.5-flash  ' },
       storage,
     );
 
