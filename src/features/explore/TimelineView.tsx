@@ -293,8 +293,15 @@ export function TimelineView({
                 className="min-w-0 space-y-6"
               >
                 <div
-                  className={`rounded-2xl border-t-2 ${visual.chapterRuleClass} ${visual.chapterWashClass} px-5 py-5 sm:px-7 sm:py-6`}
+                  className={`relative overflow-hidden rounded-2xl border-t-2 ${visual.chapterRuleClass} ${visual.chapterWashClass} px-5 py-5 sm:px-7 sm:py-6`}
                 >
+                  <img
+                    src={resolveAssetUrl(visual.texturePath)}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.14] mix-blend-multiply"
+                  />
+                  <div className="relative z-10">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 space-y-1.5">
                       <p
@@ -351,6 +358,7 @@ export function TimelineView({
                       />
                     </div>
                   ) : null}
+                  </div>
                 </div>
 
                 {hasLessons && leadEntry ? (

@@ -331,7 +331,7 @@ export function AudioNarrationBar({
       {mode === 'mp3' ? (
         <audio
           ref={audioRef}
-          preload="metadata"
+          preload="none"
           src={normalizedAudioSrc}
           onLoadedMetadata={handleAudioMetadata}
           onDurationChange={handleAudioMetadata}

@@ -89,6 +89,7 @@ export const AEGYPTEN_PYRAMIDEN_LESSON: Lesson = {
     },
     {
       id: 'egypt-card-3',
+      audioSrc: 'audio/card-egypt-card-3.mp3',
       title: 'Das Plateau als Kult- und Versorgungslandschaft',
       yearLabel: '4. Dynastie (Altes Reich)',
       body: 'Eine Pyramide stand niemals allein in der Wüste. Jede Anlage umfasste einen Taltempel am Nilkanal, einen überdachten Aufweg, einen Totentempel auf der Ostseite sowie kleinere Nebenpyramiden für Königinnen und Friedhöfe für Beamte. Über schiffbare Nilkanäle wurden feiner weißer Tura-Kalkstein für die Außenverkleidung und roter Granit aus Assuan angeliefert. Noch heute zeigt die Spitze der Chephren-Pyramide Reste dieser einst glatt polierten Verkleidung.',
@@ -98,6 +99,7 @@ export const AEGYPTEN_PYRAMIDEN_LESSON: Lesson = {
     },
     {
       id: 'egypt-card-4',
+      audioSrc: 'audio/card-egypt-card-4.mp3',
       title: 'Der Stein von Rosette: Schlüssel zur Schrift',
       yearLabel: '196 v. Chr. / 1822 n. Chr.',
       body: 'Nachdem die altägyptische Hieroglyphenschrift in der Spätantike in Vergessenheit geraten war, fehlte über ein Jahrtausend der direkte Zugang zu Inschriften und Texten. Die Wende brachte ein 1799 bei Rosette (Raschid) entdeckter Granodiorit-Block aus dem Jahr 196 v. Chr. Er trägt ein Dekret der Priesterschaft von Memphis zu Ehren König Ptolemaios’ V. in drei Schriften: Hieroglyphen, ägyptischem Demotisch und Altgriechisch. Mit Hilfe des lesbaren griechischen Textes gelang Jean-François Champollion 1822 der Durchbruch bei der Entzifferung.',

@@ -66,6 +66,7 @@ import type {
   ReviewResult,
   SourceReference,
 } from './types/index.ts';
+import { resolveAssetUrl } from './utils/assetUrl.ts';
 import { getTodayLocalDate } from './utils/localDate.ts';
 
 const DAILY_CHALLENGE_POOL: readonly DailyChallengePoolItem[] =
@@ -311,7 +312,7 @@ function LessonRoute({
         renderBriefingAudio={(card) => (
           <AudioNarrationBar
             text={`${card.title}. ${card.body}${card.keyTakeaway ? ` ${card.keyTakeaway}` : ''}`}
-            audioSrc={card.audioSrc}
+            audioSrc={card.audioSrc ? resolveAssetUrl(card.audioSrc) : undefined}
             playbackRate={audioPlaybackRate}
             onPlaybackRateChange={onPlaybackRateChange}
           />
@@ -474,6 +475,12 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               civilizations={CIVILIZATIONS}
               lessons={LESSONS}
               completedLessons={activeProfile.progress.completedLessons}
+              audioPlaybackRate={activeProfile.preferences.audioPlaybackRate}
+              onPlaybackRateChange={(rate) =>
+                chronos.updateProfile({
+                  preferences: { audioPlaybackRate: rate },
+                })
+              }
               onOpenLesson={(lessonId) =>
                 navigate(`/lektion/${encodeURIComponent(lessonId)}`)
               }

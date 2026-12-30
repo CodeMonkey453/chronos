@@ -57,6 +57,7 @@ export const ATHEN_DEMOKRATIE_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'athen-card-1',
+      audioSrc: 'audio/card-athen-card-1.mp3',
       title: 'Kleisthenes und die neue Bürgerordnung',
       yearLabel: '508/507 v. Chr.',
       body: 'Nach dem Sturz der Peisistratiden-Tyrannis ordnete Kleisthenes die Bürgerschaft Athens neu. Statt traditioneller adliger Verwandtschaftsverbände gliederte er Attika in zehn künstliche Phylen, die jeweils Küsten-, Stadt- und Binnenlandbezirke mischten. Der Rat der 500 bereitete Beschlüsse vor, während die Volksversammlung (Ekklesia) offen über Gesetze, Krieg und Frieden abstimmte. Viele Ämter wurden per Los vergeben, um dauerhafte Machtkonzentrationen zu erschweren.',
@@ -66,6 +67,7 @@ export const ATHEN_DEMOKRATIE_LESSON: Lesson = {
     },
     {
       id: 'athen-card-2',
+      audioSrc: 'audio/card-athen-card-2.mp3',
       title: 'Ostrakismos: Verbannung auf Zeit per Tonscherbe',
       yearLabel: '5. Jh. v. Chr.',
       body: 'Um eine Rückkehr der Tyrannis zu verhindern, schufen die Athener das Scherbengericht (Ostrakismos). Einmal im Jahr konnte die Volksversammlung beschließen, eine Abstimmung abzuhalten: Bürger ritzten den Namen eines Politikers, dessen Einfluss ihnen zu groß erschien, auf eine Tonscherbe (Ostrakon). Der Betroffene musste Athen für zehn Jahre verlassen — verlor aber weder sein Bürgerrecht noch seinen Besitz. Tausende erhaltene Scherben, etwa gegen Themistokles, zeigen die Praxis unmittelbar.',
@@ -81,6 +83,7 @@ export const ATHEN_DEMOKRATIE_LESSON: Lesson = {
     },
     {
       id: 'athen-card-3',
+      audioSrc: 'audio/card-athen-card-3.mp3',
       title: 'Demokratie für wenige: Wer ausgeschlossen blieb',
       yearLabel: 'klassisches 5. Jh. v. Chr.',
       body: 'So radikal die politische Gleichheit unter athenischen Vollbürgern war, so eng war deren Kreis gezogen. Stimmberechtigt in der Ekklesia und in den Volksgerichten waren ausschließlich erwachsene, freie Männer mit athenischem Bürgerrecht. Frauen, ortsansässige Fremde ohne Bürgerrecht (Metöken) und die große Zahl unfreier Sklaven blieben von jeder formalen Mitbestimmung ausgeschlossen.',
@@ -96,6 +99,7 @@ export const ATHEN_DEMOKRATIE_LESSON: Lesson = {
     },
     {
       id: 'athen-card-4',
+      audioSrc: 'audio/card-athen-card-4.mp3',
       title: 'Perikles, der Parthenon und der Attische Seebund',
       yearLabel: '447–432 v. Chr.',
       body: 'Nach der Zerstörung älterer Heiligtümer durch die Perser (480 v. Chr.) trieb Perikles ab 447 v. Chr. den Neubau des Parthenon auf der Akropolis voran. Entworfen von den Architekten Iktinos und Kallikrates unter der Gesamtleitung des Bildhauers Phidias, wurde der Marmortempel 438 v. Chr. geweiht und bis 432 v. Chr. vollendet. Die gewaltigen Kosten führten laut Plutarch (Perikles 12–13) zu heftiger Kritik: Finanziert wurde das Bauprogramm auch mit Rücklagen der verbündeten Städte des Attischen Seebundes.',

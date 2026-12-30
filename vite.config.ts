@@ -84,7 +84,7 @@ export default defineConfig(({ mode }) => {
                         statuses: [200],
                       },
                       expiration: {
-                        maxEntries: 60,
+                        maxEntries: 150,
                         maxAgeSeconds: 60 * 60 * 24 * 90,
                       },
                     },

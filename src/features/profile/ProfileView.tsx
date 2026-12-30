@@ -8,6 +8,7 @@ import {
 import {
   Check,
   Download,
+  Film,
   Flame,
   Plus,
   ShieldCheck,
@@ -15,6 +16,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { ChronosIntroVideoModal } from '../../components/ChronosIntroVideoModal.tsx';
 import { exportProfileToJson } from '../../storage/index.ts';
 import type {
   Epoch,
@@ -172,6 +174,7 @@ export function ProfileView({
   const [backupFeedback, setBackupFeedback] = useState<BackupFeedback | null>(
     null,
   );
+  const [introVideoOpen, setIntroVideoOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const sortedEpochs = [...epochs].sort((a, b) => a.order - b.order);
@@ -876,8 +879,40 @@ export function ProfileView({
 
       {/* 5. Erweiterungs-Slot (Phase 2: KI-Einstellungen) */}
       {extraSections}
+
+      {/* 6. Über Chronos & Medienhinweise */}
+      <section
+        aria-labelledby="about-chronos-heading"
+        className="space-y-3 border-t border-hairline pt-6"
+      >
+        <h2
+          id="about-chronos-heading"
+          className="font-serif text-xl font-semibold tracking-tight text-ink"
+        >
+          Über Chronos
+        </h2>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          Historische Fotos stammen aus gemeinfreien oder lizenzpflichtigen
+          Archiven (siehe Bildnachweise). Dekorative Kapitel-Texturen und
+          dunkle Stimmungsbilder sind als{' '}
+          <span className="font-medium text-ink">KI-Illustration</span>{' '}
+          gekennzeichnet.
+        </p>
+        <button
+          type="button"
+          onClick={() => setIntroVideoOpen(true)}
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-hairline bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-gold/60 hover:bg-stone-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        >
+          <Film className="h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />
+          <span>Chronos in 12 Sek. ansehen</span>
+        </button>
+      </section>
       </div>
       </div>
+      <ChronosIntroVideoModal
+        open={introVideoOpen}
+        onClose={() => setIntroVideoOpen(false)}
+      />
     </div>
   );
 }

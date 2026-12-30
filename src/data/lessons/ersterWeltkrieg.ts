@@ -64,6 +64,7 @@ export const ERSTER_WELTKRIEG_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'ww1-card-1',
+      audioSrc: 'audio/card-ww1-card-1.mp3',
       title: 'Die Julikrise und der Weg in den Krieg',
       yearLabel: 'Juni–August 1914',
       body: 'Nach dem Attentat von Sarajevo auf den österreichisch-ungarischen Thronfolger Franz Ferdinand am 28. Juni 1914 eskalierte ein regionaler Balkankonflikt binnen fünf Wochen zu einem europäischen Großkrieg. Der deutsche „Blankoscheck“ an Wien, das scharfe österreichische Ultimatum an Serbien, feste Bündnisverpflichtungen und die Logik rascher Mobilmachungen setzten eine Kettenreaktion in Gang, die Ende Juli und Anfang August 1914 die Mittelmächte gegen die Entente führte.',
@@ -80,6 +81,7 @@ export const ERSTER_WELTKRIEG_LESSON: Lesson = {
     },
     {
       id: 'ww1-card-2',
+      audioSrc: 'audio/card-ww1-card-2.mp3',
       title: 'Industrialisierter Stellungskrieg',
       yearLabel: '1914–1917',
       body: 'Die Erwartung eines kurzen Bewegungskriegs scheiterte schon im Herbst 1914: Nach der Marneschlacht erstarrte die Westfront zu einem Hunderte Kilometer langen Grabensystem von der Nordsee bis zur Schweizer Grenze. Maschinengewehre, schwere Artillerie, Stacheldraht, Giftgas (ab 1915), Flugzeuge, Panzer (ab 1916) und U-Boote industrialisierten das Töten. Materialschlachten wie Verdun und an der Somme 1916 brachten enorme Verluste bei minimalem Geländegewinn.',
@@ -96,6 +98,7 @@ export const ERSTER_WELTKRIEG_LESSON: Lesson = {
     },
     {
       id: 'ww1-card-3',
+      audioSrc: 'audio/card-ww1-card-3.mp3',
       title: 'Weltkrieg, Heimatfront und Kriegswende',
       yearLabel: '1917–1918',
       body: 'Gekämpft wurde längst nicht nur in Europa, sondern auch im Nahen Osten, in den Kolonien Afrikas, in Asien und auf den Weltmeeren. Das Jahr 1917 brachte die doppelte Wende: Nach den russischen Revolutionen schied Russland aus dem Krieg aus (Frieden von Brest-Litowsk, März 1918), doch die Wiederaufnahme des uneingeschränkten deutschen U-Boot-Kriegs zog die USA im April 1917 in den Krieg. Erschöpfung, Hunger infolge der Seeblockade, gescheiterte Offensiven und die Novemberrevolution führten am 11. November 1918 zum Waffenstillstand von Compiègne.',
@@ -112,6 +115,7 @@ export const ERSTER_WELTKRIEG_LESSON: Lesson = {
     },
     {
       id: 'ww1-card-4',
+      audioSrc: 'audio/card-ww1-card-4.mp3',
       title: 'Versailles und das Ende der Kaiserreiche',
       yearLabel: '1919',
       body: 'Im Gefolge des Krieges brachen vier Imperien zusammen oder wandelten sich grundlegend: das Deutsche Reich, Österreich-Ungarn, das Russische Reich und das Osmanische Reich. Am 28. Juni 1919 unterzeichneten deutsche Vertreter im Spiegelsaal von Versailles den Friedensvertrag — unter Bedingungen, die ohne gleichberechtigte deutsche Verhandlungsbeteiligung festgelegt worden waren. Er sah Gebietsabtretungen, Rüstungsbeschränkungen, Reparationen und die Gründung des Völkerbunds vor.',

@@ -364,17 +364,32 @@ export function MuseumView({
 
   return (
     <div className="w-full min-w-0 space-y-10">
-      <header className="space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-bronze">
-          Sammlung &amp; Ausstellung
-        </p>
-        <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
-          Museum
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-[15px]">
-          Ausgewählte Exponate mit geprüfter Rahmung, Materialangaben,
-          Forschungsstand und vollständigen Quellenbelegen.
-        </p>
+      <header className="relative overflow-hidden rounded-3xl bg-navy-deep px-6 py-7 text-paper shadow-[0_14px_34px_rgba(14,21,37,0.18)] sm:px-8">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <img
+            src={resolveAssetUrl('images/scenes/scene-museum.webp')}
+            alt=""
+            className="h-full w-full object-cover opacity-40"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-navy-deep/92 via-navy-deep/78 to-navy-deep/65" />
+        </div>
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">
+              Sammlung &amp; Ausstellung
+            </p>
+            <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-paper sm:text-4xl">
+              Museum
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-paper/80 sm:text-[15px]">
+              Ausgewählte Exponate mit geprüfter Rahmung, Materialangaben,
+              Forschungsstand und vollständigen Quellenbelegen.
+            </p>
+          </div>
+          <span className="rounded-full border border-white/15 bg-navy-deep/70 px-2.5 py-0.5 text-[10.5px] font-medium text-paper/75">
+            KI-Illustration
+          </span>
+        </div>
       </header>
 
       <section

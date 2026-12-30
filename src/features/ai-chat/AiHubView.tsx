@@ -18,6 +18,7 @@ import {
 } from 'react';
 import type { AiProvider, AiSettings, Epoch, Lesson } from '../../types/index.ts';
 import { createId } from '../../utils/id.ts';
+import { resolveAssetUrl } from '../../utils/assetUrl.ts';
 import {
   AiClientError,
   getResolvedAutoModel,
@@ -349,8 +350,16 @@ export function AiHubView({
 
   return (
     <div className="w-full min-w-0 space-y-8">
-      <section className="overflow-hidden rounded-3xl bg-navy-deep px-6 py-7 text-paper shadow-[0_14px_34px_rgba(14,21,37,0.2)] sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-5">
+      <section className="relative overflow-hidden rounded-3xl bg-navy-deep px-6 py-7 text-paper shadow-[0_14px_34px_rgba(14,21,37,0.2)] sm:px-8">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <img
+            src={resolveAssetUrl('images/scenes/scene-reading-room.webp')}
+            alt=""
+            className="h-full w-full object-cover opacity-35"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-navy-deep/94 via-navy-deep/80 to-navy-deep/72" />
+        </div>
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0 space-y-2">
             <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">
               <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -359,10 +368,13 @@ export function AiHubView({
             <h1 className="break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-paper sm:text-4xl">
               Geschichte im Gespräch
             </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-paper/75 sm:text-[15px]">
+            <p className="max-w-xl text-sm leading-relaxed text-paper/80 sm:text-[15px]">
               Rückfragen zu Epochen, Quellen oder einzelnen Lektionen — oder
               Wechsel in die klar markierte Zeitzeugen-Perspektive.
             </p>
+            <span className="inline-flex rounded-full border border-white/15 bg-navy-deep/70 px-2.5 py-0.5 text-[10.5px] font-medium text-paper/75">
+              KI-Illustration
+            </span>
           </div>
 
           <div className="flex flex-col items-start gap-2 sm:items-end">

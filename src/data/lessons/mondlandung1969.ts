@@ -55,6 +55,7 @@ export const MONDLANDUNG_1969_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'apollo-card-1',
+      audioSrc: 'audio/card-apollo-card-1.mp3',
       title: 'Wettlauf im Kalten Krieg',
       yearLabel: '1957–1961',
       body: 'Die Mondlandung war von Beginn an auch ein politisches Projekt im Ost-West-Konflikt. Nach dem Start des sowjetischen Satelliten Sputnik 1 (Oktober 1957) und dem ersten bemannten Raumflug Juri Gagarins (April 1961) gerieten die USA unter erheblichen Prestigedruck. Am 25. Mai 1961 formulierte Präsident John F. Kennedy vor dem Kongress das Ziel, noch vor Ende des Jahrzehnts einen Menschen sicher auf den Mond und wieder zurück zur Erde zu bringen.',
@@ -71,6 +72,7 @@ export const MONDLANDUNG_1969_LESSON: Lesson = {
     },
     {
       id: 'apollo-card-2',
+      audioSrc: 'audio/card-apollo-card-2.mp3',
       title: 'Die Saturn V und eine gewaltige Arbeitsorganisation',
       yearLabel: '1961–1969',
       body: 'Hinter dem kurzen Aufenthalt auf dem Mond stand ein über ein Jahrzehnt aufgebautes Verbundnetz aus staatlichen Zentren, Universitäten und Industrieunternehmen. Von der Triebwerksentwicklung über den Bordcomputer (dessen Software unter Leitung von Margaret Hamilton am MIT entstanden war) bis zur Fertigung der über 110 Meter hohen Saturn-V-Rakete arbeiteten Hunderttausende Fachkräfte zusammen. Am 16. Juli 1969 hob Apollo 11 vom Kennedy Space Center in Florida ab.',
@@ -87,6 +89,7 @@ export const MONDLANDUNG_1969_LESSON: Lesson = {
     },
     {
       id: 'apollo-card-3',
+      audioSrc: 'audio/card-apollo-card-3.mp3',
       title: 'Landung im Meer der Ruhe',
       yearLabel: '20./21. Juli 1969',
       body: 'Am 20. Juli 1969 (UTC) steuerten Kommandant Neil Armstrong und Mondlandefähren-Pilot Buzz Aldrin die Fähre „Eagle“ durch mehrere Überlastungsalarme des Bordcomputers (Code 1201 und 1202) und knappe Treibstoffreserven hinab ins Mare Tranquillitatis. Während Michael Collins im Kommandomodul „Columbia“ den Mond umkreiste, betrat Armstrong wenige Stunden später — am 21. Juli nach mitteleuropäischer Zeit — als erster Mensch die Mondoberfläche, gefolgt von Aldrin.',
@@ -103,6 +106,7 @@ export const MONDLANDUNG_1969_LESSON: Lesson = {
     },
     {
       id: 'apollo-card-4',
+      audioSrc: 'audio/card-apollo-card-4.mp3',
       title: 'Wissenschaftlicher Ertrag und rasches Ende',
       yearLabel: '1969–1972',
       body: 'Bis Dezember 1972 (Apollo 17) brachten sechs erfolgreiche Landemissionen insgesamt zwölf Menschen auf den Mond und kehrten mit rund 382 Kilogramm Mondgestein zurück. Die Proben halfen, Alter und Entstehungsgeschichte des Erde-Mond-Systems neu zu bestimmen. Nachdem das politische Ziel erreicht war und Budgetkürzungen sowie andere Prioritäten griffen, wurden die geplanten Missionen Apollo 18 bis 20 gestrichen.',

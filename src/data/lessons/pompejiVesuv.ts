@@ -57,6 +57,7 @@ export const POMPEJI_VESUV_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'pompeji-card-1',
+      audioSrc: 'audio/card-pompeji-card-1.mp3',
       title: 'Eine Stadt im Aufbau — zwischen Beben und Ausbruch',
       yearLabel: '62–79 n. Chr.',
       body: 'Pompeji war keineswegs ein ruhig erstarrtes Museum: Bereits im Jahr 62 n. Chr. hatte ein schweres Erdbeben weite Teile der Handelsstadt am Golf von Neapel beschädigt. Als der Vesuv siebzehn Jahre später ausbrach, befanden sich zahlreiche Wohnhäuser, Tempel und Wasserleitungen noch mitten in der Reparatur. Die Stadt vereinte römische Verwaltung, oskisch-samnitische Traditionen und sichtbaren Reichtum — eindrucksvoll belegt durch Villen wie die Casa del Fauno mit dem um 120–100 v. Chr. verlegten Alexandermosaik.',
@@ -66,6 +67,7 @@ export const POMPEJI_VESUV_LESSON: Lesson = {
     },
     {
       id: 'pompeji-card-2',
+      audioSrc: 'audio/card-pompeji-card-2.mp3',
       title: 'Plinius’ Briefe und die „plinianische Eruption“',
       yearLabel: '79 n. Chr. / ca. 106–107 n. Chr.',
       body: 'Rund 25 Jahre nach der Katastrophe bat der Historiker Tacitus den Schriftsteller Plinius den Jüngeren um Informationen zum Tod seines Onkels Plinius des Älteren, des Flottenbefehlshabers in Misenum. In zwei Briefen (Epistulae 6,16 und 6,20) beschreibt Plinius eine gewaltige Rauchsäule, die sich oben wie eine Pinie ausbreitete — nach ihm nennt die Vulkanologie diesen explosiven Eruptionstyp noch heute „plinianisch“. Während Stunden dichten Bimssteinregens Dächer zum Einsturz brachten, töteten schnelle, extrem heiße pyroklastische Ströme die Zurückgebliebenen.',
@@ -81,6 +83,7 @@ export const POMPEJI_VESUV_LESSON: Lesson = {
     },
     {
       id: 'pompeji-card-3',
+      audioSrc: 'audio/card-pompeji-card-3.mp3',
       title: '24. August oder Herbst 79 n. Chr.?',
       yearLabel: 'Quellenkritik zum Ausbruchsdatum',
       body: 'Über Jahrhunderte galt der 24. August 79 n. Chr. als gesichertes Untergangsdatum, weil die maßgeblichen mittelalterlichen Handschriften von Plinius’ Brief 6,16 diesen Tag nennen. Archäologische Befunde stellten das jedoch infrage: verkohlte Herbstfrüchte wie Granatäpfel und Walnüsse, wärmere Wollkleidung an Opfern, verschlossene Amphoren der Weinlese sowie Münzdatierungen zu Kaiser Titus. Im Oktober 2018 entdeckten Ausgräber in Regio V eine flüchtige Kohleinschrift mit dem römischen Datum „XVI K NOV“ — dem 17. Oktober.',
@@ -96,6 +99,7 @@ export const POMPEJI_VESUV_LESSON: Lesson = {
     },
     {
       id: 'pompeji-card-4',
+      audioSrc: 'audio/card-pompeji-card-4.mp3',
       title: 'Vom Schatzgraben zur modernen Archäologie',
       yearLabel: 'seit 1748 n. Chr.',
       body: 'Nachdem systematische Grabungen in Pompeji 1748 begonnen hatten, suchte man zunächst vor allem nach kostbaren Statuen, Wandbildern und Mosaiken für fürstliche Sammlungen — viele Funde wurden herausgelöst und etwa ins heutige Archäologische Nationalmuseum nach Neapel gebracht. Erst ab der Mitte des 19. Jahrhunderts setzte sich mit Giuseppe Fiorelli eine dokumentierende Methode durch: Schichten, Häusernummern und die berühmten Gipsausgüsse von Hohlräumen machten den Ablauf des Untergangs greifbarer.',

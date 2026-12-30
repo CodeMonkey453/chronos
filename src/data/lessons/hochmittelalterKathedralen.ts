@@ -56,6 +56,7 @@ export const HOCHMITTELALTER_KATHEDRALEN_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'hochma-card-1',
+      audioSrc: 'audio/card-hochma-card-1.mp3',
       title: 'Saint-Denis 1144 und das „neue Licht“',
       yearLabel: '1144 n. Chr.',
       body: 'Im Juni 1144 wurde der neue Chor der königlichen Abteikirche Saint-Denis nördlich von Paris geweiht. Unter Abt Suger verbanden die Bauleute Spitzbögen, Kreuzrippengewölbe und schlanke Stützen zu einem offenen, lichtdurchfluteten Raum. Suger beschrieb diese architektonische Wirkung in seinen Schriften De administratione und De consecratione theologisch: Farbiges Licht sollte den Blick der Betrachter vom Irdischen zum Göttlichen lenken.',
@@ -71,6 +72,7 @@ export const HOCHMITTELALTER_KATHEDRALEN_LESSON: Lesson = {
     },
     {
       id: 'hochma-card-2',
+      audioSrc: 'audio/card-hochma-card-2.mp3',
       title: 'Chartres: Vom Brand 1194 zur Hochgotik',
       yearLabel: '1194–1260 n. Chr.',
       body: 'In der Nacht des 9. Juni 1194 zerstörte ein verheerender Brand große Teile der romanischen Kathedrale von Chartres; verschont blieben im Wesentlichen die Krypta und die jüngere Westfassade mit dem Königsportal. Die erhaltene Marienreliquie stärkte die Spendenbereitschaft enorm, sodass der Neubau rasch anlief. Durch mächtiges Strebewerk an den Außenmauern konnten die Wände des dreigeschossigen Langhauses weitgehend durch große Buntglasfenster aufgelöst werden. Die feierliche Schlussweihe fand 1260 statt.',
@@ -86,6 +88,7 @@ export const HOCHMITTELALTER_KATHEDRALEN_LESSON: Lesson = {
     },
     {
       id: 'hochma-card-3',
+      audioSrc: 'audio/card-hochma-card-3.mp3',
       title: 'Bauhütten und geometrisches Wissen',
       yearLabel: 'ca. 1220–1240 n. Chr.',
       body: 'Großbaustellen wie Chartres, Reims oder Straßburg wurden von spezialisierten Bauhütten organisiert, in denen Steinmetze, Zimmerleute, Glaser und Schmiede über Jahrzehnte zusammenarbeiteten. Da moderne Statikformeln fehlten, sicherten Bauleiter die Proportionen mithilfe praktischer Geometrie, Zirkel und Schnur. Ein außergewöhnliches Zeugnis dieser Arbeitswelt ist das überlieferte Skizzenbuch (MS Fr 19093) des Villard de Honnecourt aus dem frühen 13. Jahrhundert.',
@@ -101,6 +104,7 @@ export const HOCHMITTELALTER_KATHEDRALEN_LESSON: Lesson = {
     },
     {
       id: 'hochma-card-4',
+      audioSrc: 'audio/card-hochma-card-4.mp3',
       title: 'Die wachsende Stadt als Trägerin der Großbauten',
       yearLabel: '12.–15. Jh. n. Chr.',
       body: 'Im Hochmittelalter wuchsen Handel, Geldwirtschaft und Städtebau im westlichen Europa deutlich an. Bischöfe, Domkapitel, Adel, Kaufmannsgilden und Handwerkszünfte finanzierten Kathedralen und Pfarrkirchen gemeinsam als Ausdruck von Frömmigkeit und bürgerlichem Selbstbewusstsein. Befestigungsmauern, Märkte, Kirchtürme und Burgen prägten über Jahrhunderte das europäische Stadtbild — eindrücklich sichtbar etwa auf der kolorierten Ansicht Nürnbergs in der Schedelschen Weltchronik.',

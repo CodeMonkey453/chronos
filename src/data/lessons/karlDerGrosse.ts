@@ -71,6 +71,7 @@ export const KARL_DER_GROSSE_LESSON: Lesson = {
     },
     {
       id: 'karl-card-2',
+      audioSrc: 'audio/card-karl-card-2.mp3',
       title: 'Die Sachsenkriege und Verden 782',
       yearLabel: '772–804 n. Chr.',
       body: 'Über drei Jahrzehnte zog Karl immer wieder gegen die Sachsen, um sie militärisch zu unterwerfen und in die christliche Kirche einzugliedern. Nach einer schweren fränkischen Niederlage am Süntelgebirge im Jahr 782 ließ Karl laut den Fränkischen Reichsannalen ausgelieferte Beteiligte des Aufstands bei Verden an der Aller enthaupten. Die gewaltsame Unterwerfung stieß auf anhaltenden Widerstand unter Anführern wie Widukind und endete erst nach weiteren Feldzügen und Umsiedlungen.',
@@ -86,6 +87,7 @@ export const KARL_DER_GROSSE_LESSON: Lesson = {
     },
     {
       id: 'karl-card-3',
+      audioSrc: 'audio/card-karl-card-3.mp3',
       title: 'Münzreform, Bildung und Karls Verhältnis zur Schrift',
       yearLabel: '793/794 n. Chr.',
       body: 'Ab 793/794 vereinheitlichte Karl das Münzwesen: Das Capitulare Francofurtense (794) verpflichtete alle Untertanen, die neuen, reinen Silberdenare (novi denarii) anzunehmen. Parallel förderte der Hof Schulen, Gelehrte und eine einheitliche Buchschrift, die karolingische Minuskel. Ein oft vereinfachtes Urteil betrifft Karls eigene Bildung: Einhard schildert ihn als sprachbegabten Förderer des Wissens, der sich gern vorlesen ließ und sich im höheren Alter selbst um die Schreibkunst bemühte.',

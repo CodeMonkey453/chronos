@@ -66,6 +66,7 @@ export const LASCAUX_HOEHLENKUNST_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'lascaux-card-1',
+      audioSrc: 'audio/card-lascaux-card-1.mp3',
       title: 'Entdeckung und Gefährdung einer eiszeitlichen Höhle',
       yearLabel: '1940–1963 n. Chr.',
       body: 'Im September 1940 stießen vier Jugendliche bei Montignac im Tal der Vézère (Dordogne) durch ein freigelegtes Loch auf ein unterirdisches Höhlensystem. Auf den Kalksteinwänden fanden sich rund 600 Malereien und über 1.400 Ritzzeichnungen — vor allem Pferde, Auerochsen, Hirsche, Steinböcke und abstrakte Zeichen. Nach der Öffnung für Besucher im Jahr 1948 veränderten Atemluft, Feuchtigkeit und Licht das empfindliche Mikroklima so stark, dass Algen- und Kalkbeläge die Pigmente angriffen. 1963 wurde die Originalhöhle für das breite Publikum dauerhaft geschlossen.',
@@ -75,6 +76,7 @@ export const LASCAUX_HOEHLENKUNST_LESSON: Lesson = {
     },
     {
       id: 'lascaux-card-2',
+      audioSrc: 'audio/card-lascaux-card-2.mp3',
       title: 'Mineralpigmente und Licht in der Dunkelheit',
       yearLabel: 'ca. 19.500–15.000 v. Chr.',
       body: 'Die Künstler arbeiteten tief im Inneren der dunklen Höhle beim flackernden Schein von Kalksteinlampen, die mit Tierfett und pflanzlichen Dochten brannten. Als Farben dienten überwiegend anorganische Mineralpigmente: Eisenoxide (Ocker, Hämatit) für Rot- und Gelbtöne sowie Manganoxide und seltener Holzkohle für Schwarz. Die Farbe wurde teils mit Pinseln aus Tierhaar aufgetragen, teils in Pulverform mit Blasrohren auf den feuchten Fels geblasen. Wölbungen der Höhlenwand bezogen die Maler bewusst ein, um Tierkörper plastisch wirken zu lassen.',
@@ -90,6 +92,7 @@ export const LASCAUX_HOEHLENKUNST_LESSON: Lesson = {
     },
     {
       id: 'lascaux-card-3',
+      audioSrc: 'audio/card-lascaux-card-3.mp3',
       title: 'Warum wurden die Tiere gemalt?',
       yearLabel: 'Forschungsdebatte seit dem 20. Jh.',
       body: 'Auffällig ist, dass die abgebildeten Tiere in Lascaux nicht einfach den damaligen Speiseplan widerspiegeln: Knochenfunde aus Siedlungen der Region enthalten besonders oft Rentiere, an den Wänden dominieren hingegen Pferde und Auerochsen. Die Forschung entwickelte unterschiedliche Deutungen — von „Jagdmagie“ über strukturelle Symbolsysteme bis hin zu schamanischen Ritualen oder jahreszeitlichen Erzählungen. Keine dieser Theorien lässt sich ohne schriftliche Zeugnisse abschließend beweisen.',
@@ -105,6 +108,7 @@ export const LASCAUX_HOEHLENKUNST_LESSON: Lesson = {
     },
     {
       id: 'lascaux-card-4',
+      audioSrc: 'audio/card-lascaux-card-4.mp3',
       title: 'Weitreichende Netzwerke: Die Venus von Willendorf',
       yearLabel: 'ca. 27.500 v. Chr.',
       body: 'Dass eiszeitliche Gruppen in Europa schon lange vor Lascaux über weite Strecken vernetzt waren, zeigen mobile Kunstwerke wie die 1908 in der Wachau (Niederösterreich) gefundene Venus von Willendorf. Die knapp 11 cm große Frauenfigur entstand im Gravettien vor rund 29.500 Jahren — also rund 10.000 Jahre vor den Bildern von Lascaux. Eine Mikro-CT-Studie von 2022 wies nach, dass ihr oolithischer Kalkstein nicht aus der Wachau stammt, sondern geologisch den Ablagerungen nahe dem Gardasee in Norditalien entspricht.',

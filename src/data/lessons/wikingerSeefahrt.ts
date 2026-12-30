@@ -64,6 +64,7 @@ export const WIKINGER_SEEFAHRT_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'wikinger-card-1',
+      audioSrc: 'audio/card-wikinger-card-1.mp3',
       title: 'Lindisfarne 793 und das einseitige Quellenbild',
       yearLabel: '793 n. Chr.',
       body: 'Als skandinavische Plünderer im Jahr 793 das reiche Inselkloster Lindisfarne vor der Nordostküste Englands angriffen, löste dies im christlichen Europa Entsetzen aus. Die Angelsächsische Chronik setzte den Überfall in Verbindung mit düsteren Vorzeichen wie Wirbelstürmen und Lichterscheinungen. Da frühe Berichte fast ausschließlich von geschädigten Mönchen stammen, erscheinen die „Wikinger“ darin primär als brutale Räuber. Archäologische Funde belegen jedoch zugleich ausgedehnte Handels-, Handwerks- und Siedlungsnetzwerke von den Britischen Inseln bis in die Kiewer Rus und nach Konstantinopel.',
@@ -79,6 +80,7 @@ export const WIKINGER_SEEFAHRT_LESSON: Lesson = {
     },
     {
       id: 'wikinger-card-2',
+      audioSrc: 'audio/card-wikinger-card-2.mp3',
       title: 'Klinkerbauweise, Oseberg und das Bild des Kriegers',
       yearLabel: 'ca. 834 n. Chr.',
       body: 'Die technische Grundlage der weiten Fahrten bildeten flexibel gebaute Holzschiffe in Klinkerbauweise, bei der sich die Planken dachziegelartig überlappten und mit Eisennieten verbunden wurden. Der geringe Tiefgang erlaubte sowohl Hochseefahrten mit Rahsegel als auch das Einfahren in flache Flüsse und direkte Anlandungen am Strand. Das 1904 geborgene Oseberg-Schiff aus Norwegen ist das bekannteste erhaltene Beispiel dieser Bootsbaukunst; seine Grabkammer wurde dendrochronologisch in das Jahr 834 n. Chr. datiert.',
@@ -94,6 +96,7 @@ export const WIKINGER_SEEFAHRT_LESSON: Lesson = {
     },
     {
       id: 'wikinger-card-3',
+      audioSrc: 'audio/card-wikinger-card-3.mp3',
       title: 'Jelling, Reichsbildung und Christianisierung',
       yearLabel: 'ca. 965 n. Chr.',
       body: 'Neben Raubzügen und Handel entstanden im 10. Jahrhundert größere Königreiche in Skandinavien. Auf dem Großen Runenstein von Jelling in Dänemark ließ König Harald Blauzahn um 965 verkünden, er habe ganz Dänemark und Norwegen gewonnen und die Dänen zu Christen gemacht. Im Gegensatz zu den oft jahrzehntelang später verfassten Klosterchroniken liefert die Steininschrift eine unmittelbare politische Selbstdarstellung des dänischen Königtums am Übergang zum christlichen Europa.',
@@ -109,6 +112,7 @@ export const WIKINGER_SEEFAHRT_LESSON: Lesson = {
     },
     {
       id: 'wikinger-card-4',
+      audioSrc: 'audio/card-wikinger-card-4.mp3',
       title: 'Atlantikfahrten und L’Anse aux Meadows',
       yearLabel: '1021 n. Chr.',
       body: 'Über die Färöer, Island und Grönland stießen skandinavische Seefahrer bis an die Ostküste Nordamerikas vor. Im Norden Neufundlands belegen Hausreste, Eisenschlacken und Holzspäne bei L’Anse aux Meadows eine temporäre nordische Niederlassung. Eine 2021 veröffentlichte Studie identifizierte in dort gefundenen, mit Metallwerkzeugen bearbeiteten Holzstücken den globalen Radiokarbon-Anstieg eines Sonnensturms von 993 n. Chr. und zählte exakt die verbleibenden Jahresringe bis zur Rinde.',

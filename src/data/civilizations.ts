@@ -6,6 +6,7 @@ import type { Civilization } from '../types/domain.ts';
 export const CIVILIZATIONS: readonly Civilization[] = [
   {
     id: 'fruehzeit_europa',
+    audioSrc: 'audio/civ-fruehzeit-europa.mp3',
     epochId: 'fruehgeschichte',
     themeId: 'aegypten',
     name: 'Frühe Gesellschaften Europas',
@@ -18,6 +19,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'altes_aegypten',
+    audioSrc: 'audio/civ-altes-aegypten.mp3',
     epochId: 'antike',
     themeId: 'aegypten',
     name: 'Altes Ägypten',
@@ -30,6 +32,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'klassisches_griechenland',
+    audioSrc: 'audio/civ-klassisches-griechenland.mp3',
     epochId: 'antike',
     themeId: 'rom',
     name: 'Klassisches Griechenland',
@@ -42,6 +45,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'rom_republik',
+    audioSrc: 'audio/civ-rom-republik.mp3',
     epochId: 'antike',
     themeId: 'rom',
     name: 'Römische Republik',
@@ -54,6 +58,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'frankenreich',
+    audioSrc: 'audio/civ-frankenreich.mp3',
     epochId: 'mittelalter',
     themeId: 'mittelalter',
     name: 'Frankenreich',
@@ -66,6 +71,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'wikingerzeit',
+    audioSrc: 'audio/civ-wikingerzeit.mp3',
     epochId: 'mittelalter',
     themeId: 'mittelalter',
     name: 'Wikingerzeit',
@@ -78,6 +84,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'hochmittelalter_europa',
+    audioSrc: 'audio/civ-hochmittelalter-europa.mp3',
     epochId: 'mittelalter',
     themeId: 'mittelalter',
     name: 'Hochmittelalterliches Europa',
@@ -90,6 +97,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'renaissance_buchdruck',
+    audioSrc: 'audio/civ-renaissance-buchdruck.mp3',
     epochId: 'fruehe_neuzeit',
     themeId: 'neuzeit',
     name: 'Renaissance und Buchdruck',
@@ -102,6 +110,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'industrialisierung_europa',
+    audioSrc: 'audio/civ-industrialisierung-europa.mp3',
     epochId: 'jh19',
     themeId: 'neuzeit',
     name: 'Industrielles Europa',
@@ -114,6 +123,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'europa_1815_1848',
+    audioSrc: 'audio/civ-europa-1815-1848.mp3',
     epochId: 'jh19',
     themeId: 'neuzeit',
     name: 'Restauration und Vormärz',
@@ -126,6 +136,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'weltkriege_europa',
+    audioSrc: 'audio/civ-weltkriege-europa.mp3',
     epochId: 'jh20',
     themeId: 'moderne',
     name: 'Europa im Zeitalter der Weltkriege',
@@ -138,6 +149,7 @@ export const CIVILIZATIONS: readonly Civilization[] = [
   },
   {
     id: 'raumfahrt_kalter_krieg',
+    audioSrc: 'audio/civ-raumfahrt-kalter-krieg.mp3',
     epochId: 'jh20',
     themeId: 'moderne',
     name: 'Kalter Krieg und Raumfahrt',

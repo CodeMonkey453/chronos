@@ -56,6 +56,7 @@ export const GUTENBERG_BUCHDRUCK_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'gutenberg-card-1',
+      audioSrc: 'audio/card-gutenberg-card-1.mp3',
       title: 'Vom Goldschmied zum Systemerfinder',
       yearLabel: 'ca. 1397/1400–1450 n. Chr.',
       body: 'Johannes Gensfleisch, genannt Gutenberg, entstammte einer Mainzer Patrizierfamilie und nutzte metallurgisches Handwerkswissen für ein neues Produktionsverfahren. In Straßburg und später in Mainz entwickelte er kein einzelnes Gerät, sondern ein abgestimmtes Gesamtsystem: ein verstellbares Handgießinstrument für identisch hohe Metalllettern, eine geeignete Legierung aus Blei, Zinn und Antimon, fetthaltige Druckfarbe auf Ölbasis und eine angepasste Holzspindelpresse.',
@@ -71,6 +72,7 @@ export const GUTENBERG_BUCHDRUCK_LESSON: Lesson = {
     },
     {
       id: 'gutenberg-card-2',
+      audioSrc: 'audio/card-gutenberg-card-2.mp3',
       title: 'Die 42-zeilige Bibel und die Messe von Frankfurt',
       yearLabel: '1454/1455 n. Chr.',
       body: 'Gutenberg zielte auf ein Buch, das an Eleganz mit kostbaren Handschriften konkurrieren konnte. Die 42-zeilige Bibel (B42) setzte er zweispaltig in einer gleichmäßigen gotischen Buchschrift (Textura); freie Felder blieben für Rubrizierung und farbige Initialen, die weiterhin von Hand eingefügt wurden. Im Herbst 1454 wurden gedruckte Bögen in Frankfurt gezeigt; im März 1455 lobte Enea Silvio Piccolomini in einem Brief die außergewöhnliche Klarheit der Schrift.',
@@ -86,6 +88,7 @@ export const GUTENBERG_BUCHDRUCK_LESSON: Lesson = {
     },
     {
       id: 'gutenberg-card-3',
+      audioSrc: 'audio/card-gutenberg-card-3.mp3',
       title: 'Kapitalbedarf und der Rechtsstreit mit Johann Fust',
       yearLabel: '6. November 1455',
       body: 'Der Bau von Pressen, der Typenguss und vor allem die riesigen Mengen Papier und Pergament verschlangen enormes Kapital. Gutenberg lieh sich daher hohe Geldsummen vom Mainzer Geldgeber Johann Fust. Als die Bibeln gerade fertiggestellt wurden, klagte Fust auf Rückzahlung von Kapital und Zinsen. Das Helmasperger-Notariatsinstrument vom 6. November 1455 protokolliert diese Auseinandersetzung, infolgedessen Fust wesentliche Teile der Werkstatt und Produktion übernahm und sie mit Peter Schöffer fortführte.',
@@ -101,6 +104,7 @@ export const GUTENBERG_BUCHDRUCK_LESSON: Lesson = {
     },
     {
       id: 'gutenberg-card-4',
+      audioSrc: 'audio/card-gutenberg-card-4.mp3',
       title: 'Arbeitsteilung in der Druckwerkstatt und Folgen',
       yearLabel: 'ab ca. 1460 / 1568 n. Chr.',
       body: 'Innerhalb weniger Jahrzehnte verbreiteten sich Druckereien über den Rhein, Italien, Frankreich und ganz Europa. Im Gegensatz zur Einzelabschrift im Skriptorium entstand ein arbeitsteiliger Betrieb: Setzer fügten Typen aus Setzkästen zu Druckformen zusammen, Drucker schwärzten die Form mit ledernen Druckerballen ein und zogen den Pressbengel der Spindelpresse herab. Die Verbreitung identischer Texte erleichterte Humanismus, Naturforschung, Flugschriftenkultur und spätere Reformation — ebenso aber neue Formen obrigkeitlicher Zensur.',

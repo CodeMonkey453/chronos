@@ -56,6 +56,7 @@ export const LEONARDO_RENAISSANCE_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'leonardo-card-1',
+      audioSrc: 'audio/card-leonardo-card-1.mp3',
       title: 'Werkstattbildung statt Universität',
       yearLabel: '1452–1482 n. Chr.',
       body: 'Leonardo wurde 1452 nahe Vinci in der Toskana als unehelicher Sohn eines Notars geboren. Anders als viele humanistische Gelehrte besuchte er keine Universität und beherrschte Latein zunächst nur begrenzt; seine Bildung erwarb er in der Werkstatt Andrea del Verrocchios in Florenz. Malerei, Bronzeguss, Perspektivlehre und Mechanik gehörten dort eng zusammen. Später wirkte er unter anderem in Mailand am Hof der Sforza, in Rom und zuletzt im französischen Amboise.',
@@ -71,6 +72,7 @@ export const LEONARDO_RENAISSANCE_LESSON: Lesson = {
     },
     {
       id: 'leonardo-card-2',
+      audioSrc: 'audio/card-leonardo-card-2.mp3',
       title: 'Antike Texte neu vermessen: Der Vitruvianische Mensch',
       yearLabel: 'ca. 1490 n. Chr.',
       body: 'In der Renaissance griffen Künstler und Architekten antike Schriften auf, prüften sie aber zunehmend an der eigenen Anschauung. Für seinen berühmten Vitruvianischen Menschen (um 1490, heute Venedig) studierte Leonardo das dritte Buch von Vitruvs De architectura. Statt den antiken Text blind zu kopieren, maß er reale menschliche Proportionen nach und zeichnete die Figur in zwei überlagerten Haltungen: mit ausgestreckten Armen im Quadrat und mit gespreizten Gliedmaßen im Kreis.',
@@ -86,6 +88,7 @@ export const LEONARDO_RENAISSANCE_LESSON: Lesson = {
     },
     {
       id: 'leonardo-card-3',
+      audioSrc: 'audio/card-leonardo-card-3.mp3',
       title: 'Spiegelschrift und tausende Seiten Notizbücher',
       yearLabel: 'ca. 1480–1519 n. Chr.',
       body: 'Leonardo hinterließ tausende lose Blätter und gebundene Notizbücher zu Anatomie, Wasserbau, Optik, Geologie, Festungsbau und Flugmechanik. Er schrieb als Linkshänder meist in Spiegelschrift von rechts nach links — wohl schlicht aus praktischer Gewohnheit, um die Tinte nicht zu verwischen, kaum aus paranoider Geheimniskrämerei. Da diese Manuskripte zu Lebzeiten nicht gedruckt wurden, blieb ein Großteil seiner Natur- und Technikstudien seinen Zeitgenossen weitgehend verborgen.',
@@ -101,6 +104,7 @@ export const LEONARDO_RENAISSANCE_LESSON: Lesson = {
     },
     {
       id: 'leonardo-card-4',
+      audioSrc: 'audio/card-leonardo-card-4.mp3',
       title: 'Die Luftschraube: Faszinierende Skizze, kein Helikopter',
       yearLabel: 'ca. 1487–1490 n. Chr.',
       body: 'Auf folio 83v seines Pariser Manuskripts B skizzierte Leonardo eine konische Schraube aus mit Stärke abgedichtetem Leinen auf einem Holzgerüst. Er überlegte, dass eine sehr schnell gedrehte Schraube sich ähnlich wie ein Bohrer in die Luft „hineinschrauben“ könne. Damit erfasste er intuitiv, dass Luft ein kompressibles Medium mit Widerstand ist — baute das Gerät aber nie als flugfähige Maschine.',

@@ -479,7 +479,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
     }
   });
 
-  it('verifiziert alle lokalen ElevenLabs-Audios, UI-SFX, Epochen-Motive und Hero-Video', () => {
+  it('verifiziert alle lokalen ElevenLabs-Audios (90), UI-SFX, Texturen, Szenen und Videos', () => {
     const audioPaths: string[] = [];
     for (const epoch of EPOCHS) {
       expect(epoch.audioSrc).toBeDefined();
@@ -487,18 +487,23 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
     }
     for (const lesson of LESSONS) {
       for (const card of lesson.briefingCards) {
-        if (card.audioSrc) {
-          audioPaths.push(card.audioSrc);
-        }
+        expect(card.audioSrc, `Audio fehlt für Karte ${card.id}`).toBeDefined();
+        audioPaths.push(card.audioSrc!);
       }
     }
     for (const artifact of ARTIFACTS) {
-      if (artifact.audioSrc) {
-        audioPaths.push(artifact.audioSrc);
-      }
+      expect(
+        artifact.audioSrc,
+        `Audio fehlt für Artefakt ${artifact.id}`,
+      ).toBeDefined();
+      audioPaths.push(artifact.audioSrc!);
+    }
+    for (const civ of CIVILIZATIONS) {
+      expect(civ.audioSrc, `Audio fehlt für Volk ${civ.id}`).toBeDefined();
+      audioPaths.push(civ.audioSrc!);
     }
 
-    expect(audioPaths).toHaveLength(15);
+    expect(audioPaths).toHaveLength(90);
     for (const relPath of audioPaths) {
       assertLocalMediaExists(relPath, 1_500_000, '.mp3');
     }
@@ -518,12 +523,31 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
         200_000,
         '.webp',
       );
+      assertLocalMediaExists(
+        EPOCH_VISUALS[epochId].texturePath,
+        100_000,
+        '.webp',
+      );
+    }
+
+    for (const scenePath of [
+      'images/scenes/scene-onboarding.webp',
+      'images/scenes/scene-museum.webp',
+      'images/scenes/scene-reading-room.webp',
+    ]) {
+      assertLocalMediaExists(scenePath, 200_000, '.webp');
     }
 
     assertLocalMediaExists('media/hero-astrolabe.mp4', 600_000, '.mp4');
     assertLocalMediaExists(
       'images/hero-astrolabe-poster.webp',
       120_000,
+      '.webp',
+    );
+    assertLocalMediaExists('media/chronos-intro.mp4', 3_500_000, '.mp4');
+    assertLocalMediaExists(
+      'images/chronos-intro-poster.webp',
+      150_000,
       '.webp',
     );
   });

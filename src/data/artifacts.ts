@@ -7,6 +7,7 @@ import type { Artifact } from '../types/domain.ts';
 export const ARTIFACTS: readonly Artifact[] = [
   {
     id: 'art-venus-willendorf',
+    audioSrc: 'audio/artifact-venus-willendorf.mp3',
     title: 'Venus von Willendorf',
     subtitle: 'Paläolithische Frauenfigur aus oolithischem Kalkstein',
     epochId: 'fruehgeschichte',
@@ -55,6 +56,7 @@ export const ARTIFACTS: readonly Artifact[] = [
   },
   {
     id: 'art-oetzi-rekonstruktion',
+    audioSrc: 'audio/artifact-oetzi-rekonstruktion.mp3',
     title: 'Rekonstruktion des Mannes aus dem Eis („Ötzi“)',
     subtitle: 'Museale Nachbildung einer kupferzeitlichen Gletschermumie in Quinson',
     epochId: 'fruehgeschichte',
@@ -155,6 +157,7 @@ export const ARTIFACTS: readonly Artifact[] = [
   },
   {
     id: 'art-ostrakon-themistokles',
+    audioSrc: 'audio/artifact-ostrakon-themistokles.mp3',
     title: 'Ostrakon des Themistokles',
     subtitle: 'Keramikscherbe vom athenischen Scherbengericht (Ostrakismos)',
     epochId: 'antike',
@@ -255,6 +258,7 @@ export const ARTIFACTS: readonly Artifact[] = [
   },
   {
     id: 'art-alexandermosaik',
+    audioSrc: 'audio/artifact-alexandermosaik.mp3',
     title: 'Alexandermosaik aus Pompeji',
     subtitle: 'Bodenmosaik aus der Casa del Fauno mit Schlachtszene',
     epochId: 'antike',
@@ -362,6 +366,7 @@ export const ARTIFACTS: readonly Artifact[] = [
   },
   {
     id: 'art-oseberg-schiff',
+    audioSrc: 'audio/artifact-oseberg-schiff.mp3',
     title: 'Oseberg-Schiff',
     subtitle: 'Beschnitztes wikingerzeitliches Klinkerschiff aus einem Frauen-Schiffsgrab',
     epochId: 'mittelalter',
@@ -411,6 +416,7 @@ export const ARTIFACTS: readonly Artifact[] = [
   },
   {
     id: 'art-gutenberg-bibel',
+    audioSrc: 'audio/artifact-gutenberg-bibel.mp3',
     title: 'Gutenberg-Bibel (42-zeilig)',
     subtitle: 'Frühes Hauptwerk des Buchdrucks mit beweglichen Metalllettern',
     epochId: 'fruehe_neuzeit',
@@ -461,6 +467,7 @@ export const ARTIFACTS: readonly Artifact[] = [
   },
   {
     id: 'art-vitruvianischer-mensch',
+    audioSrc: 'audio/artifact-vitruvianischer-mensch.mp3',
     title: 'Vitruvianischer Mensch',
     subtitle: 'Proportionsstudie Leonardo da Vincis nach Vitruv',
     epochId: 'fruehe_neuzeit',
@@ -510,6 +517,7 @@ export const ARTIFACTS: readonly Artifact[] = [
   },
   {
     id: 'art-stephenson-rocket',
+    audioSrc: 'audio/artifact-stephenson-rocket.mp3',
     title: 'Stephensons „Rocket“',
     subtitle: 'Frühe Dampflokomotive für das Rennen von Rainhill (1829)',
     epochId: 'jh19',
@@ -558,6 +566,7 @@ export const ARTIFACTS: readonly Artifact[] = [
   },
   {
     id: 'art-apollo11-aufnahme',
+    audioSrc: 'audio/artifact-apollo11-aufnahme.mp3',
     title: 'Apollo-11-Fotografie AS11-40-5903',
     subtitle: 'Originalaufnahme von Buzz Aldrin im Meer der Ruhe',
     epochId: 'jh20',

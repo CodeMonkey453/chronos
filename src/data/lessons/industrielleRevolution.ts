@@ -56,6 +56,7 @@ export const INDUSTRIELLE_REVOLUTION_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'ind-card-1',
+      audioSrc: 'audio/card-ind-card-1.mp3',
       title: 'Warum die Fabrik zuerst in Großbritannien entstand',
       yearLabel: 'ca. 1760–1800',
       body: 'Ab der Mitte des 18. Jahrhunderts verlagerte sich die Produktion in Teilen Großbritanniens — vor allem im Baumwoll- und Eisensektor — aus Werkstätten und Heimarbeit in zentralisierte Fabriken. Günstige, oberflächennahe Steinkohle, relativ hohe Arbeitslöhne, ein leistungsfähiger Kapitalmarkt, globale Handelsnetze und Erfindungen in der Textilmechanisierung begünstigten diese Entwicklung. Erst das Zusammenspiel von Energiequelle, Maschine und Absatzmarkt erzeugte anhaltendes Wachstum.',
@@ -72,6 +73,7 @@ export const INDUSTRIELLE_REVOLUTION_LESSON: Lesson = {
     },
     {
       id: 'ind-card-2',
+      audioSrc: 'audio/card-ind-card-2.mp3',
       title: 'Dampfkraft und Eisenbahn verändern Raum und Zeit',
       yearLabel: '1712–1830',
       body: 'Die erste praxistaugliche atmosphärische Dampfmaschine zur Grubenentwässerung entwickelte Thomas Newcomen um 1712. James Watt erfand sie nicht neu, steigerte aber ihre Effizienz drastisch durch einen separaten Kondensator (Patent 1769) und baute ab 1775 gemeinsam mit Matthew Boulton Maschinen, die auch Drehbewegungen für Fabriken lieferten. Mit der Kopplung von Dampfkraft und Eisenschiene gelang der nächste Schub: 1829 siegte Robert und George Stephensons Lokomotive „Rocket“ bei den Rainhill-Versuchen, 1830 eröffnete die Bahnstrecke Liverpool–Manchester.',
@@ -88,6 +90,7 @@ export const INDUSTRIELLE_REVOLUTION_LESSON: Lesson = {
     },
     {
       id: 'ind-card-3',
+      audioSrc: 'audio/card-ind-card-3.mp3',
       title: 'Urbanisierung und die „soziale Frage“',
       yearLabel: 'ca. 1800–1850',
       body: 'Fabriken zogen Millionen Menschen vom Land in rasant wachsende Städte wie Manchester, Birmingham oder Glasgow. Häufig fehlten ausreichender Wohnraum, Trinkwasserversorgung und Kanalisation; Schichten von zwölf bis sechzehn Stunden sowie Frauen- und Kinderarbeit waren verbreitet. Auf wachsende öffentliche Kritik reagierte das britische Parlament 1833 mit dem Factory Act: Er verbot Arbeit unter neun Jahren in den meisten Textilmühlen, begrenzte Arbeitszeiten für Jugendliche und schuf erstmals bezahlte staatliche Fabrikinspektoren.',
@@ -104,6 +107,7 @@ export const INDUSTRIELLE_REVOLUTION_LESSON: Lesson = {
     },
     {
       id: 'ind-card-4',
+      audioSrc: 'audio/card-ind-card-4.mp3',
       title: 'Zeitversetzte Ausbreitung nach Kontinentaleuropa',
       yearLabel: 'ca. 1815–1870',
       body: 'Nach dem Ende der Napoleonischen Kriege übernahmen zunächst Belgien (Kohle, Textil, Maschinenbau), dann Frankreich und schrittweise die deutschen Staaten britische Technik und Ingenieurwissen. Die Gründung des Deutschen Zollvereins 1834 baute Binnenzölle ab; 1835 fuhr mit der Strecke Nürnberg–Fürth die erste deutsche Dampfeisenbahn. Ab den 1840er Jahren wuchsen im Ruhrgebiet, in Sachsen und in Schlesien neue industrielle Zentren.',

@@ -10,6 +10,7 @@ import type {
   LessonCompletion,
 } from '../../types/index.ts';
 import { resolveAssetUrl } from '../../utils/assetUrl.ts';
+import { AudioCapsule } from '../audio/index.ts';
 import { getCivilizationLessonStates } from '../learning/index.ts';
 import type { LessonUnlockStatus } from '../learning/index.ts';
 
@@ -19,6 +20,8 @@ export interface CivilizationsViewProps {
   lessons: readonly Lesson[];
   completedLessons: Readonly<Record<string, LessonCompletion>>;
   onOpenLesson: (lessonId: string) => void;
+  audioPlaybackRate?: number;
+  onPlaybackRateChange?: (rate: number) => void;
 }
 
 const STATUS_LABELS: Record<LessonUnlockStatus, string> = {
@@ -35,6 +38,8 @@ export function CivilizationsView({
   lessons,
   completedLessons,
   onOpenLesson,
+  audioPlaybackRate = 1,
+  onPlaybackRateChange = () => undefined,
 }: CivilizationsViewProps) {
   const [query, setQuery] = useState('');
   const [selectedEpochId, setSelectedEpochId] = useState<EpochFilter>('all');
@@ -340,6 +345,17 @@ export function CivilizationsView({
                       <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">
                         {civilization.summary}
                       </p>
+                      {civilization.audioSrc ? (
+                        <div className="pt-1">
+                          <AudioCapsule
+                            label="Überblick"
+                            text={`${civilization.name}, ${civilization.periodLabel}. ${civilization.subtitle}. ${civilization.summary}`}
+                            audioSrc={resolveAssetUrl(civilization.audioSrc)}
+                            playbackRate={audioPlaybackRate}
+                            onPlaybackRateChange={onPlaybackRateChange}
+                          />
+                        </div>
+                      ) : null}
                     </div>
 
                     {lessonStates.length === 0 ? (

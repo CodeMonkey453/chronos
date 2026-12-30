@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check, Film } from 'lucide-react';
+import { ChronosIntroVideoModal } from '../../components/ChronosIntroVideoModal.tsx';
 import type { Epoch, EpochId, ProfileIconId } from '../../types/index.ts';
 import { resolveAssetUrl } from '../../utils/assetUrl.ts';
 import { PROFILE_ICON_OPTIONS } from './profileIcons.ts';
@@ -33,6 +34,7 @@ export function OnboardingView({
   const [iconId, setIconId] = useState<ProfileIconId>('compass');
   const [interests, setInterests] = useState<EpochId[]>([]);
   const [dailyGoalXp, setDailyGoalXp] = useState<number>(DEFAULT_DAILY_GOAL_XP);
+  const [introVideoOpen, setIntroVideoOpen] = useState(false);
 
   const sortedEpochs = [...epochs].sort((a, b) => a.order - b.order);
   const iconUrl = resolveAssetUrl('icons/icon-192.png');
@@ -89,7 +91,16 @@ export function OnboardingView({
             className="flex flex-1 flex-col justify-between py-5 sm:py-8"
           >
             <div className="space-y-6">
-              <div className="overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_16px_38px_rgba(14,21,37,0.22)] md:p-8">
+              <div className="relative overflow-hidden rounded-3xl border border-gold/30 bg-navy-deep p-6 text-paper shadow-[0_16px_38px_rgba(14,21,37,0.22)] md:p-8">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                  <img
+                    src={resolveAssetUrl('images/scenes/scene-onboarding.webp')}
+                    alt=""
+                    className="h-full w-full object-cover opacity-40"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-br from-navy-deep/90 via-navy/75 to-navy-soft/80" />
+                </div>
+                <div className="relative z-10">
                 <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
                   <img
                     src={iconUrl}
@@ -106,11 +117,25 @@ export function OnboardingView({
                     </h1>
                   </div>
                 </div>
-                <p className="mt-5 max-w-prose text-sm leading-relaxed text-paper/80 md:text-base">
+                <p className="mt-5 max-w-prose text-sm leading-relaxed text-paper/85 md:text-base">
                   Chronos begleitet dich in ruhigen Lektionen von der Ur- und
                   Frühgeschichte bis ins 20. Jahrhundert. Dein Fortschritt
                   bleibt vollständig auf diesem Gerät.
                 </p>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIntroVideoOpen(true)}
+                    className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/45 bg-navy-deep/75 px-4 text-xs font-semibold text-gold-bright backdrop-blur-xs transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  >
+                    <Film className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Chronos in 12 Sek. ansehen</span>
+                  </button>
+                  <span className="rounded-full border border-white/15 bg-navy-deep/70 px-2.5 py-0.5 text-[10.5px] font-medium text-paper/75">
+                    KI-Illustration
+                  </span>
+                </div>
+                </div>
               </div>
 
               <dl className="divide-y divide-hairline border-t border-b border-hairline">
@@ -357,6 +382,10 @@ export function OnboardingView({
           </motion.main>
         )}
       </div>
+      <ChronosIntroVideoModal
+        open={introVideoOpen}
+        onClose={() => setIntroVideoOpen(false)}
+      />
     </div>
   );
 }

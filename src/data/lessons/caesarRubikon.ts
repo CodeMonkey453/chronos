@@ -91,6 +91,7 @@ export const CAESAR_RUBIKON_LESSON: Lesson = {
     },
     {
       id: 'caesar-card-3',
+      audioSrc: 'audio/card-caesar-card-3.mp3',
       title: '„Alea iacta est“: Eigenbericht versus Biografie',
       yearLabel: 'ca. 49 v. Chr. / 2. Jh. n. Chr.',
       body: 'Die weltberühmte Szene mit dem Zögern am Ufer, einer Erscheinung und dem Satz „Der Würfel ist gefallen“ stammt erst aus deutlich späteren Kaiserbiografien. Sueton schrieb rund 170 Jahre nach dem Ereignis auf Latein, Plutarch gab den Ausspruch auf Griechisch als Verszitat des Komödiendichters Menander wieder. In Caesars eigenem Bericht Bellum Civile (1,7–8) fehlen sowohl der Flussname Rubikon als auch das Zitat vollständig — Caesar schildert seinen Einmarsch nach Ariminum sachlich als Reaktion auf die Bedrohung der Volkstribunen.',
@@ -106,6 +107,7 @@ export const CAESAR_RUBIKON_LESSON: Lesson = {
     },
     {
       id: 'caesar-card-4',
+      audioSrc: 'audio/card-caesar-card-4.mp3',
       title: 'Folgen für Republik und Zeitrechnung',
       yearLabel: '49–44 v. Chr.',
       body: 'Der Übergang löste einen mehrjährigen Bürgerkrieg aus, der von Italien über Spanien, Griechenland und Ägypten bis nach Nordafrika reichte. Pompeius unterlag und wurde 48 v. Chr. in Ägypten ermordet. Caesar ließ sich schließlich zum Diktator auf Lebenszeit ernennen und stieß Reformen an — darunter den sonnenbasierten Julianischen Kalender, um genau jene Drift zu beseitigen, die zuvor den Jahresanfang verschoben hatte. Am 15. März 44 v. Chr. wurde Caesar von einer Gruppe von Senatoren ermordet.',

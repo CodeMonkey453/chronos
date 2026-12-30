@@ -67,6 +67,7 @@ export interface Civilization {
   periodLabel: string;
   region: string;
   summary: string;
+  audioSrc?: string;
   lessonIds: readonly string[];
 }
 

@@ -57,6 +57,7 @@ export const NEOLITHISCHE_REVOLUTION_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'neo-card-1',
+      audioSrc: 'audio/card-neo-card-1.mp3',
       title: 'Vom Jagen und Sammeln zum Ackerbau',
       yearLabel: 'ca. 9500–5500 v. Chr.',
       body: 'Ab etwa 9500 v. Chr. begannen Gemeinschaften im sogenannten Fruchtbaren Halbmond (Vorderasien), Wildgetreide gezielt zu kultivieren sowie Schafe, Ziegen, Rinder und Schweine zu domestizieren. Der Archäologe V. Gordon Childe nannte diesen Umbruch 1936 die „Neolithische Revolution“. Nach Mitteleuropa gelangten Ackerbau, Keramik und dauerhafte Langhäuser ab etwa 5500 v. Chr. vor allem über einwandernde Gruppen der Linearbandkeramik — ein Prozess, der sich insgesamt über Jahrtausende erstreckte.',
@@ -72,6 +73,7 @@ export const NEOLITHISCHE_REVOLUTION_LESSON: Lesson = {
     },
     {
       id: 'neo-card-2',
+      audioSrc: 'audio/card-neo-card-2.mp3',
       title: 'Preis des Fortschritts: Vorräte, Arbeit und Krankheit',
       yearLabel: 'ca. 7000–3500 v. Chr.',
       body: 'Dauerhafte Dörfer ermöglichten größere Bevölkerungsdichten, Vorratshaltung und spezialisiertes Handwerk. Zugleich zeigen Skelettfunde klare Schattenseiten: einseitigere Getreidekost führte häufiger zu Karies und Mangelerscheinungen, engeres Zusammenleben mit Nutztieren begünstigte Infektionskrankheiten, und körperliche Abnutzung durch Feldarbeit nahm zu. Erst über Generationen hinweg verschoben feste Siedlungen das Macht- und Besitzgefüge hin zu dauerhaftem Eigentum an Land und Vieh.',
@@ -81,6 +83,7 @@ export const NEOLITHISCHE_REVOLUTION_LESSON: Lesson = {
     },
     {
       id: 'neo-card-3',
+      audioSrc: 'audio/card-neo-card-3.mp3',
       title: 'Kupfersteinzeit im Spiegel des Mannes aus dem Eis',
       yearLabel: 'ca. 3350–3100 v. Chr.',
       body: 'Am 19. September 1991 entdeckten Wanderer in den Ötztaler Alpen auf über 3.200 Metern Höhe eine hervorragend erhaltene Gletschermumie aus der Kupfersteinzeit („Ötzi“). Neben Kleidung aus Fell, Gras und Bast führte er Pfeil und Bogen sowie ein Beil mit fast reiner Kupferklinge mit sich. Die 2017 veröffentlichte Blei-Isotopen-Analyse von Gilberto Artioli und Kollegen zeigte: Das Erz für die Klinge stammte nicht aus den nahen Alpen, sondern aus der südlichen Toskana — hunderte Kilometer entfernt.',
@@ -96,6 +99,7 @@ export const NEOLITHISCHE_REVOLUTION_LESSON: Lesson = {
     },
     {
       id: 'neo-card-4',
+      audioSrc: 'audio/card-neo-card-4.mp3',
       title: 'Stonehenge: Denkmal einer vernetzten Gesellschaft',
       yearLabel: 'ca. 3000–1600 v. Chr.',
       body: 'Stonehenge im südenglischen Wiltshire entstand nicht in einem Zug, sondern über mehr als ein Jahrtausend in mehreren Umbauten. Auf den frühen Kreisgraben (um 3000 v. Chr.) folgte die Aufstellung kleinerer „Bluestones“ aus dem Westen von Wales. In der eindrucksvollsten Hauptphase (ca. 2600–2400 v. Chr.) richteten Arbeitsgruppen bis zu 25–30 Tonnen schwere Sarsensteine zu den charakteristischen Trilithen auf — exakt ausgerichtet auf die Achsen der Sommer- und Wintersonnenwende.',

@@ -10,6 +10,8 @@ export interface EpochVisual {
   badgeClass: string;
   /** Relativer Pfad zur offline-fähigen Motiv-Grafik unter `public/`. */
   motifPath: string;
+  /** Relativer Pfad zur dezenten Kapitel-Hintergrundtextur (ComfyUI, `public/images/textures/`). */
+  texturePath: string;
   label: string;
   /** Römische Kapitelziffer I–VI für Zeitachse & Sprungleiste. */
   roman: 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI';
@@ -37,6 +39,7 @@ export const EPOCH_VISUALS: Record<EpochId, EpochVisual> = {
     gradientClass: 'from-[#3E2A1E] to-[#1E140E]',
     badgeClass: 'bg-[#F3E6DC] text-[#5C341E]',
     motifPath: 'images/motifs/epoch-fruehgeschichte.webp',
+    texturePath: 'images/textures/tex-fruehgeschichte.webp',
     label: 'Ur- und Frühgeschichte',
     roman: 'I',
     displayYear: '35.000 v. Chr.',
@@ -52,6 +55,7 @@ export const EPOCH_VISUALS: Record<EpochId, EpochVisual> = {
     gradientClass: 'from-[#5B1F1B] to-[#1C1414]',
     badgeClass: 'bg-[#E5EBF3] text-[#1E3F66]',
     motifPath: 'images/motifs/epoch-antike.webp',
+    texturePath: 'images/textures/tex-antike.webp',
     label: 'Antike',
     roman: 'II',
     displayYear: '2700 v. Chr.',
@@ -67,6 +71,7 @@ export const EPOCH_VISUALS: Record<EpochId, EpochVisual> = {
     gradientClass: 'from-[#1D3354] to-[#0E1525]',
     badgeClass: 'bg-[#F0E3E6] text-[#5E202A]',
     motifPath: 'images/motifs/epoch-mittelalter.webp',
+    texturePath: 'images/textures/tex-mittelalter.webp',
     label: 'Mittelalter',
     roman: 'III',
     displayYear: '500 n. Chr.',
@@ -82,6 +87,7 @@ export const EPOCH_VISUALS: Record<EpochId, EpochVisual> = {
     gradientClass: 'from-[#1E464D] to-[#0F1F26]',
     badgeClass: 'bg-[#F2E6D9] text-[#6B3B16]',
     motifPath: 'images/motifs/epoch-fruehe-neuzeit.webp',
+    texturePath: 'images/textures/tex-fruehe-neuzeit.webp',
     label: 'Frühe Neuzeit',
     roman: 'IV',
     displayYear: '1450',
@@ -97,6 +103,7 @@ export const EPOCH_VISUALS: Record<EpochId, EpochVisual> = {
     gradientClass: 'from-[#3C2F3A] to-[#141822]',
     badgeClass: 'bg-[#DFECEC] text-[#174348]',
     motifPath: 'images/motifs/epoch-jh19.webp',
+    texturePath: 'images/textures/tex-jh19.webp',
     label: '19. Jahrhundert',
     roman: 'V',
     displayYear: '1760',
@@ -112,6 +119,7 @@ export const EPOCH_VISUALS: Record<EpochId, EpochVisual> = {
     gradientClass: 'from-[#1E293B] to-[#0B1120]',
     badgeClass: 'bg-[#E3E7EE] text-[#1E293B]',
     motifPath: 'images/motifs/epoch-jh20.webp',
+    texturePath: 'images/textures/tex-jh20.webp',
     label: '20. Jahrhundert',
     roman: 'VI',
     displayYear: '1914',

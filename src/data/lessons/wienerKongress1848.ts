@@ -55,6 +55,7 @@ export const WIENER_KONGRESS_1848_LESSON: Lesson = {
   briefingCards: [
     {
       id: 'wk-card-1',
+      audioSrc: 'audio/card-wk-card-1.mp3',
       title: 'Neuordnung Europas auf dem Wiener Kongress',
       yearLabel: '1814–1815',
       body: 'Nach dem Sturz Napoleons ordneten die fünf Großmächte — Österreich, Preußen, Russland, Großbritannien sowie das wieder eingebundene Frankreich — Europa neu. Leitprinzipien waren Restauration, monarchische Legitimität, europäisches Gleichgewicht und Solidarität der Monarchen gegen neue Revolutionen. An die Stelle des 1806 untergegangenen Alten Reiches trat der Deutsche Bund: ein lockerer Staatenbund aus anfangs 39 souveränen Fürstentümern und freien Städten unter österreichischem Vorsitz.',
@@ -71,6 +72,7 @@ export const WIENER_KONGRESS_1848_LESSON: Lesson = {
     },
     {
       id: 'wk-card-2',
+      audioSrc: 'audio/card-wk-card-2.mp3',
       title: 'Vormärz, Zensur und wachsender Protest',
       yearLabel: '1815–1847',
       body: 'Viele Bürgerinnen, Bürger und Studierende forderten geschriebene Verfassungen, Pressefreiheit und nationale Einheit. Nach dem Wartburgfest 1817 und der Ermordung des Schriftstellers August von Kotzebue 1819 setzte Klemens von Metternich die Karlsbader Beschlüsse durch: Sie führten Vorzensur für kürzere Schriften und Zeitungen, die Überwachung der Universitäten und das Verbot der Burschenschaften ein. Dennoch formierte sich im Vormärz — etwa beim Hambacher Fest 1832 — eine breite demokratische und liberale Opposition.',
@@ -87,6 +89,7 @@ export const WIENER_KONGRESS_1848_LESSON: Lesson = {
     },
     {
       id: 'wk-card-3',
+      audioSrc: 'audio/card-wk-card-3.mp3',
       title: 'Märzrevolution und Frankfurter Paulskirche',
       yearLabel: '1848',
       body: 'Missernten, Hungerkrisen („Kartoffelfäule“) und soziale Not trafen 1848 auf die Nachricht der Pariser Februarrevolution. In zahlreichen deutschen Staaten kam es ab März zu Barrikadenkämpfen, Massenkundgebungen und der Berufung liberaler „Märzministerien“. Am 18. Mai 1848 trat in der Frankfurter Paulskirche die erste gesamtdeutsche Nationalversammlung zusammen, um eine Verfassung und einen Nationalstaat zu beraten.',
@@ -103,6 +106,7 @@ export const WIENER_KONGRESS_1848_LESSON: Lesson = {
     },
     {
       id: 'wk-card-4',
+      audioSrc: 'audio/card-wk-card-4.mp3',
       title: 'Grundrechte, Scheitern und Langzeitwirkung',
       yearLabel: '1848–1849',
       body: 'Im Dezember 1848 verabschiedete die Paulskirche einen wegweisenden Katalog von Grundrechten. Bei der Frage nach dem Staatsgebiet entschied sich die Mehrheit für die „kleindeutsche“ Lösung (ohne die österreichischen Gebiete) und bot dem preußischen König Friedrich Wilhelm IV. am 28. März 1849 die erbliche Kaiserkrone an. Als er sie ablehnte und Truppen der Monarchen letzte Aufstände niederschlugen, scheiterte die Revolution im Sommer 1849 — ihre Verfassungsideen wirkten jedoch bis in die Weimarer Verfassung (1919) und das Grundgesetz (1949) fort.',
