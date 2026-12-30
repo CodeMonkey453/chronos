@@ -54,6 +54,7 @@ export interface Epoch {
   startYear: HistoricalYear;
   endYear?: HistoricalYear;
   summary: string;
+  audioSrc?: string;
   order: number;
 }
 
@@ -207,6 +208,7 @@ export interface Artifact {
   imageSrc?: string;
   imageAlt?: string;
   imageAttribution?: ImageAttribution;
+  audioSrc?: string;
   description: string;
   historicalSignificance: string;
   uncertainty?: HistoricalUncertainty;

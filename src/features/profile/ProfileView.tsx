@@ -776,7 +776,7 @@ export function ProfileView({
             <span className="min-w-0">
               <span className="block text-sm font-medium text-ink">Haptik</span>
               <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">
-                Dezente Rückmeldung bei Antworten auf unterstützten Geräten.
+                Dezente Vibration und feine Hinweistöne bei Antworten auf unterstützten Geräten.
               </span>
             </span>
             <span

@@ -7,6 +7,11 @@ export {
 } from './AudioNarrationBar.tsx';
 export { splitGermanSentences } from './sentenceSplitter.ts';
 export {
+  playUiSfx,
+  resetUiSfxCache,
+  type UiSfxKind,
+} from './uiSfx.ts';
+export {
   PLAYBACK_RATES,
   clampPlaybackRate,
   createWebSpeechController,

@@ -60,6 +60,7 @@ export const KARL_DER_GROSSE_LESSON: Lesson = {
       body: 'Als ältester Sohn Pippins des Jüngeren übernahm Karl nach dessen Tod 768 gemeinsam mit seinem Bruder Karlmann die Herrschaft im Frankenreich. Nach Karlmanns frühem Tod 771 wurde Karl Alleinherrscher. In mehr als vier Jahrzehnten Regierungszeit dehnte er das Reich von den Pyrenäen bis nach Norditalien und an die Elbe aus. Über seine frühen Lebensjahre existieren jedoch kaum verlässliche zeitgenössische Angaben.',
       keyTakeaway:
         'Selbst bei einer der berühmtesten Gestalten des Mittelalters beginnt die gesicherte Quellenlage erst spät.',
+      audioSrc: 'audio/karl-card-1.mp3',
       uncertainty: {
         summary: 'Das genaue Geburtsjahr Karls ist nicht gesichert.',
         details:
@@ -105,6 +106,7 @@ export const KARL_DER_GROSSE_LESSON: Lesson = {
       body: 'Als Papst Leo III. in Rom von Gegnern bedrängt und angegriffen wurde, sicherte Karl ihm Schutz zu und reiste im Winter 800 nach Italien. Während des Weihnachtsgottesdienstes am 25. Dezember 800 setzte ihm der Papst in Alt-St. Peter die Kaiserkrone auf, während die Anwesenden ihn als römischen Kaiser und Augustus akklamierten. Damit knüpfte das westliche Großreich symbolisch an das antike Kaisertum an — ein Schritt, der zugleich Spannungen mit dem oströmischen Kaiser in Konstantinopel auslöste.',
       keyTakeaway:
         'Die Krönung von 800 begründete die westliche Kaiseridee neu und band sie eng an das Papsttum.',
+      audioSrc: 'audio/karl-card-4.mp3',
       uncertainty: {
         summary: 'War Karl von der Krönung wirklich überrascht?',
         details:

@@ -5,6 +5,7 @@ import {
   Clock,
   ExternalLink,
   Flame,
+  Volume2,
   X,
   ZoomIn,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ import type {
 } from '../../types/index.ts';
 import { resolveAssetUrl } from '../../utils/assetUrl.ts';
 import { useCloseWatcher } from '../../utils/useCloseWatcher.ts';
+import { AudioNarrationBar } from '../audio/index.ts';
 import {
   getRecommendedArtifacts,
   getRecommendedLessons,
@@ -33,6 +35,8 @@ export interface MuseumViewProps {
   today: LocalDateString;
   onOpenLesson: (lessonId: string) => void;
   onStartDailyChallenge: () => void;
+  audioPlaybackRate?: number;
+  onPlaybackRateChange?: (rate: number) => void;
 }
 
 function getEpochName(epochs: readonly Epoch[], epochId: EpochId): string {
@@ -68,8 +72,13 @@ export function MuseumView({
   today,
   onOpenLesson,
   onStartDailyChallenge,
+  audioPlaybackRate = 1,
+  onPlaybackRateChange = () => undefined,
 }: MuseumViewProps) {
   const [zoomArtifact, setZoomArtifact] = useState<Artifact | null>(null);
+  const [activeAudioArtifactId, setActiveAudioArtifactId] = useState<
+    string | null
+  >(null);
   const closeZoomArtifact = useCallback(() => {
     setZoomArtifact(null);
   }, []);
@@ -404,6 +413,40 @@ export function MuseumView({
                         </p>
                       </div>
                     </div>
+
+                    {artifact.audioSrc ? (
+                      <div className="space-y-2.5">
+                        <button
+                          type="button"
+                          aria-expanded={activeAudioArtifactId === artifact.id}
+                          onClick={() =>
+                            setActiveAudioArtifactId((prev) =>
+                              prev === artifact.id ? null : artifact.id,
+                            )
+                          }
+                          className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-hairline bg-paper px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-gold/60 hover:bg-gold-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                        >
+                          <Volume2
+                            className="h-4 w-4 shrink-0 text-bronze"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {activeAudioArtifactId === artifact.id
+                              ? 'Audio ausblenden'
+                              : 'Kurzführung anhören'}
+                          </span>
+                        </button>
+
+                        {activeAudioArtifactId === artifact.id ? (
+                          <AudioNarrationBar
+                            text={`${artifact.title}. ${artifact.description}`}
+                            audioSrc={resolveAssetUrl(artifact.audioSrc)}
+                            playbackRate={audioPlaybackRate}
+                            onPlaybackRateChange={onPlaybackRateChange}
+                          />
+                        ) : null}
+                      </div>
+                    ) : null}
 
                     {artifact.uncertainty ? (
                       <div className="space-y-1.5 rounded-xl border border-gold/40 bg-gold-soft/60 p-4">

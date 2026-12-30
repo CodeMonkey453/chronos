@@ -70,6 +70,7 @@ export const CAESAR_RUBIKON_LESSON: Lesson = {
       body: 'Nach acht Jahren Krieg in Gallien verfügte Gaius Iulius Caesar über erfahrene Legionen und großen politischen Rückhalt. Eine Senatsmehrheit um seinen früheren Verbündeten Gnaeus Pompeius fürchtete seine Rückkehr als unantastbarer Feldherr. Anfang Januar 49 v. Chr. verabschiedete der Senat den Notstandsbeschluss (senatus consultum ultimum) und forderte Caesar auf, sein Kommando niederzulegen. Für Caesar drohte eine Rückkehr als Privatmann mit politischen Anklagen und dem Verlust seiner Stellung.',
       keyTakeaway:
         'Der Konflikt eskalierte zwischen einem bewaffneten Statthalter und einer Senatsmehrheit, die ihre republikanische Kontrolle bedroht sah.',
+      audioSrc: 'audio/caesar-card-1.mp3',
       sourceIds: ['src-caesar-bc', 'src-caesar-plutarch'],
     },
     {
@@ -79,6 +80,7 @@ export const CAESAR_RUBIKON_LESSON: Lesson = {
       body: 'Der Rubikon markierte die Nordostgrenze des römischen Kernlands Italien zur Provinz Gallia cisalpina. Ein Feldherr durfte seine Provinz nicht ohne Auftrag des Senats bewaffnet verlassen. Als Caesar in der Nacht vom 10. auf den 11. Januar 49 v. Chr. den Fluss mit einer Legion überquerte, überschritt er eine rechtliche und politische Grenze: Dieser Schritt eröffnete den offenen Bürgerkrieg und führte direkt nach Ariminum (Rimini).',
       keyTakeaway:
         'Militärisch war der Rubikon unbedeutend; entscheidend war sein Status als rechtliche Grenze Italiens.',
+      audioSrc: 'audio/caesar-card-2.mp3',
       uncertainty: {
         summary: 'Flusslauf und Kalenderdatum sind nicht so eindeutig, wie es spätere Darstellungen nahelegen.',
         details:

@@ -89,6 +89,21 @@ export default defineConfig(({ mode }) => {
                       },
                     },
                   },
+                  {
+                    urlPattern: /\.(?:mp4|webm)$/i,
+                    handler: 'CacheFirst',
+                    options: {
+                      cacheName: 'chronos-media-video',
+                      rangeRequests: true,
+                      cacheableResponse: {
+                        statuses: [200],
+                      },
+                      expiration: {
+                        maxEntries: 10,
+                        maxAgeSeconds: 60 * 60 * 24 * 90,
+                      },
+                    },
+                  },
                 ],
               },
             }),

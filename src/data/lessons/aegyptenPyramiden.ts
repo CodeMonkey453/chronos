@@ -62,6 +62,7 @@ export const AEGYPTEN_PYRAMIDEN_LESSON: Lesson = {
       body: 'In der 4. Dynastie des Alten Reiches errichteten drei aufeinanderfolgende Herrscher — Cheops (Chufu), Chephren (Chafre) und Mykerinos (Menkaure) — die monumentale Grabanlage von Gizeh. Voraussetzung war die jahrzehntelange Erfahrung früherer Königsgräber, etwa der Stufenpyramide des Djoser in Sakkara (ca. 2650 v. Chr.). Die Große Pyramide des Cheops ragte ursprünglich rund 146,6 Meter hoch auf und bestand aus mehr als zwei Millionen Kalksteinblöcken sowie Granitkammern im Inneren.',
       keyTakeaway:
         'Die Pyramiden waren keine isolierten Einzelwunder, sondern Höhepunkt einer langen architektonischen Lernkurve und Ausdruck staatlicher Organisationskraft.',
+      audioSrc: 'audio/egypt-card-1.mp3',
       uncertainty: {
         summary: 'Die absoluten Regierungsjahre der 4. Dynastie schwanken je nach Chronologie.',
         details:
@@ -77,6 +78,7 @@ export const AEGYPTEN_PYRAMIDEN_LESSON: Lesson = {
       body: 'Der griechische Geschichtsschreiber Herodot berichtete rund 2.000 Jahre nach dem Bau (Historien 2,124–125), Cheops habe Ägypten in Zwangsarbeit gestürzt und je 100.000 Männer in dreimonatigen Schichten 20 Jahre lang arbeiten lassen. Archäologische Grabungen in der nahegelegenen Arbeitersiedlung (Heit el-Ghurab) zeichnen ein differenzierteres Bild: Es handelte sich nicht um Massenversklavung, sondern um einen organisierten staatlichen Dienst mit qualifizierten Handwerkern, saisonalen Feldarbeitern während der Nilflut, ärztlicher Versorgung und fleischreicher Verpflegung.',
       keyTakeaway:
         'Moderne Ausgrabungen widerlegen den Mythos reiner Sklavenheere und zeigen stattdessen eine hochprofessionelle, staatlich versorgte Baustelle.',
+      audioSrc: 'audio/egypt-card-2.mp3',
       uncertainty: {
         summary: 'Bauzeit, Rampenform und Arbeiterzahl sind nicht exakt überliefert.',
         details:

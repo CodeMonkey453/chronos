@@ -1,5 +1,5 @@
-import { useId } from 'react';
-import { ArrowRight, Check, Lock } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ArrowRight, Check, Lock, Volume2 } from 'lucide-react';
 import { EPOCH_VISUALS } from '../../styles/epochVisuals.ts';
 import type {
   Civilization,
@@ -8,6 +8,7 @@ import type {
   LessonCompletion,
 } from '../../types/index.ts';
 import { resolveAssetUrl } from '../../utils/assetUrl.ts';
+import { AudioNarrationBar } from '../audio/index.ts';
 import { getCivilizationLessonStates } from '../learning/index.ts';
 import type { LessonUnlockStatus } from '../learning/index.ts';
 
@@ -17,6 +18,8 @@ export interface TimelineViewProps {
   lessons: readonly Lesson[];
   completedLessons: Readonly<Record<string, LessonCompletion>>;
   onOpenLesson: (lessonId: string) => void;
+  audioPlaybackRate?: number;
+  onPlaybackRateChange?: (rate: number) => void;
 }
 
 const STATUS_LABELS: Record<LessonUnlockStatus, string> = {
@@ -31,8 +34,13 @@ export function TimelineView({
   lessons,
   completedLessons,
   onOpenLesson,
+  audioPlaybackRate = 1,
+  onPlaybackRateChange = () => undefined,
 }: TimelineViewProps) {
   const headingPrefix = useId();
+  const [activeAudioEpochId, setActiveAudioEpochId] = useState<string | null>(
+    null,
+  );
 
   const sortedEpochs = [...epochs].sort(
     (a, b) => a.order - b.order || a.id.localeCompare(b.id),
@@ -178,6 +186,40 @@ export function TimelineView({
                   <p className="mt-3 text-sm leading-relaxed text-ink-muted">
                     {epoch.summary}
                   </p>
+
+                  {epoch.audioSrc ? (
+                    <div className="mt-3 space-y-2.5">
+                      <button
+                        type="button"
+                        aria-expanded={activeAudioEpochId === epoch.id}
+                        onClick={() =>
+                          setActiveAudioEpochId((prev) =>
+                            prev === epoch.id ? null : epoch.id,
+                          )
+                        }
+                        className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-hairline bg-paper px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-gold/60 hover:bg-gold-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                      >
+                        <Volume2
+                          className="h-4 w-4 shrink-0 text-bronze"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {activeAudioEpochId === epoch.id
+                            ? 'Audio ausblenden'
+                            : 'Intro anhören'}
+                        </span>
+                      </button>
+
+                      {activeAudioEpochId === epoch.id ? (
+                        <AudioNarrationBar
+                          text={`${epoch.name}, ${epoch.periodLabel}. ${epoch.summary}`}
+                          audioSrc={resolveAssetUrl(epoch.audioSrc)}
+                          playbackRate={audioPlaybackRate}
+                          onPlaybackRateChange={onPlaybackRateChange}
+                        />
+                      ) : null}
+                    </div>
+                  ) : null}
 
                   {hasLessons ? (
                     <div className="mt-4 space-y-4 border-t border-hairline pt-4">

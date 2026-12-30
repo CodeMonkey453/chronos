@@ -453,6 +453,12 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               civilizations={CIVILIZATIONS}
               lessons={LESSONS}
               completedLessons={activeProfile.progress.completedLessons}
+              audioPlaybackRate={activeProfile.preferences.audioPlaybackRate}
+              onPlaybackRateChange={(rate) =>
+                chronos.updateProfile({
+                  preferences: { audioPlaybackRate: rate },
+                })
+              }
               onOpenLesson={(lessonId) =>
                 navigate(`/lektion/${encodeURIComponent(lessonId)}`)
               }
@@ -482,6 +488,12 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               artifacts={ARTIFACTS}
               lessons={LESSONS}
               today={today}
+              audioPlaybackRate={activeProfile.preferences.audioPlaybackRate}
+              onPlaybackRateChange={(rate) =>
+                chronos.updateProfile({
+                  preferences: { audioPlaybackRate: rate },
+                })
+              }
               onOpenLesson={(lessonId) =>
                 navigate(`/lektion/${encodeURIComponent(lessonId)}`)
               }

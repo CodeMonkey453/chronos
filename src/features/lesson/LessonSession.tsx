@@ -9,6 +9,7 @@ import type {
   QuestionEvaluation,
 } from '../../types/index.ts';
 import { getTodayLocalDate } from '../../utils/localDate.ts';
+import { playUiSfx } from '../audio/index.ts';
 import { BriefingDeck } from './BriefingDeck.tsx';
 import { SourceList } from './editorialMeta.tsx';
 import { QuestionRenderer } from './questions/QuestionRenderer.tsx';
@@ -97,6 +98,7 @@ export function LessonSession({
     setPhase('summary');
     if (!hasCompletedRef.current) {
       hasCompletedRef.current = true;
+      playUiSfx('complete', hapticsEnabled);
       onComplete(result);
     }
   };
@@ -123,6 +125,7 @@ export function LessonSession({
       if (prev[evaluation.questionId] !== undefined) {
         return prev;
       }
+      playUiSfx(evaluation.isCorrect ? 'correct' : 'wrong', hapticsEnabled);
       return { ...prev, [evaluation.questionId]: evaluation };
     });
   };

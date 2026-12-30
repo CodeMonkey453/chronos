@@ -8,6 +8,7 @@ import type {
   QuestionEvaluation,
   SourceReference,
 } from '../../types/index.ts';
+import { playUiSfx } from '../audio/index.ts';
 import { QuestionRenderer } from '../lesson/index.ts';
 
 const DEFAULT_DURATION_SECONDS = 60;
@@ -126,11 +127,12 @@ export function DailyChallengeSession({
       return;
     }
     hasCompletedRef.current = true;
+    playUiSfx('complete', hapticsEnabled);
     const result = buildDailyChallengeResult(evaluationsRef.current, today);
     setFinalResult(result);
     setPhase('summary');
     onCompleteRef.current(result);
-  }, [today]);
+  }, [hapticsEnabled, today]);
 
   useEffect(() => {
     if (phase !== 'active') {
@@ -209,6 +211,7 @@ export function DailyChallengeSession({
       [evaluation.questionId]: evaluation,
     };
     evaluationsRef.current = next;
+    playUiSfx(evaluation.isCorrect ? 'correct' : 'wrong', hapticsEnabled);
     setEvaluationsById(next);
   };
 

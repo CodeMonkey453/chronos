@@ -12,6 +12,8 @@ import {
   clampPlaybackRate,
   createWebSpeechController,
   loadGermanVoices,
+  playUiSfx,
+  resetUiSfxCache,
   selectGermanVoice,
   splitGermanSentences,
 } from './index.ts';
@@ -613,5 +615,80 @@ describe('AudioNarrationBar', () => {
     expect(
       screen.queryByRole('button', { name: 'Pause' }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('playUiSfx', () => {
+  afterEach(() => {
+    resetUiSfxCache();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('spielt nichts ab, wenn enabled=false ist', () => {
+    const audioCtor = vi.fn();
+    vi.stubGlobal('Audio', audioCtor);
+
+    playUiSfx('correct', false);
+    expect(audioCtor).not.toHaveBeenCalled();
+  });
+
+  it('erstellt Audio mit aufgelöstem Pfad und ruft play() auf', () => {
+    const playMock = vi.fn(() => Promise.resolve());
+    const created: Array<{ src: string; volume: number; currentTime: number }> =
+      [];
+
+    class MockAudio {
+      src: string;
+      volume = 1;
+      preload = '';
+      currentTime = 0;
+
+      constructor(src: string) {
+        this.src = src;
+        created.push(this);
+      }
+
+      play() {
+        return playMock();
+      }
+    }
+
+    vi.stubGlobal('Audio', MockAudio);
+
+    playUiSfx('correct', true);
+    expect(created).toHaveLength(1);
+    expect(created[0]?.src).toContain('audio/sfx-correct.mp3');
+    expect(created[0]?.volume).toBe(0.35);
+    expect(playMock).toHaveBeenCalledTimes(1);
+
+    playUiSfx('correct', true);
+    expect(created).toHaveLength(1);
+    expect(playMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('fängt abgelehnte play()-Promises lautlos ab', async () => {
+    const playMock = vi.fn(() => Promise.reject(new Error('Autoplay blocked')));
+
+    class MockAudio {
+      src: string;
+      volume = 1;
+      preload = '';
+      currentTime = 0;
+
+      constructor(src: string) {
+        this.src = src;
+      }
+
+      play() {
+        return playMock();
+      }
+    }
+
+    vi.stubGlobal('Audio', MockAudio);
+
+    expect(() => playUiSfx('complete', true)).not.toThrow();
+    await Promise.resolve();
+    expect(playMock).toHaveBeenCalledTimes(1);
   });
 });

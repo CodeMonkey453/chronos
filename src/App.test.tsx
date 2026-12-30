@@ -393,9 +393,9 @@ describe('App Integration (Phase 2)', () => {
     );
   });
 
-  it('zeigt AudioNarrationBar (ohne Slider) und öffnet/schließt AiChatDrawer per Escape in Caesar und der Rubikon', () => {
+  it('verdrahtet lokale MP3 in AudioNarrationBar samt Fallback auf Web Speech und öffnet/schließt AiChatDrawer per Escape', () => {
     seedOnboardedState();
-    render(<App />);
+    const { container } = render(<App />);
 
     fireEvent.click(
       screen.getByRole('button', { name: /Caesar und der Rubikon/i }),
@@ -403,9 +403,18 @@ describe('App Integration (Phase 2)', () => {
 
     const audioRegion = screen.getByRole('region', { name: 'Vorlesen' });
     expect(audioRegion).toBeInTheDocument();
+    const audioElement = container.querySelector('audio');
+    expect(audioElement).not.toBeNull();
+    expect(audioElement?.getAttribute('src') ?? '').toContain(
+      'audio/caesar-card-1.mp3',
+    );
     expect(
-      within(audioRegion).queryByRole('slider'),
-    ).not.toBeInTheDocument();
+      within(audioRegion).getByRole('slider', { name: 'Wiedergabeposition' }),
+    ).toBeInTheDocument();
+
+    // Bei MP3-Ladefehler fällt die Leiste sauber auf Web Speech zurück
+    fireEvent.error(audioElement!);
+    expect(within(audioRegion).queryByRole('slider')).not.toBeInTheDocument();
     expect(
       within(audioRegion).queryByRole('button', { name: 'Pause' }),
     ).not.toBeInTheDocument();

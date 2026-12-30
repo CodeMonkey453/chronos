@@ -8,6 +8,7 @@ import type {
   SourceReference,
 } from '../../types/index.ts';
 import { getTodayLocalDate } from '../../utils/localDate.ts';
+import { playUiSfx } from '../audio/index.ts';
 import { QuestionRenderer } from './questions/QuestionRenderer.tsx';
 import { LESSON_VARS } from './themeTokens.ts';
 
@@ -118,6 +119,7 @@ export function ReviewSession({
       if (prev[evaluation.questionId] !== undefined) {
         return prev;
       }
+      playUiSfx(evaluation.isCorrect ? 'correct' : 'wrong', hapticsEnabled);
       return { ...prev, [evaluation.questionId]: evaluation };
     });
   };
@@ -128,6 +130,7 @@ export function ReviewSession({
       setFinalResult(result);
       if (!hasCompletedRef.current) {
         hasCompletedRef.current = true;
+        playUiSfx('complete', hapticsEnabled);
         onComplete(result);
       }
       return;

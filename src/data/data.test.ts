@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { EPOCH_VISUALS } from '../styles/epochVisuals.ts';
 import type {
   EpochId,
   ImageAttribution,
@@ -75,6 +76,24 @@ function assertLocalImageExists(imageSrc: string): void {
   const size = statSync(fullPath).size;
   expect(size, `Bild leer: ${imageSrc}`).toBeGreaterThan(0);
   expect(size, `Bild zu groß (> 200 KB): ${imageSrc}`).toBeLessThan(200_000);
+}
+
+function assertLocalMediaExists(
+  relPath: string,
+  maxBytes: number,
+  expectedExt: string,
+): void {
+  expect(relPath.startsWith('/')).toBe(false);
+  expect(relPath).not.toMatch(/^https?:\/\//i);
+  expect(relPath.toLowerCase().endsWith(expectedExt)).toBe(true);
+  const fullPath = resolve(process.cwd(), 'public', relPath);
+  expect(existsSync(fullPath), `Mediendatei fehlt: ${relPath}`).toBe(true);
+  const size = statSync(fullPath).size;
+  expect(size, `Mediendatei leer: ${relPath}`).toBeGreaterThan(0);
+  expect(
+    size,
+    `Mediendatei zu groß (> ${maxBytes} Bytes): ${relPath} (${size})`,
+  ).toBeLessThan(maxBytes);
 }
 
 function assertValidAttribution(attribution: ImageAttribution | undefined): void {
@@ -435,5 +454,54 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
       expect(entry.license.trim().length).toBeGreaterThan(0);
       expect(entry.sourceUrl).toMatch(/^https:\/\//);
     }
+  });
+
+  it('verifiziert alle lokalen ElevenLabs-Audios, UI-SFX, Epochen-Motive und Hero-Video', () => {
+    const audioPaths: string[] = [];
+    for (const epoch of EPOCHS) {
+      expect(epoch.audioSrc).toBeDefined();
+      audioPaths.push(epoch.audioSrc!);
+    }
+    for (const lesson of LESSONS) {
+      for (const card of lesson.briefingCards) {
+        if (card.audioSrc) {
+          audioPaths.push(card.audioSrc);
+        }
+      }
+    }
+    for (const artifact of ARTIFACTS) {
+      if (artifact.audioSrc) {
+        audioPaths.push(artifact.audioSrc);
+      }
+    }
+
+    expect(audioPaths).toHaveLength(15);
+    for (const relPath of audioPaths) {
+      assertLocalMediaExists(relPath, 1_500_000, '.mp3');
+    }
+
+    const sfxPaths = [
+      'audio/sfx-correct.mp3',
+      'audio/sfx-wrong.mp3',
+      'audio/sfx-lesson-complete.mp3',
+    ];
+    for (const sfxPath of sfxPaths) {
+      assertLocalMediaExists(sfxPath, 200_000, '.mp3');
+    }
+
+    for (const epochId of ALL_EPOCH_IDS) {
+      assertLocalMediaExists(
+        EPOCH_VISUALS[epochId].motifPath,
+        200_000,
+        '.webp',
+      );
+    }
+
+    assertLocalMediaExists('media/hero-astrolabe.mp4', 600_000, '.mp4');
+    assertLocalMediaExists(
+      'images/hero-astrolabe-poster.webp',
+      120_000,
+      '.webp',
+    );
   });
 });

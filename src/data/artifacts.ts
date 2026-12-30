@@ -123,6 +123,7 @@ export const ARTIFACTS: readonly Artifact[] = [
       license: 'CC BY-SA 4.0',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rosetta_Stone.JPG',
     },
+    audioSrc: 'audio/artifact-stein-von-rosette.mp3',
     description:
       'Die gebrochene dunkle Stele überliefert ein und dasselbe Priesterdekret zu Ehren König Ptolemaios’ V. in drei Schriftsystemen: oben in ägyptischen Hieroglyphen, in der Mitte in demotischer Alltagsschrift und unten in Altgriechisch.',
     historicalSignificance:
@@ -222,6 +223,7 @@ export const ARTIFACTS: readonly Artifact[] = [
       sourceUrl:
         'https://commons.wikimedia.org/wiki/File:Caesar_Agustus_Silver_Elephant_Denarius_Reverse_and_Inverse.jpg',
     },
+    audioSrc: 'audio/artifact-elefanten-denar.mp3',
     description:
       'Auf der Vorderseite schreitet ein Elefant nach rechts und zertritt ein langgestrecktes, gekrümmtes Objekt; darunter steht die Legende „CAESAR“. Die Rückseite zeigt vier Kultgeräte des Pontifex maximus (simpulum, aspergillum, securis und apex), des römischen Oberpriesteramts.',
     historicalSignificance:
@@ -320,6 +322,7 @@ export const ARTIFACTS: readonly Artifact[] = [
       license: 'CC BY-SA 2.5',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Charlemagne_denier_78001907.jpg',
     },
+    audioSrc: 'audio/artifact-silberdenar-karl.mp3',
     description:
       'Auf der Vorderseite trägt der reformierte Silberdenar ein gleichschenkliges Kreuz und den lateinischen Königstitel („CARLVS REX FR“). Die Rückseite zeigt das kreuzförmig angeordnete „KAROLVS“-Monogramm zusammen mit der Nennung der jeweiligen Münzstätte.',
     historicalSignificance:

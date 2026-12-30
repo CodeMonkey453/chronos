@@ -48,6 +48,13 @@ function formatStreakLabel(streakDays: number): string {
   return `${streakDays} ${streakDays === 1 ? 'Tag' : 'Tage'}`;
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function StartDashboard({
   profile,
   civilizations,
@@ -57,6 +64,7 @@ export function StartDashboard({
   onStartReview,
   onOpenAi,
 }: StartDashboardProps) {
+  const reduceMotion = prefersReducedMotion();
   const dailyGoal = getDailyGoalStatus(profile.progress, today);
   const streakDays = getEffectiveCurrentStreak(profile.progress, today);
   const dueItems = getDueReviewItems(profile.progress.reviewQueue, today);
@@ -71,9 +79,38 @@ export function StartDashboard({
     <div className="w-full min-w-0 space-y-8">
       <section
         aria-label="Übersicht"
-        className="overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_16px_38px_rgba(14,21,37,0.22)]"
+        className="relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_16px_38px_rgba(14,21,37,0.22)]"
       >
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+        >
+          {!reduceMotion ? (
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster={resolveAssetUrl('images/hero-astrolabe-poster.webp')}
+              className="h-full w-full object-cover opacity-25"
+            >
+              <source
+                src={resolveAssetUrl('media/hero-astrolabe.mp4')}
+                type="video/mp4"
+              />
+            </video>
+          ) : (
+            <img
+              src={resolveAssetUrl('images/hero-astrolabe-poster.webp')}
+              alt=""
+              className="h-full w-full object-cover opacity-20"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-br from-navy-deep/88 via-navy/82 to-navy-soft/88" />
+        </div>
+
+        <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center">
           <div className="min-w-0 space-y-5">
             <div className="space-y-1.5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-bright">

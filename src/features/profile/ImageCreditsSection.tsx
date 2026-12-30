@@ -40,7 +40,10 @@ export function ImageCreditsSection({ credits }: ImageCreditsSectionProps) {
           </h2>
           <p className="text-xs leading-relaxed text-ink-muted">
             Offline gespeicherte, gemeinfreie und frei lizenzierte Abbildungen
-            samt Urheber- und Lizenzangaben.
+            samt Urheber- und Lizenzangaben. Die sechs dekorativen Epochen-Motive,
+            der ruhige Hintergrund-Loop und die Audio-Highlights wurden einmalig
+            mit ElevenLabs erstellt; alle 30 historischen Quiz- und Museumsfotos
+            stammen mit vollständiger Lizenzangabe von Wikimedia Commons.
           </p>
         </div>
       </div>
