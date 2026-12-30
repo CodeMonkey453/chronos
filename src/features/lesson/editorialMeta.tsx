@@ -99,12 +99,12 @@ export function SourceBadges({
   const extraCount = matchedSources.length - 2;
 
   return (
-    <div className="space-y-2">
+    <div className="w-full min-w-0 space-y-2">
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        className="inline-flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-[13px] font-medium transition-opacity hover:opacity-90"
+        className="flex min-h-12 w-full min-w-0 items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-[13px] font-medium transition-opacity hover:opacity-90"
         style={{
           backgroundColor: LESSON_VARS.surfaceMuted,
           borderColor: LESSON_VARS.border,

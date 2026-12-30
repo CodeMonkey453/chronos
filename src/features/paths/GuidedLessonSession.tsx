@@ -378,7 +378,7 @@ export function GuidedLessonSession({
                     <div>{renderImpulseAudio(currentBeat.card)}</div>
                   ) : null}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="w-full min-w-0">
                     <SourceBadges
                       sourceIds={currentBeat.card.sourceIds}
                       sources={lesson.sources}

@@ -211,7 +211,8 @@ function TwoBucketSortViewInner({
             >
               <header className="flex items-start justify-between gap-1.5 border-b pb-1.5" style={{ borderColor: LESSON_VARS.border }}>
                 <h3
-                  className="min-w-0 break-words text-[11px] font-semibold uppercase tracking-[0.08em] leading-tight"
+                  className="min-w-0 break-words hyphens-auto text-[10px] font-semibold uppercase tracking-[0.04em] leading-tight sm:text-[11px] sm:tracking-[0.08em]"
+                  lang="de"
                   style={{ color: LESSON_VARS.inkMuted }}
                 >
                   {bucket.label}
