@@ -192,7 +192,7 @@ describe('recommendations', () => {
 });
 
 describe('MuseumView', () => {
-  it('zeigt alle 12 Artefakte inkl. Quellen, Unsicherheiten und Lektionslinks', () => {
+  it('zeigt alle 15 Artefakte inkl. Quellen, Unsicherheiten und Lektionslinks', () => {
     const onOpenLesson = vi.fn();
     const onStartDailyChallenge = vi.fn();
 
@@ -210,7 +210,7 @@ describe('MuseumView', () => {
 
     const artifactsSection = screen.getByRole('region', { name: 'Artefakte' });
     const artifactCards = within(artifactsSection).getAllByRole('article');
-    expect(artifactCards).toHaveLength(12);
+    expect(artifactCards).toHaveLength(15);
 
     // Mittelalter-Artefakt wird aufgrund der Interessen zuerst gezeigt
     expect(artifactCards[0]).toHaveTextContent('Silberdenar Karls des Großen');
@@ -236,7 +236,7 @@ describe('MuseumView', () => {
     const lessonButtons = within(artifactsSection).getAllByRole('button', {
       name: 'Zur zugehörigen Lektion',
     });
-    expect(lessonButtons).toHaveLength(12);
+    expect(lessonButtons).toHaveLength(15);
 
     fireEvent.click(lessonButtons[0]);
     expect(onOpenLesson).toHaveBeenCalledWith('karl-der-grosse');

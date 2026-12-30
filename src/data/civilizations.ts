@@ -5,6 +5,18 @@ import type { Civilization } from '../types/domain.ts';
  */
 export const CIVILIZATIONS: readonly Civilization[] = [
   {
+    id: 'frueher_vorderer_orient',
+    epochId: 'fruehgeschichte',
+    themeId: 'aegypten',
+    name: 'Früher Vorderer Orient',
+    subtitle: 'Monumentalbauten am Übergang zur Jungsteinzeit',
+    periodLabel: 'ca. 10.000–7000 v. Chr.',
+    region: 'Südostanatolien und Obermesopotamien',
+    summary:
+      'Im sogenannten Fruchtbaren Halbmond entstanden noch vor der Einführung von Keramik und Metall große Gemeinschafts- und Siedlungsanlagen wie Göbekli Tepe. Sie markieren einen tiefgreifenden sozialen Wandel zwischen Wildbeutertum und früher Sesshaftigkeit.',
+    lessonIds: ['goebekli-tepe'],
+  },
+  {
     id: 'fruehzeit_europa',
     audioSrc: 'audio/civ-fruehzeit-europa.mp3',
     epochId: 'fruehgeschichte',
@@ -109,6 +121,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     lessonIds: ['gutenberg-buchdruck', 'leonardo-renaissance'],
   },
   {
+    id: 'reformation_europa',
+    epochId: 'fruehe_neuzeit',
+    themeId: 'neuzeit',
+    name: 'Reformationszeit in Europa',
+    subtitle: 'Ablassstreit, Flugschriften und konfessionelle Neuordnung',
+    periodLabel: '1517–1555',
+    region: 'Heiliges Römisches Reich und Mitteleuropa',
+    summary:
+      'Aus einer akademischen Kritik an der Ablasspraxis erwuchs mithilfe des jungen Buchdrucks eine europäische Kirchen- und Gesellschaftskrise. Zwischen Worms 1521 und dem Augsburger Religionsfrieden 1555 entstanden dauerhaft getrennte Konfessionen.',
+    lessonIds: ['reformation-1517'],
+  },
+  {
     id: 'industrialisierung_europa',
     audioSrc: 'audio/civ-industrialisierung-europa.mp3',
     epochId: 'jh19',
@@ -135,6 +159,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     lessonIds: ['wiener-kongress-1848'],
   },
   {
+    id: 'imperialismus_kolonialzeit',
+    epochId: 'jh19',
+    themeId: 'neuzeit',
+    name: 'Kolonialismus und Imperialismus',
+    subtitle: 'Berliner Konferenz und Aufteilung Afrikas',
+    periodLabel: 'ca. 1870–1914',
+    region: 'Europa und Afrika',
+    summary:
+      'In wenigen Jahrzehnten dehnten europäische Großmächte ihre Kolonialherrschaft auf rund 90 Prozent Afrikas aus. Verhandlungsrunden wie die Berliner Konferenz 1884/85 schufen Regeln unter Europäern — ohne Beteiligung der betroffenen afrikanischen Gesellschaften.',
+    lessonIds: ['kolonialismus-berliner-konferenz'],
+  },
+  {
     id: 'weltkriege_europa',
     audioSrc: 'audio/civ-weltkriege-europa.mp3',
     epochId: 'jh20',
@@ -146,6 +182,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     summary:
       'Der Erste Weltkrieg vernichtete Millionen Menschenleben, zerstörte vier kontinentale Imperien und zog erstmals ganze Gesellschaften an Heimatfront und Kolonien in den Abnutzungskrieg. Die Friedensordnung von 1919 ordnete Europa neu, hinterließ aber tiefe politische Konflikte.',
     lessonIds: ['erster-weltkrieg'],
+  },
+  {
+    id: 'weimarer_republik',
+    epochId: 'jh20',
+    themeId: 'moderne',
+    name: 'Weimarer Republik',
+    subtitle: 'Erste deutsche Demokratie zwischen Aufbruch und Krisen',
+    periodLabel: '1918–1933',
+    region: 'Deutsches Reich',
+    summary:
+      'Nach dem Sturz der Monarchie entstand 1919 eine parlamentarische Demokratie mit Frauenwahlrecht und Grundrechten. Hyperinflation (1923), Weltwirtschaftskrise (ab 1929) und Notverordnungen untergruben jedoch die republikanische Ordnung bis 1933.',
+    lessonIds: ['weimarer-republik-krise'],
   },
   {
     id: 'raumfahrt_kalter_krieg',

@@ -6,6 +6,55 @@ import type { Artifact } from '../types/domain.ts';
  */
 export const ARTIFACTS: readonly Artifact[] = [
   {
+    id: 'art-goebekli-pfeiler',
+    title: 'T-Pfeiler 27 mit Raubtier-Relief (Göbekli Tepe)',
+    subtitle: 'Frühneolithische Kalksteinsäule in Anlage C',
+    epochId: 'fruehgeschichte',
+    civilizationId: 'frueher_vorderer_orient',
+    lessonId: 'goebekli-tepe',
+    dateLabel: 'ca. 9600–8500 v. Chr. (PPNA)',
+    year: -9000,
+    material: 'Monolithischer Kalkstein',
+    origin: 'Göbekli Tepe, Anlage C (nahe Şanlıurfa, Südosttürkei)',
+    imageSrc: 'images/goebekli-tepe-relief.webp',
+    imageAlt:
+      'T-förmiger Kalksteinpfeiler in einer kreisförmigen Steinmauer von Göbekli Tepe mit plastisch herausgearbeitetem Raubtier-Relief auf der Vorderkante',
+    imageAttribution: {
+      credit: 'Kerimove',
+      license: 'CC0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:G%C3%B6bekli_Tepe_Enclosure_C_Pillar_27_relief.jpg',
+    },
+    description:
+      'Der monolithische T-Pfeiler steht in der inneren Rundmauer von Anlage C. Aus seiner schmalen Frontseite wurde ein herabsteigendes Raubtier als kräftiges Hochrelief herausgemeißelt — ohne Metallwerkzeuge, ausschließlich mit Steingeräten.',
+    historicalSignificance:
+      'Gemeinsam mit Dutzenden weiteren Pfeilern belegt das Werk hoch organisierte Zusammenarbeit, spezialisierte Steinbearbeitung und komplexe Bildsprache lange vor Schrift, Keramik und Metall.',
+    uncertainty: {
+      summary: 'Die symbolische Bedeutung des Raubtiers und der exakte Bauzeitpunkt sind offen.',
+      details:
+        'Mangels Schriftquellen lässt sich nicht klären, welche mythische, soziale oder schützende Funktion das dargestellte Tier erfüllte. Auch die Datierung einzelner Umbauphasen innerhalb von Anlage C spannt mehrere Jahrhunderte im 10./9. Jahrtausend v. Chr.',
+      sourceIds: ['src-art-gt-schmidt', 'src-art-gt-clare'],
+    },
+    sources: [
+      {
+        id: 'src-art-gt-schmidt',
+        author: 'Klaus Schmidt',
+        title: 'Sie bauten die ersten Tempel. Das rätselhafte Heiligtum der Steinzeitjäger',
+        passage: 'Beschreibung der Anlage C und des Pfeilers 27',
+        yearOrPeriod: '2006',
+        note: 'Erste Gesamtdarstellung durch den DAI-Grabungsleiter.',
+      },
+      {
+        id: 'src-art-gt-clare',
+        author: 'Lee Clare (DAI)',
+        title: 'Göbekli Tepe, Turkey. A brief summary of research (2015–2019)',
+        passage: 'e-Forschungsberichte des DAI 2020, Fasz. 2',
+        yearOrPeriod: '2020',
+        note: 'Neuere Einordnung zu Umbauten, Siedlungsresten und Datierung.',
+      },
+    ],
+  },
+  {
     id: 'art-venus-willendorf',
     audioSrc: 'audio/artifact-venus-willendorf.mp3',
     title: 'Venus von Willendorf',
@@ -516,6 +565,55 @@ export const ARTIFACTS: readonly Artifact[] = [
     ],
   },
   {
+    id: 'art-luther-thesen-1517',
+    title: 'Wittenberger Druck der 95 Thesen (1522)',
+    subtitle: 'Spätere lateinische Ausgabe der Disputationsthesen Martin Luthers',
+    epochId: 'fruehe_neuzeit',
+    civilizationId: 'reformation_europa',
+    lessonId: 'reformation-1517',
+    dateLabel: '1522 (Text verfasst 1517)',
+    year: 1522,
+    material: 'Buchdruck auf Papier (schwarze Druckerfarbe)',
+    catalogRef: 'Druck: Melchior Lotter d. J., Wittenberg',
+    origin: 'Wittenberg (Werkstatt Melchior Lotter d. J.)',
+    imageSrc: 'images/luther-95-thesen-1517.webp',
+    imageAlt:
+      'Aufgeschlagene Doppelseite eines lateinischen Wittenberger Drucks der 95 Thesen Martin Luthers aus dem Jahr 1522 mit Holzschnitt-Initiale',
+    imageAttribution: {
+      credit: 'Melchior Lotter d. J. (Wittenberg 1522)',
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:95Thesen.jpg',
+    },
+    description:
+      'Die Doppelseite eröffnet den lateinischen Text mit „AMORE ET STUDIO ELUCIDANDAE ueritatis“ und zeigt die nummerierten Thesen zur kirchlichen Buß- und Ablasspraxis mit einer verzierten Initiale.',
+    historicalSignificance:
+      'Der Wittenberger Druck belegt, wie Luthers ursprünglich 1517 als Briefbeilage versandte Disputationsthesen durch laufende Nachdrucke über Jahre hinweg im öffentlichen Streit präsent blieben.',
+    uncertainty: {
+      summary: 'Es handelt sich nicht um einen Erstdruck von 1517.',
+      details:
+        'Abgebildet ist die Wittenberger Ausgabe von Melchior Lotter d. J. aus dem Jahr 1522. Ob Luther bereits Ende Oktober 1517 selbst Plakatdrucke an die Tür der Schlosskirche schlug, ist quellenkritisch weiter umstritten; erste schriftliche Hinweise auf einen Anschlag stammen erst von 1546.',
+      sourceIds: ['src-art-ref-brief', 'src-art-ref-melanchthon'],
+    },
+    sources: [
+      {
+        id: 'src-art-ref-brief',
+        author: 'Martin Luther',
+        title: 'Brief an Erzbischof Albrecht von Brandenburg (mit Beilage der 95 Thesen)',
+        passage: 'WA Briefwechsel 1, Nr. 48 (31. Oktober 1517)',
+        yearOrPeriod: '1517',
+        note: 'Primärer Beleg für die Abfassung und Versendung der Thesen.',
+      },
+      {
+        id: 'src-art-ref-melanchthon',
+        author: 'Philipp Melanchthon',
+        title: 'Vorrede zum zweiten Band der lateinischen Werke Luthers',
+        passage: 'Erste Erwähnung eines Thesenanschlags',
+        yearOrPeriod: '1546',
+        note: 'Spätere Quelle zur Entstehungslegende des Anschlags.',
+      },
+    ],
+  },
+  {
     id: 'art-stephenson-rocket',
     audioSrc: 'audio/artifact-stephenson-rocket.mp3',
     title: 'Stephensons „Rocket“',
@@ -561,6 +659,56 @@ export const ARTIFACTS: readonly Artifact[] = [
         passage: 'Rainhill-Konstruktion und spätere Umbauten der „Rocket“',
         yearOrPeriod: '1960',
         note: 'Standardwerk zur frühen Eisenbahntechnikgeschichte.',
+      },
+    ],
+  },
+  {
+    id: 'art-weimar-banknote-1923',
+    title: 'Reichsbanknote über 50 Millionen Mark',
+    subtitle: 'Originalschein aus dem Hochsommer der Hyperinflation 1923',
+    epochId: 'jh20',
+    civilizationId: 'weimarer_republik',
+    lessonId: 'weimarer-republik-krise',
+    dateLabel: '25. Juli 1923',
+    year: 1923,
+    material: 'Bedrucktes Baumwoll-/Hadernpapier',
+    catalogRef: 'Reichsbankhauptkasse Berlin, 25. Juli 1923',
+    origin: 'Berlin, Deutsches Reich',
+    imageSrc: 'images/weimar-banknote-1923.webp',
+    imageAlt:
+      'Reichsbanknote über Fünfzig Millionen Mark, ausgestellt in Berlin am 25. Juli 1923, mit zwei Reichsadler-Stempeln und roter Seriennummer',
+    imageAttribution: {
+      credit: 'KEBman',
+      license: 'CC0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:F%C3%BCnfzig_Millionen_Mark_1923.jpg',
+    },
+    description:
+      'Der einseitig bedruckte Schein trägt das Ausgabedatum „Berlin, den 25. Juli 1923“ und eine rote Seriennummer. Bereits wenige Wochen später war dieser Nennwert im Alltag weitgehend entwertet.',
+    historicalSignificance:
+      'Als alltägliches Zahlungsmittel macht die Banknote anschaulich, wie rasant die Finanzierung des „passiven Widerstands“ an der Ruhr über die Notenpresse die Papiermark vernichtete — bis die Rentenmark Ende 1923 die Währung stabilisierte.',
+    uncertainty: {
+      summary: 'Die reale Kaufkraft eines solchen Scheins schwankte fast täglich.',
+      details:
+        'Je nach Ausgabe-, Lohn- oder Auszahlungsdatum — ob im Juli, August oder September 1923 — unterschied sich der Gegenwert drastisch; pauschale Umrechnungskurse in heutige Euro sind daher nur grobe Veranschaulichungen.',
+      sourceIds: ['src-art-wei-dhm', 'src-art-wei-note'],
+    },
+    sources: [
+      {
+        id: 'src-art-wei-note',
+        author: 'Reichsbankdirektorium Berlin',
+        title: 'Reichsbanknote über 50 Millionen Mark',
+        passage: 'Serie 14M-814766, Ausgabedatum 25. Juli 1923',
+        yearOrPeriod: '1923',
+        note: 'Zeitgenössisches Zahlungsmittel aus der Hochphase der Hyperinflation.',
+      },
+      {
+        id: 'src-art-wei-dhm',
+        author: 'Deutsches Historisches Museum (LeMO)',
+        title: 'Die Hyperinflation 1923',
+        passage: 'Ruhrbesetzung, Geldentwertung und Einführung der Rentenmark',
+        yearOrPeriod: 'aktuelle Darstellung',
+        note: 'Einordnung von Notenpresse, Wechselkursen und sozialen Folgen.',
       },
     ],
   },

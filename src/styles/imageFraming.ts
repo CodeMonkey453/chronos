@@ -85,6 +85,16 @@ const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
   'wiener-kongress-1815.webp': COVER_SPEC,
   'paulskirche-1848.webp': COVER_SPEC,
   'ww1-schuetzengraben.webp': COVER_SPEC,
+
+  // Batch 1 (Chronos 2.0): Göbekli Tepe, Reformation, Kolonialismus, Weimar
+  'goebekli-tepe-anlage.webp': COVER_SPEC,
+  'goebekli-tepe-relief.webp': CONTAIN_DARK_SPEC,
+  'luther-95-thesen-1517.webp': CONTAIN_PARCHMENT_SPEC,
+  'luther-cranach-1529.webp': COVER_TOP_SPEC,
+  'berliner-konferenz-1884.webp': COVER_SPEC,
+  'koloniales-afrika-1913.webp': CONTAIN_PARCHMENT_SPEC,
+  'weimar-banknote-1923.webp': CONTAIN_PARCHMENT_SPEC,
+  'weimar-waermehalle-1930.webp': COVER_TOP_SPEC,
 };
 
 function extractFilename(imageSrc: string): string {
