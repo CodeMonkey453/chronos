@@ -735,22 +735,24 @@ describe('StartDashboard', () => {
     fireEvent.click(reviewButton);
     expect(onStartReview).toHaveBeenCalledTimes(1);
 
-    const rom1Button = screen.getByRole('button', { name: /Ständekämpfe und Senat/i });
-    const rom2Button = screen.getByRole('button', { name: /Der Rubikon 49 v\. Chr\./i });
-    const rom3Button = screen.getByRole('button', { name: /Übergang zum Prinzipat/i });
-    const aeg1Button = screen.getByRole('button', { name: /Pyramiden von Gizeh/i });
-    const aeg2Button = screen.getByRole('button', { name: /Verwaltung der Niltal-Gaue/i });
+    const rom2Heading = screen.getByRole('heading', {
+      name: 'Der Rubikon 49 v. Chr.',
+    });
+    const rom2Card = rom2Heading.closest('article');
+    if (!rom2Card) {
+      throw new Error('Rubikon-Karte fehlt auf Start.');
+    }
+    expect(rom2Card).toHaveTextContent('Weiterlernen');
+    expect(
+      screen.queryByRole('heading', { name: 'Übergang zum Prinzipat' }),
+    ).not.toBeInTheDocument();
 
-    expect(rom1Button).toHaveTextContent('Abgeschlossen');
-    expect(rom2Button).toHaveTextContent('Offen');
-    expect(rom3Button).toBeDisabled();
-    expect(rom3Button).toHaveTextContent('Gesperrt');
-    expect(aeg1Button).toHaveTextContent('Offen');
-    expect(aeg2Button).toBeDisabled();
-
-    fireEvent.click(rom2Button);
+    const continueBtn = rom2Card.querySelector('button');
+    if (!continueBtn) {
+      throw new Error('Weiterlernen-Button fehlt auf der Rubikon-Karte.');
+    }
+    fireEvent.click(continueBtn);
     expect(onOpenLesson).toHaveBeenCalledWith('rom-2');
-    fireEvent.click(rom3Button);
     expect(onOpenLesson).toHaveBeenCalledTimes(1);
   });
 
@@ -852,7 +854,7 @@ describe('StartDashboard', () => {
     ).toBeInTheDocument();
   });
 
-  it('liefert bei gesperrten Lektionen den Titel der freischaltenden Vorgänger-Lektion', () => {
+  it('zeigt im kompakten Tages-Dashboard nur die offene Start-Lektion und keine gesperrten Folgelektionen', () => {
     const progress = createProgress();
     render(
       <StartDashboard
@@ -865,18 +867,11 @@ describe('StartDashboard', () => {
       />,
     );
 
-    const rom2Button = screen.getByRole('button', {
-      name: /Der Rubikon 49 v\. Chr\./i,
-    });
-    expect(rom2Button).toBeDisabled();
-    expect(rom2Button).toHaveTextContent('Gesperrt');
-    expect(rom2Button.closest('li')).toHaveTextContent(
-      'Nach „Ständekämpfe und Senat“',
-    );
-
-    const rom1Button = screen.getByRole('button', {
-      name: /Ständekämpfe und Senat/i,
-    });
-    expect(rom1Button.closest('li')).not.toHaveTextContent('Nach „');
+    expect(
+      screen.getByRole('heading', { name: 'Ständekämpfe und Senat' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Der Rubikon 49 v. Chr.' }),
+    ).not.toBeInTheDocument();
   });
 });

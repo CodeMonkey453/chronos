@@ -1010,4 +1010,99 @@ export const ARTIFACTS: readonly Artifact[] = [
       },
     ],
   },
+  {
+    id: 'art-kodex-hammurapi',
+    title: 'Gesetzesstele des Hammurapi',
+    subtitle: 'Altbabylonische Basaltstele mit Keilschrift-Rechtssammlung',
+    epochId: 'antike',
+    civilizationId: 'mesopotamien',
+    lessonId: 'mesopotamien-keilschrift',
+    dateLabel: 'ca. 1750 v. Chr.',
+    year: -1750,
+    material: 'Diorit / Basalt (ca. 2,25 m hoch)',
+    catalogRef: 'Musée du Louvre, Sb 8',
+    origin: 'Altbabylonisches Reich (gefunden 1901 in Susa, Iran)',
+    imageSrc: 'images/meso-hammurapi-stele.webp',
+    imageAlt:
+      'Hohe schwarze Basaltstele mit Relief des Königs Hammurapi vor dem thronenden Sonnengott Schamasch oben und eng gesetzten Keilschriftspalten darunter',
+    imageAttribution: {
+      credit: 'Rama',
+      license: 'CC BY-SA 3.0 fr',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Code_of_Hammurabi-Sb_8-IMG_7753-gradient.jpg',
+    },
+    description:
+      'Die gut zwei Meter hohe Stele trägt rund 282 in akkadischer Keilschrift eingemeißelte Rechtssätze über Eigentum, Handel, Familie und Körperverletzung. Das Relief oben zeigt König Hammurapi vor dem thronenden Sonnengott Schamasch.',
+    historicalSignificance:
+      'Als eine der frühesten umfangreichen schriftlichen Rechtssammlungen macht die Stele sichtbar, wie Herrschaft, Wirtschaft und soziale Hierarchien in Babylon geordnet wurden.',
+    uncertainty: {
+      summary: 'Die Stele ist kein allumfassendes modernes Gesetzbuch.',
+      details:
+        'Die Altorientalistik deutet den Kodex heute vor allem als Sammlung exemplarischer Rechtsfälle und königlicher Propaganda zur Darstellung gerechter Herrschaft. Auch das Talionsprinzip („Auge um Auge“) galt keineswegs für alle gleich, sondern stark nach Stand abgestuft.',
+      sourceIds: ['src-art-ham-louvre', 'src-art-ham-bpb'],
+    },
+    sources: [
+      {
+        id: 'src-art-ham-louvre',
+        author: 'Musée du Louvre (Département des Antiquités orientales)',
+        title: 'Sammlungskatalog: Stèle du Code de Hammurabi (Sb 8)',
+        passage: 'Objektdokumentation (Fundort Susa 1901, Datierung ca. 1750 v. Chr.)',
+        yearOrPeriod: 'aktuelle Katalogdokumentation',
+      },
+      {
+        id: 'src-art-ham-bpb',
+        author: 'Bundeszentrale für politische Bildung (bpb)',
+        title: 'Frühe Hochkulturen und Schrift in Mesopotamien',
+        passage: 'Einordnung von Keilschrift und Kodex Hammurapi',
+        yearOrPeriod: 'aktuelle Darstellung',
+      },
+    ],
+  },
+  {
+    id: 'art-alexander-azara',
+    title: 'Azara-Herme Alexanders des Großen',
+    subtitle: 'Römische Marmorkopie nach einem Bronzeporträt des Lysipp',
+    epochId: 'antike',
+    civilizationId: 'hellenismus',
+    lessonId: 'alexander-hellenismus',
+    dateLabel: 'Kopie 1.–2. Jh. n. Chr. (Vorbild ca. 330 v. Chr.)',
+    year: -330,
+    material: 'Marmor (Pfeilerbüste / Herme)',
+    catalogRef: 'Musée du Louvre, Ma 436',
+    origin: 'Gefunden 1779 in Tivoli bei Rom (ehem. Sammlung José Nicolás de Azara)',
+    imageSrc: 'images/alex-azara-herme.webp',
+    imageAlt:
+      'Antike Marmorbüste Alexanders des Großen mit gelocktem Haar, leicht gedrehtem Kopf und ernstem Blick im Pariser Louvre',
+    imageAttribution: {
+      credit: 'World Imaging / Wikimedia Commons',
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:AlexandreLouvre.jpg',
+    },
+    description:
+      'Die nach ihrem einstigen Besitzer benannte Herme ist die einzige erhaltene antike Marmorbüste, deren Sockelinschrift den Dargestellten ausdrücklich als Alexander, Sohn Philipps von Makedonien, nennt.',
+    historicalSignificance:
+      'Sie vermittelt einen wichtigen Eindruck davon, wie das offizielle Bildnis Alexanders in den hellenistischen Reichen und noch in der römischen Kaiserzeit tradiert wurde.',
+    uncertainty: {
+      summary: 'Kein zu Lebzeiten entstandenes Originalbildnis Alexanders ist erhalten.',
+      details:
+        'Die Azara-Herme ist eine Jahrhunderte jüngere römische Kopie nach einer verlorenen Bronze des Hofbildhauers Lysipp. Gesichtszüge und Oberfläche wurden teils stark idealisiert und restauratorisch überarbeitet; auch die Inschrift war neuzeitlichen Ergänzungen ausgesetzt.',
+      sourceIds: ['src-art-alex-louvre', 'src-art-alex-plutarch'],
+    },
+    sources: [
+      {
+        id: 'src-art-alex-louvre',
+        author: 'Musée du Louvre',
+        title: 'Sammlungskatalog: Hermès d’Alexandre le Grand (Ma 436)',
+        passage: 'Azara-Herme, Fundort Tivoli 1779',
+        yearOrPeriod: 'aktuelle Katalogdokumentation',
+      },
+      {
+        id: 'src-art-alex-plutarch',
+        author: 'Plutarch',
+        title: 'Parallelbiografien: Alexander',
+        passage: 'Kap. 4 (Lysipp als Hofbildhauer)',
+        yearOrPeriod: 'um 100–120 n. Chr.',
+      },
+    ],
+  },
 ];

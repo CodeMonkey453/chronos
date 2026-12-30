@@ -1,3 +1,7 @@
+export {
+  CoursesHubView,
+  type CoursesHubViewProps,
+} from './CoursesHubView.tsx';
 export { DilemmaSceneCard, type DilemmaSceneCardProps } from './DilemmaSceneCard.tsx';
 export {
   buildGuidedBeats,

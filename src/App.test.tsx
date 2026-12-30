@@ -106,7 +106,7 @@ describe('App Integration (Phase 2)', () => {
       'env(safe-area-inset-bottom)',
     );
 
-    const tabLabels = ['Start', 'Timeline', 'Völker', 'Museum', 'KI', 'Profil'];
+    const tabLabels = ['Kurse', 'Start', 'Zeitachse', 'Museum', 'Völker', 'KI', 'Profil'];
     for (const label of tabLabels) {
       const link = screen.getByRole('link', { name: label });
       expect(link).toBeInTheDocument();
@@ -150,16 +150,25 @@ describe('App Integration (Phase 2)', () => {
     expect(activeProfile?.progress.dailyGoalXp).toBe(80);
   });
 
-  it('verdrahtet alle 6 Tabs (Timeline, Völker, Museum, KI, Profil inkl. KI-Einstellungen)', () => {
+  it('verdrahtet alle 7 Tabs (Kurse, Start, Zeitachse, Museum, Völker, KI, Profil inkl. KI-Einstellungen)', () => {
     seedOnboardedState();
     render(<App />);
 
-    // Timeline: alle 6 Epochen mit Lektionen befüllt
-    fireEvent.click(screen.getByRole('link', { name: 'Timeline' }));
+    // Kurse: eigenes Themen-Pfade-Abteil
+    fireEvent.click(screen.getByRole('link', { name: 'Kurse' }));
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Weltgeschichte im Überblick',
+        name: /Kurse & Themen-Pfade/i,
+      }),
+    ).toBeInTheDocument();
+
+    // Zeitachse: alle 6 Epochen mit Lektionen befüllt
+    fireEvent.click(screen.getByRole('link', { name: 'Zeitachse' }));
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Zeitachse',
       }),
     ).toBeInTheDocument();
     for (const epoch of EPOCHS) {
@@ -233,8 +242,16 @@ describe('App Integration (Phase 2)', () => {
     }
 
     render(<App />);
+    const caesarCard = screen
+      .getByRole('heading', { name: 'Caesar und der Rubikon' })
+      .closest('article');
+    if (!caesarCard) {
+      throw new Error('Caesar-Karte fehlt auf Start.');
+    }
     fireEvent.click(
-      screen.getByRole('button', { name: /Caesar und der Rubikon/i }),
+      within(caesarCard).getByRole('button', {
+        name: /Weiterlernen|Erneut öffnen/i,
+      }),
     );
 
     for (let i = 0; i < caesarLesson.briefingCards.length - 1; i += 1) {
@@ -467,8 +484,16 @@ describe('App Integration (Phase 2)', () => {
     seedOnboardedState();
     const { container } = render(<App />);
 
+    const caesarCard = screen
+      .getByRole('heading', { name: 'Caesar und der Rubikon' })
+      .closest('article');
+    if (!caesarCard) {
+      throw new Error('Caesar-Karte fehlt auf Start.');
+    }
     fireEvent.click(
-      screen.getByRole('button', { name: /Caesar und der Rubikon/i }),
+      within(caesarCard).getByRole('button', {
+        name: /Weiterlernen|Erneut öffnen/i,
+      }),
     );
 
     const audioRegion = screen.getByRole('region', { name: 'Vorlesen' });
@@ -503,8 +528,16 @@ describe('App Integration (Phase 2)', () => {
     seedOnboardedState();
     render(<App />);
 
+    const caesarCard = screen
+      .getByRole('heading', { name: 'Caesar und der Rubikon' })
+      .closest('article');
+    if (!caesarCard) {
+      throw new Error('Caesar-Karte fehlt auf Start.');
+    }
     fireEvent.click(
-      screen.getByRole('button', { name: /Caesar und der Rubikon/i }),
+      within(caesarCard).getByRole('button', {
+        name: /Weiterlernen|Erneut öffnen/i,
+      }),
     );
 
     const themedContainer = document.querySelector('.lesson-theme-scope');
@@ -564,7 +597,7 @@ describe('App Integration (Phase 2)', () => {
     expect(screen.getByText('15 / 50 XP')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
-        level: 2,
+        level: 3,
         name: 'Keine Wiederholungen fällig',
       }),
     ).toBeInTheDocument();
@@ -597,8 +630,16 @@ describe('App Integration (Phase 2)', () => {
     }
 
     render(<App />);
+    const caesarCard = screen
+      .getByRole('heading', { name: 'Caesar und der Rubikon' })
+      .closest('article');
+    if (!caesarCard) {
+      throw new Error('Caesar-Karte fehlt auf Start.');
+    }
     fireEvent.click(
-      screen.getByRole('button', { name: /Caesar und der Rubikon/i }),
+      within(caesarCard).getByRole('button', {
+        name: /Weiterlernen|Erneut öffnen/i,
+      }),
     );
 
     // Briefing-Karten durchklicken
@@ -766,7 +807,10 @@ describe('App Integration (Phase 2)', () => {
       expect(nav.closest('aside')).not.toBeNull();
       expect(screen.getByRole('link', { name: 'KI' })).toBeInTheDocument();
       expect(
-        screen.getByRole('link', { name: 'Timeline' }),
+        screen.getByRole('link', { name: 'Kurse' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Zeitachse' }),
       ).toBeInTheDocument();
     } finally {
       restoreDesktop();

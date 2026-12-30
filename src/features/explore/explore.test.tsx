@@ -103,14 +103,17 @@ describe('TimelineView', () => {
       />,
     );
 
-    const caesarButton = screen.getByRole('button', {
-      name: /Caesar und der Rubikon/i,
-    });
+    const caesarButton = screen
+      .getAllByRole('button', { name: /Caesar und der Rubikon/i })
+      .find((btn) => btn.querySelector('h3')?.textContent === 'Caesar und der Rubikon');
+    if (!caesarButton) {
+      throw new Error('Caesar-Button fehlt auf der Zeitachse.');
+    }
     const karlButton = screen.getByRole('button', {
       name: /Karl der Große/i,
     });
 
-    expect(within(caesarButton).getByText('Abgeschlossen')).toBeInTheDocument();
+    expect(within(caesarButton).getByText('Erledigt')).toBeInTheDocument();
     expect(within(karlButton).getByText('Offen')).toBeInTheDocument();
     expect(caesarButton).toBeEnabled();
     expect(karlButton).toBeEnabled();
@@ -123,7 +126,7 @@ describe('TimelineView', () => {
     expect(onOpenLesson).toHaveBeenNthCalledWith(2, 'karl-der-grosse');
   });
 
-  it('sperrt Nachfolge-Lektionen strikt pro Volk, ohne andere Völker zu beeinflussen', () => {
+  it('hält Folge-Lektionen auf der Zeitachse frei antippbar mit sanftem Reihenfolge-Hinweis', () => {
     const onOpenLesson = vi.fn();
     const extendedLessons: readonly Lesson[] = [
       ...LESSONS,
@@ -140,30 +143,31 @@ describe('TimelineView', () => {
       />,
     );
 
-    const caesarButton = screen.getByRole('button', {
-      name: /Caesar und der Rubikon/i,
-    });
-    const augustusButton = screen.getByRole('button', {
-      name: /Augustus und der Prinzipat/i,
-    });
+    const caesarButton = screen
+      .getAllByRole('button', { name: /Caesar und der Rubikon/i })
+      .find((btn) => btn.querySelector('h3')?.textContent === 'Caesar und der Rubikon');
+    if (!caesarButton) {
+      throw new Error('Caesar-Button fehlt auf der Zeitachse.');
+    }
+    const augustusButton = screen
+      .getAllByRole('button', { name: /Augustus und der Prinzipat/i })
+      .find((btn) => btn.querySelector('h3')?.textContent === 'Augustus und der Prinzipat');
+    if (!augustusButton) {
+      throw new Error('Augustus-Button fehlt auf der Zeitachse.');
+    }
     const karlButton = screen.getByRole('button', {
       name: /Karl der Große/i,
     });
 
-    expect(within(caesarButton).getByText('Offen')).toBeInTheDocument();
     expect(caesarButton).toBeEnabled();
-
-    expect(within(augustusButton).getByText('Gesperrt')).toBeInTheDocument();
-    expect(augustusButton.closest('li')).toHaveTextContent(
-      'Nach „Caesar und der Rubikon“',
+    expect(augustusButton).toBeEnabled();
+    expect(augustusButton).toHaveTextContent(
+      'Empfohlen nach „Caesar und der Rubikon“',
     );
-    expect(augustusButton).toBeDisabled();
-
-    expect(within(karlButton).getByText('Offen')).toBeInTheDocument();
     expect(karlButton).toBeEnabled();
 
     fireEvent.click(augustusButton);
-    expect(onOpenLesson).not.toHaveBeenCalled();
+    expect(onOpenLesson).toHaveBeenCalledWith('augustus-prinzipat');
   });
 
   it('rendert eine HashRouter-sichere Epochen-Sprungleiste mit Buttons statt Hash-Ankern', () => {

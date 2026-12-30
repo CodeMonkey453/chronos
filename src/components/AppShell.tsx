@@ -12,8 +12,8 @@ export function AppShell() {
     return (
       <div className="flex min-h-dvh w-full overflow-x-clip bg-paper text-ink">
         <DesktopSidebar />
-        <main className="min-w-0 flex-1 px-5 py-6 md:px-6 md:py-7 lg:px-10 lg:py-8">
-          <div className="mx-auto w-full max-w-5xl xl:max-w-6xl">
+        <main className="min-w-0 flex-1 px-6 py-6 lg:px-8 lg:py-8">
+          <div className="mx-auto w-full max-w-6xl xl:max-w-7xl">
             <Outlet />
           </div>
         </main>
@@ -24,28 +24,28 @@ export function AppShell() {
   return (
     <div className="min-h-dvh w-full overflow-x-clip bg-paper text-ink">
       <header
-        className="border-b border-gold/25 bg-gradient-to-r from-navy-deep via-navy to-navy-soft text-paper shadow-[0_4px_18px_rgba(14,21,37,0.16)]"
+        className="border-b border-hairline bg-surface text-ink"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="mx-auto flex w-full max-w-lg items-center justify-between gap-3 px-5 py-3.5">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="mx-auto flex w-full max-w-lg items-center justify-between gap-3 px-5 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <img
               src={iconUrl}
               alt="Chronos Icon"
-              className="h-8 w-8 shrink-0 rounded-lg border border-gold/35"
+              className="h-8 w-8 shrink-0 rounded-lg border border-gold/40"
             />
-            <span className="truncate font-serif text-xl font-semibold tracking-tight text-paper">
+            <span className="truncate font-serif text-xl font-semibold tracking-tight text-ink">
               Chronos
             </span>
           </div>
-          <span className="shrink-0 text-[10.5px] font-medium uppercase tracking-[0.16em] text-gold-bright/90">
+          <span className="shrink-0 text-xs font-medium text-ink-muted">
             Geschichte lernen
           </span>
         </div>
       </header>
 
       <main
-        className="mx-auto w-full max-w-lg px-5 pt-6"
+        className="mx-auto w-full max-w-lg px-5 pt-5"
         style={{
           paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))',
         }}

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ARTIFACTS, getLessonById, getTopicPathById } from '../../data/index.ts';
+import { ARTIFACTS, ANTIKE_OVERVIEW_MEDIA, LESSONS, TOPIC_PATHS, getLessonById, getTopicPathById } from '../../data/index.ts';
 import { TopicMediaPlayer } from '../audio/TopicMediaPlayer.tsx';
+import { CoursesHubView } from './CoursesHubView.tsx';
 import { DilemmaSceneCard } from './DilemmaSceneCard.tsx';
 import { buildGuidedBeats, selectBossMixQuestions } from './guidedFlow.ts';
 import { GuidedLessonSession } from './GuidedLessonSession.tsx';
@@ -62,12 +63,25 @@ describe('src/features/paths — Universeller Duolingo-Schach-Modus & Media-Play
   });
 
   it('zeigt im TopicMediaPlayer bei in_preparation keinen toten Play-Button', () => {
-    const rome = getTopicPathById('roemisches-reich')!;
-    render(<TopicMediaPlayer pack={rome.media!} onStartQuiz={vi.fn()} />);
+    render(
+      <TopicMediaPlayer
+        pack={{
+          id: 'prep-pack',
+          title: 'Folge in Arbeit',
+          subtitle: 'Kurze Vorschau',
+          status: 'in_preparation',
+          preparationNote: 'Hörfolge in Vorbereitung',
+          summaryBullets: [],
+          sources: [],
+          quizPathId: 'roemisches-reich',
+          aiDisclosure:
+            'KI-produziert auf Basis der Chronos-Quellen (kein historisches Originaldokument)',
+        }}
+        onStartQuiz={vi.fn()}
+      />,
+    );
 
-    expect(
-      screen.getByText(/Hörfolge zu den Römern in Vorbereitung/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Hörfolge in Vorbereitung/i)).toBeInTheDocument();
     expect(
       screen.getByText(/KI-produziert auf Basis der Chronos-Quellen/i),
     ).toBeInTheDocument();
@@ -146,10 +160,12 @@ describe('src/features/paths — Universeller Duolingo-Schach-Modus & Media-Play
     );
 
     const startButtons = screen.getAllByRole('button', {
-      name: /Station starten/i,
+      name: /^(Weiter|Station starten)$/i,
     });
     expect(startButtons).toHaveLength(6);
-    expect(startButtons[5]).not.toBeDisabled();
+    for (const btn of startButtons) {
+      expect(btn).toBeEnabled();
+    }
 
     fireEvent.click(screen.getByRole('button', { name: /Boss-Mix starten/i }));
     expect(onStartBossMix).toHaveBeenCalledWith('roemisches-reich');
@@ -203,5 +219,29 @@ describe('src/features/paths — Universeller Duolingo-Schach-Modus & Media-Play
 
     expect(screen.getByText(/Boss-Mix · Mittelalter/i)).toBeInTheDocument();
     expect(screen.getByText(/Aufgabe 1 von 2/i)).toBeInTheDocument();
+  });
+
+  it('rendert CoursesHubView (#/pfade) mit allen 8 Kursen und Antike-Player', () => {
+    const lessonsById = new Map(LESSONS.map((l) => [l.id, l]));
+    const onOpenPath = vi.fn();
+
+    render(
+      <CoursesHubView
+        paths={TOPIC_PATHS}
+        lessonsById={lessonsById}
+        completedLessons={{}}
+        overviewMedia={ANTIKE_OVERVIEW_MEDIA}
+        onOpenPath={onOpenPath}
+        onOpenPathBossMix={vi.fn()}
+        onOpenTimeline={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Kurse & Themen-Pfade/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Das Römische Reich')).toBeInTheDocument();
+    expect(screen.getByText('Altes Ägypten & Griechenland')).toBeInTheDocument();
+    expect(screen.getByText(/Antike im Überblick/i)).toBeInTheDocument();
   });
 });

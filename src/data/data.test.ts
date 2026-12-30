@@ -177,8 +177,8 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     }
   });
 
-  it('enthält 22 Völker über alle 6 Epochen mit konsistenten Lektionsverknüpfungen', () => {
-    expect(CIVILIZATIONS).toHaveLength(22);
+  it('enthält 24 Völker über alle 6 Epochen mit konsistenten Lektionsverknüpfungen', () => {
+    expect(CIVILIZATIONS).toHaveLength(24);
     const seenCivIds = new Set<string>();
     const coveredEpochs = new Set<EpochId>();
 
@@ -203,7 +203,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
 
   it('deckt alle 6 Epochen, alle 5 Themes, >= 12 Lektionen, >= 100 Fragen und >= 20 Bildfragen ab', () => {
     expect(LESSONS.length).toBeGreaterThanOrEqual(12);
-    expect(LESSONS).toHaveLength(27);
+    expect(LESSONS).toHaveLength(29);
 
     const epochsSeen = new Set<EpochId>();
     const themesSeen = new Set<ThemeId>();
@@ -464,21 +464,21 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     }
 
     const allQuestions = getAllQuestions().map((entry) => entry.question);
-    expect(allQuestions.filter((q) => q.type === 'cloze_chips')).toHaveLength(16);
-    expect(allQuestions.filter((q) => q.type === 'two_bucket_sort')).toHaveLength(16);
-    expect(allQuestions.filter((q) => q.type === 'pair_matching')).toHaveLength(15);
-    expect(allQuestions.filter((q) => q.type === 'odd_one_out')).toHaveLength(8);
-    expect(allQuestions.filter((q) => q.type === 'quote_detective')).toHaveLength(8);
+    expect(allQuestions.filter((q) => q.type === 'cloze_chips')).toHaveLength(18);
+    expect(allQuestions.filter((q) => q.type === 'two_bucket_sort')).toHaveLength(17);
+    expect(allQuestions.filter((q) => q.type === 'pair_matching')).toHaveLength(16);
+    expect(allQuestions.filter((q) => q.type === 'odd_one_out')).toHaveLength(9);
+    expect(allQuestions.filter((q) => q.type === 'quote_detective')).toHaveLength(9);
 
     expect([...epochsSeen].sort()).toEqual([...ALL_EPOCH_IDS].sort());
     expect([...themesSeen].sort()).toEqual([...ALL_THEME_IDS].sort());
     expect(totalQuestions).toBeGreaterThanOrEqual(100);
-    expect(totalQuestions).toBe(241);
-    expect(totalImageChoice).toBe(42);
+    expect(totalQuestions).toBe(259);
+    expect(totalImageChoice).toBe(44);
     expect(factCount).toBeGreaterThanOrEqual(5);
     expect(mythCount).toBeGreaterThanOrEqual(5);
-    expect(factCount).toBe(13);
-    expect(mythCount).toBe(14);
+    expect(factCount).toBe(14);
+    expect(mythCount).toBe(15);
   });
 
   it('verteilt korrekte Antwortpositionen nach deterministischem Mischen ausgewogen (<= 40 %)', () => {
@@ -509,7 +509,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
       total += 1;
     }
 
-    expect(total).toBe(86);
+    expect(total).toBe(92);
     expect(counts.size).toBeGreaterThanOrEqual(3);
     for (const [position, count] of counts.entries()) {
       const ratio = count / total;
@@ -652,8 +652,8 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(uncertaintyText).toContain('4.500');
   });
 
-  it('validiert alle 20 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
-    expect(ARTIFACTS).toHaveLength(20);
+  it('validiert alle 22 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
+    expect(ARTIFACTS).toHaveLength(22);
     const coveredEpochs = new Set<EpochId>();
 
     for (const artifact of ARTIFACTS) {
@@ -720,7 +720,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     ).toBe(true);
   });
 
-  it('liefert konsistente Helper-Ergebnisse und sammelt alle 54 Bildnachweise ohne Duplikate', () => {
+  it('liefert konsistente Helper-Ergebnisse und sammelt alle 58 Bildnachweise ohne Duplikate', () => {
     expect(getEpochById('antike')?.name).toBe('Antike');
     expect(getCivilizationById('rom_republik')?.name).toBe('Römische Republik');
     expect(getCivilizationById('unbekannt')).toBeUndefined();
@@ -737,7 +737,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     ]);
     expect(getLessonsForCivilization('unbekannt')).toEqual([]);
 
-    expect(getAllQuestions()).toHaveLength(241);
+    expect(getAllQuestions()).toHaveLength(259);
 
     const caesarSlider = getQuestionById('caesar-q-4');
     expect(caesarSlider?.lesson).toBe(CAESAR_RUBIKON_LESSON);
@@ -750,7 +750,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(getQuestionById('gibt-es-nicht')).toBeUndefined();
 
     const credits = collectImageCredits(LESSONS, ARTIFACTS);
-    expect(credits).toHaveLength(54);
+    expect(credits).toHaveLength(58);
     for (const entry of credits) {
       expect(entry.credit.trim().length).toBeGreaterThan(0);
       expect(entry.license.trim().length).toBeGreaterThan(0);
@@ -885,6 +885,13 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(rome?.stations).toHaveLength(6);
     expect(rome?.stations.every((s) => Boolean(s.dilemma))).toBe(true);
     expect(rome?.stations.every((s) => Boolean(s.everydayFact))).toBe(true);
+    expect(rome?.media?.status).toBe('available');
+
+    const egyptGreece = getTopicPathById('aegypten-griechenland');
+    expect(egyptGreece).toBeDefined();
+    expect(egyptGreece?.stations).toHaveLength(4);
+    expect(egyptGreece?.stations.every((s) => Boolean(s.dilemma))).toBe(true);
+    expect(egyptGreece?.stations.every((s) => Boolean(s.everydayFact))).toBe(true);
 
     for (const pack of [
       ...ALL_OVERVIEW_MEDIA_PACKS,

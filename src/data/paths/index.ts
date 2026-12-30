@@ -52,13 +52,18 @@ export const ANTIKE_OVERVIEW_MEDIA: TopicMediaPack = {
 export const ROEMER_MEDIA_PACK: TopicMediaPack = {
   id: 'media-roemer',
   title: 'Die Römer — Hörfolge & Erklärvideo',
-  subtitle: 'Kompaktes Themen-Paket (Ziel: 5–7 Min., NotebookLM Länge „Kurz“)',
-  status: 'in_preparation',
-  preparationNote:
-    'Hörfolge zu den Römern in Vorbereitung — die Quellenbasis ist für alle 6 Stationen erstellt.',
-  expectedDropPaths: {
-    audio: 'audio/podcasts/roemer-ueberblick.mp3',
-    video: 'media/roemer-ueberblick.mp4',
+  subtitle: 'Irrtümer über Rom, Archäologie und Quellen im kompakten Faktencheck',
+  status: 'available',
+  audio: {
+    src: 'audio/podcasts/roemer-ueberblick.mp3',
+    durationLabel: '7:22',
+    fileSizeLabel: '3,4 MiB',
+  },
+  video: {
+    src: 'media/roemer-ueberblick.mp4',
+    durationLabel: '9:54',
+    fileSizeLabel: '12,2 MiB',
+    posterSrc: 'images/roemer-ueberblick-poster.webp',
   },
   summaryBullets: [
     'Gründung & Republik: Hügelsiedlungen statt Gründung an einem Tag; geschriebenes Recht (Zwölftafeln).',
@@ -122,27 +127,259 @@ export const TOPIC_PATHS: readonly TopicPath[] = [
   {
     id: 'aegypten-griechenland',
     title: 'Altes Ägypten & Griechenland',
-    subtitle: 'Pyramidenbau am Nil und frühe Demokratie in Athen',
-    periodLabel: 'ca. 2700–323 v. Chr.',
+    subtitle: 'Von Mesopotamien über Gizeh und Athen bis Alexander',
+    periodLabel: 'ca. 3500–30 v. Chr.',
     epochId: 'antike',
     themeId: 'aegypten',
     coverImageSrc: 'images/gizeh-pyramiden.webp',
     coverImageAlt: 'Die Pyramiden von Gizeh am westlichen Nilufer',
     summary:
-      'Zwei prägende Kulturen des östlichen Mittelmeerraums im kompakten Einstieg — später erweiterbar um Mesopotamien und Alexander den Großen.',
-    expansionNote: 'Wird weiter ausgebaut',
-    bossMixQuestionCount: 6,
+      'Unser zweiter voll ausgebauter Themen-Pfad: 4 Stationen von frühen Städten in Mesopotamien über Pyramidenbau und attische Demokratie bis zum Hellenismus — alle mit Entscheidungsszene, Alltagsfakt und Boss-Mix.',
+    bossMixQuestionCount: 8,
     linkedOverviewMediaId: ANTIKE_OVERVIEW_MEDIA.id,
     stations: [
       {
+        lessonId: 'mesopotamien-keilschrift',
+        stationTitle: 'Mesopotamien & die ersten Städte',
+        teaser: 'Keilschrift aus Buchführung, Zikkurat von Ur und Hammurapis Ständenrecht.',
+        rewardArtifactIds: ['art-kodex-hammurapi'],
+        everydayFact: {
+          id: 'fact-meso-quittung',
+          title: 'Die erste Schrift war eine Quittung',
+          body: 'Viele der frühesten Tontafeln aus Uruk verzeichnen Getreide, Bier-Rationen und Schafe — lange bevor Epen oder Gesetze notiert wurden.',
+          source: {
+            id: 'src-fact-meso-bm',
+            author: 'British Museum',
+            title: 'Early cuneiform administrative tablets',
+            yearOrPeriod: 'ca. 3200 v. Chr.',
+          },
+        },
+        dilemma: {
+          id: 'dil-meso-stadt',
+          stationLessonId: 'mesopotamien-keilschrift',
+          title: 'Verwaltung einer frühen Großstadt',
+          roleLabel: 'Du bist Vorsteher eines Tempelspeichers in Uruk, ca. 3100 v. Chr.',
+          situation:
+            'Immer mehr Dörfer liefern Getreide ab und verlangen Anteile für Kanalarbeiter. Mündliche Zusagen führen dauernd zu Streit. Was schlägst du vor?',
+          options: [
+            {
+              id: 'tafel',
+              label: 'Alle Lieferungen mit Zahl- und Bildzeichen dauerhaft in weichen Ton ritzen',
+              perspective: 'Verlässliche Dokumentation',
+              historicalOutcome:
+                'Genau dieser praktische Bedarf trieb in Mesopotamien die Entwicklung von Zählmarken zur Keilschrift voran.',
+            },
+            {
+              id: 'vertrauen',
+              label: 'Weiterhin mündlich über angesehene Zeugen verteilen',
+              perspective: 'Traditionelle Nähe',
+              historicalOutcome:
+                'In kleinen Dörfern funktionierte das — bei Zehntausenden Einwohnern geriet das mündliche Gedächtnis jedoch rasch an Grenzen.',
+            },
+            {
+              id: 'strenge',
+              label: 'Einheitliche Strafregeln öffentlich sichtbar aufstellen lassen',
+              perspective: 'Klare Rechtsordnung',
+              historicalOutcome:
+                'Diese Idee wurde Jahrhunderte später unter Herrschern wie Hammurapi auf großen Stelen eindrucksvoll umgesetzt.',
+            },
+          ],
+          historicalContext:
+            'Wirtschaftliche Verwaltung, Schrift und sichtbare Rechtsregeln stärkten einander und machten die frühen Großstädte am Euphrat und Tigris steuerbar.',
+          sources: [
+            {
+              id: 'src-dil-meso-1',
+              author: 'British Museum',
+              title: 'Ur excavations & early cuneiform administrative tablets',
+            },
+            {
+              id: 'src-dil-meso-2',
+              author: 'bpb',
+              title: 'Frühe Hochkulturen: Zweistromland, Städte und Schrift',
+            },
+          ],
+        },
+      },
+      {
         lessonId: 'aegypten-pyramiden',
+        stationTitle: 'Pyramiden von Gizeh',
         teaser: 'Logistik, Arbeiterdörfer und Schriftquellen statt moderner Sklaven-Klischees.',
         rewardArtifactIds: ['art-stein-von-rosette'],
+        everydayFact: {
+          id: 'fact-egypt-versorgung',
+          title: 'Brot, Bier und Knochenbefunde',
+          body: 'Ausgrabungen am Arbeiterdorf von Gizeh belegen eine aufwendige Versorgung mit Brot, Bier und Fleisch — sowie verheilte Knochenbrüche, also medizinische Pflege.',
+          source: {
+            id: 'src-fact-egypt-giza',
+            author: 'Ancient Egypt Research Associates / Lehner',
+            title: 'Giza Plateau Mapping Project (Heit el-Ghurab)',
+            yearOrPeriod: 'aktuelle Grabungsdokumentation',
+          },
+        },
+        dilemma: {
+          id: 'dil-egypt-nil',
+          stationLessonId: 'aegypten-pyramiden',
+          title: 'Wenn der Nil die Felder flutet',
+          roleLabel: 'Du bist ein Bauer im Niltal, ca. 2560 v. Chr.',
+          situation:
+            'Während des jährlichen Nilhochwassers stehen deine Felder unter Wasser. Beamte des Pharao rufen deine Dorfgemeinschaft zum Arbeitseinsatz in Gizeh. Wie gehst du damit um?',
+          options: [
+            {
+              id: 'einsatz',
+              label: 'Für die Saison in einem Arbeitstrupp mitziehen und Versorgung beziehen',
+              perspective: 'Teilnahme am Großprojekt',
+              historicalOutcome:
+                'Archäologische Befunde sprechen dafür, dass Zehntausende in rotierenden Teams arbeiteten und gut verpflegt wurden.',
+            },
+            {
+              id: 'tausch',
+              label: 'Zunächst Werkzeuge, Boote oder Vorräte für die Versorgung bereitstellen',
+              perspective: 'Logistische Unterstützung',
+              historicalOutcome:
+                'Das Großprojekt brauchte nicht nur Steinzieher, sondern ein riesiges Netzwerk aus Bäckern, Zimmerleuten und Schiffern.',
+            },
+            {
+              id: 'skepsis',
+              label: 'Auf die Fertigstellung der Aussaat achten und auf faire Ablösung drängen',
+              perspective: 'Schutz der eigenen Lebensgrundlage',
+              historicalOutcome:
+                'Die Arbeitskräfte wurden jahreszeitlich rotiert, damit die landwirtschaftliche Produktion im Niltal stabil blieb.',
+            },
+          ],
+          historicalContext:
+            'Der Pyramidenbau beruhte auf einem straff organisierten Verwaltungsstaat — nicht auf dem Klischee endloser Sklavenheere.',
+          sources: [
+            {
+              id: 'src-dil-egypt-1',
+              author: 'Herodot / neuzeitliche Archäologie (Gizeh)',
+              title: 'Quellenkritik zum Pyramidenbau im Alten Reich',
+            },
+          ],
+        },
       },
       {
         lessonId: 'athen-demokratie',
+        stationTitle: 'Demokratie in Athen',
         teaser: 'Volksversammlung, Scherbengericht und wer von der direkten Demokratie ausgeschlossen blieb.',
         rewardArtifactIds: ['art-ostrakon-themistokles'],
+        everydayFact: {
+          id: 'fact-athen-scherbe',
+          title: 'Abstimmung mit zerbrochener Keramik',
+          body: 'Für den Ostrakismos ritzten Bürger den Namen eines unliebsamen Politikers in billige Tonscherben — ein praktisches Mittel gegen drohende Alleinherrschaft.',
+          source: {
+            id: 'src-fact-athen-agora',
+            author: 'American School of Classical Studies (Agora-Grabung)',
+            title: 'Ostraka aus Athen (5. Jh. v. Chr.)',
+            yearOrPeriod: 'ca. 480–470 v. Chr.',
+          },
+        },
+        dilemma: {
+          id: 'dil-athen-ostrakon',
+          stationLessonId: 'athen-demokratie',
+          title: 'Eine Scherbe für oder gegen die Macht',
+          roleLabel: 'Du bist ein stimmberechtigter Bürger auf der Agora in Athen, ca. 471 v. Chr.',
+          situation:
+            'Ein erfolgreicher Feldherr wird von vielen verehrt, doch Kritiker fürchten, er könnte sich zum Tyrannen aufschwingen. Stimmst du für eine Verbannung auf zehn Jahre?',
+          options: [
+            {
+              id: 'verbannen',
+              label: 'Einen Namen einritzen, um die Demokratie vorsorglich zu schützen',
+              perspective: 'Präventiver Machtausgleich',
+              historicalOutcome:
+                'Genau dafür war der Ostrakismos gedacht: Verbannung ohne Vermögensverlust, um innere Konflikte zu entschärfen.',
+            },
+            {
+              id: 'leer',
+              label: 'Keine Stimme abgeben und den Streit lieber in der Volksversammlung klären',
+              perspective: 'Vertrauen auf Debatte',
+              historicalOutcome:
+                'Die Ekklesia blieb tatsächlich das wichtigste Forum für offene Abstimmungen über Krieg, Frieden und Gesetze.',
+            },
+            {
+              id: 'behalten',
+              label: 'Gegen die Verbannung stimmen, weil er Athen militärisch nützt',
+              perspective: 'Pragmatismus in unsicherer Zeit',
+              historicalOutcome:
+                'Bei Persönlichkeiten wie Themistokles prallten Dankbarkeit für Siege und Sorge um Übermacht hart aufeinander.',
+            },
+          ],
+          historicalContext:
+            'Die attische Demokratie band männliche Vollbürger eng ein — schloss jedoch Frauen, Metöken und Versklavte aus.',
+          sources: [
+            {
+              id: 'src-dil-athen-1',
+              author: 'Aristoteles',
+              title: 'Athenaion Politeia',
+              passage: 'Kap. 22 (Ostrakismos)',
+              yearOrPeriod: '4. Jh. v. Chr.',
+            },
+          ],
+        },
+      },
+      {
+        lessonId: 'alexander-hellenismus',
+        stationTitle: 'Alexander der Große & Hellenismus',
+        teaser: 'Perserfeldzug bis zum Indus, Alexandria und das Zerbrechen nach 323 v. Chr.',
+        rewardArtifactIds: ['art-alexander-azara'],
+        everydayFact: {
+          id: 'fact-alex-muenze',
+          title: 'Geld, das länger überlebte als das Reich',
+          body: 'Alexanders Silber-Tetradrachmen (Herakles / Zeus) waren im Handel so anerkannt, dass Städte sie noch Jahrzehnte nach seinem Tod unverändert weiterprägten.',
+          source: {
+            id: 'src-fact-alex-bm',
+            author: 'British Museum',
+            title: 'Posthumous Alexander tetradrachms',
+            yearOrPeriod: 'ab 323 v. Chr.',
+          },
+        },
+        dilemma: {
+          id: 'dil-alex-babel',
+          stationLessonId: 'alexander-hellenismus',
+          title: 'Ein Weltreich ohne klaren Nachfolger',
+          roleLabel: 'Du bist ein enger Vertrauter Alexanders in Babylon, Juni 323 v. Chr.',
+          situation:
+            'Der König liegt mit hohem Fieber im Sterben, ein erwachsener Erbe fehlt. Die Generäle blicken bereits misstrauisch aufeinander. Wie sicherst du die Zukunft?',
+          options: [
+            {
+              id: 'teilen',
+              label: 'Das Reich geordnet in große Statthalterschaften aufteilen',
+              perspective: 'Realistische Begrenzung',
+              historicalOutcome:
+                'Nach langen Kriegen entstand genau das: die stabileren Diadochenreiche der Ptolemäer, Seleukiden und Antigoniden.',
+            },
+            {
+              id: 'einheit',
+              label: 'Auf einen gemeinsamen Reichsverweser bis zur Volljährigkeit eines Erben drängen',
+              perspective: 'Bewahrung der Einheit',
+              historicalOutcome:
+                'Diese Regelung wurde zunächst versucht, scheiterte aber bald an der Rivalität der ehrgeizigen Feldherren.',
+            },
+            {
+              id: 'heimat',
+              label: 'Die erschöpften Veteranen geordnet zurück nach Makedonien führen',
+              perspective: 'Sicherung des Kernlands',
+              historicalOutcome:
+                'Viele Soldaten sehnten sich längst nach Hause — die eroberten Gebiete blieben jedoch weiterhin hellenistisch geprägt.',
+            },
+          ],
+          historicalContext:
+            'Politisch zerfiel Alexanders Reich rasch nach 323 v. Chr. — kulturell jedoch verbanden Alexandria, die griechische Koine und das Münzwesen den Raum über drei Jahrhunderte.',
+          sources: [
+            {
+              id: 'src-dil-alex-1',
+              author: 'Arrian',
+              title: 'Anabasis Alexandri',
+              passage: 'Buch 7',
+              yearOrPeriod: '2. Jh. n. Chr.',
+            },
+            {
+              id: 'src-dil-alex-2',
+              author: 'Plutarch',
+              title: 'Parallelbiografien: Alexander',
+              passage: 'Kap. 75–77',
+            },
+          ],
+        },
       },
     ],
   },

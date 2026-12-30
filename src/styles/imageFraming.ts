@@ -115,6 +115,12 @@ const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
   'rom-ostia-thermopolium.webp': COVER_SPEC,
   'rom-limes-wachturm.webp': COVER_SPEC,
   'rom-porta-nigra.webp': COVER_TOP_SPEC,
+
+  // Ausbau 1: Mesopotamien & Alexander der Große
+  'meso-hammurapi-stele.webp': CONTAIN_DARK_SPEC,
+  'meso-zikkurat-ur.webp': COVER_SPEC,
+  'alex-azara-herme.webp': CONTAIN_DARK_SPEC,
+  'alex-tetradrachm.webp': CONTAIN_PARCHMENT_SPEC,
 };
 
 function extractFilename(imageSrc: string): string {

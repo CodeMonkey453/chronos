@@ -5,6 +5,19 @@ import type { Civilization } from '../types/domain.ts';
  */
 export const CIVILIZATIONS: readonly Civilization[] = [
   {
+    id: 'fruehzeit_europa',
+    audioSrc: 'audio/civ-fruehzeit-europa.mp3',
+    epochId: 'fruehgeschichte',
+    themeId: 'aegypten',
+    name: 'Frühe Gesellschaften Europas',
+    subtitle: 'Von eiszeitlicher Höhlenkunst zur Sesshaftigkeit',
+    periodLabel: 'ca. 35.000–3000 v. Chr.',
+    region: 'Mittel- und Westeuropa',
+    summary:
+      'Jäger-und-Sammler-Gruppen schufen in der Eiszeit eindrucksvolle Bildwelten und Kleinkunst. Mit dem Übergang zu Ackerbau, Viehzucht und früher Metallnutzung im Neolithikum und in der Kupferzeit wuchsen dauerhafte Siedlungen und neue soziale Strukturen.',
+    lessonIds: ['lascaux-hoehlenkunst', 'neolithische-revolution'],
+  },
+  {
     id: 'frueher_vorderer_orient',
     epochId: 'fruehgeschichte',
     themeId: 'aegypten',
@@ -17,17 +30,16 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     lessonIds: ['goebekli-tepe'],
   },
   {
-    id: 'fruehzeit_europa',
-    audioSrc: 'audio/civ-fruehzeit-europa.mp3',
-    epochId: 'fruehgeschichte',
+    id: 'mesopotamien',
+    epochId: 'antike',
     themeId: 'aegypten',
-    name: 'Frühe Gesellschaften Europas',
-    subtitle: 'Von eiszeitlicher Höhlenkunst zur Sesshaftigkeit',
-    periodLabel: 'ca. 35.000–3000 v. Chr.',
-    region: 'Mittel- und Westeuropa',
+    name: 'Mesopotamien',
+    subtitle: 'Erste Städte, Keilschrift und altbabylonisches Recht',
+    periodLabel: 'ca. 3500–539 v. Chr.',
+    region: 'Zweistromland (Euphrat und Tigris)',
     summary:
-      'Jäger-und-Sammler-Gruppen schufen in der Eiszeit eindrucksvolle Bildwelten und Kleinkunst. Mit dem Übergang zu Ackerbau, Viehzucht und früher Metallnutzung im Neolithikum und in der Kupferzeit wuchsen dauerhafte Siedlungen und neue soziale Strukturen.',
-    lessonIds: ['lascaux-hoehlenkunst', 'neolithische-revolution'],
+      'Zwischen Euphrat und Tigris entstanden mit Uruk, Ur und Babylon einige der frühesten Großstädte der Welt. Verwaltung und Handel brachten die Keilschrift auf Tontafeln hervor; der Kodex Hammurapi gehört zu den berühmtesten Rechtssammlungen des Altertums.',
+    lessonIds: ['mesopotamien-keilschrift'],
   },
   {
     id: 'altes_aegypten',
@@ -54,6 +66,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     summary:
       'Eigenständige Stadtstaaten (Poleis) prägten Politik, Philosophie, Theater und Baukunst der Antike. In Athen entstand eine direkte Demokratie der männlichen Vollbürger, deren Institutionen zugleich Frauen, Metöken und Versklavte ausschlossen.',
     lessonIds: ['athen-demokratie'],
+  },
+  {
+    id: 'hellenismus',
+    epochId: 'antike',
+    themeId: 'rom',
+    name: 'Makedonien & Hellenismus',
+    subtitle: 'Alexanders Feldzug und Kulturkontakt bis zum Indus',
+    periodLabel: 'ca. 336–30 v. Chr.',
+    region: 'Makedonien, Ägypten, Vorderasien',
+    summary:
+      'Unter Alexander III. von Makedonien zerfiel das Perserreich; griechische Sprache (Koine), Wissenschaft und Stadtgründungen wie Alexandria verflochten sich mit ägyptischen und vorderasiatischen Traditionen in den Diadochenreichen.',
+    lessonIds: ['alexander-hellenismus'],
   },
   {
     id: 'rom_fruehzeit_republik',

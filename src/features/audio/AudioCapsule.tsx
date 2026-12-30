@@ -327,7 +327,7 @@ export function AudioCapsule({
       <div
         role="group"
         aria-label={`${label} Audio`}
-        className="inline-flex min-h-12 max-w-full min-w-0 flex-wrap items-center gap-1.5 rounded-full border border-hairline bg-surface/95 px-1.5 py-0 text-ink shadow-[0_2px_8px_rgba(18,24,38,0.04)] sm:flex-nowrap"
+        className="inline-flex min-h-12 max-w-full min-w-0 flex-wrap items-center gap-1.5 rounded-full border border-hairline bg-stone-subtle/90 px-1.5 py-0 text-ink sm:flex-nowrap"
       >
         {mode === 'mp3' ? (
           <audio
@@ -419,7 +419,7 @@ export function AudioCapsule({
           type="button"
           onClick={handleCycleRate}
           aria-label={`Wiedergabetempo ändern (aktuell ${selectedPresetRate}×)`}
-          className="inline-flex min-h-12 min-w-11 shrink-0 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums text-ink-muted transition-colors hover:bg-stone-subtle/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          className="inline-flex min-h-12 min-w-11 shrink-0 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums text-ink transition-colors hover:bg-hairline/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         >
           {selectedPresetRate}×
         </button>

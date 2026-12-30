@@ -210,7 +210,7 @@ describe('MuseumView', () => {
 
     const artifactsSection = screen.getByRole('region', { name: 'Artefakte' });
     const artifactCards = within(artifactsSection).getAllByRole('article');
-    expect(artifactCards).toHaveLength(20);
+    expect(artifactCards).toHaveLength(22);
 
     // Mittelalter-Artefakt wird aufgrund der Interessen zuerst gezeigt
     expect(artifactCards[0]).toHaveTextContent('Silberdenar Karls des Großen');
@@ -236,7 +236,7 @@ describe('MuseumView', () => {
     const lessonButtons = within(artifactsSection).getAllByRole('button', {
       name: 'Zur zugehörigen Lektion',
     });
-    expect(lessonButtons).toHaveLength(20);
+    expect(lessonButtons).toHaveLength(22);
 
     fireEvent.click(lessonButtons[0]);
     expect(onOpenLesson).toHaveBeenCalledWith('karl-der-grosse');

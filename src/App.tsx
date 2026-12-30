@@ -48,6 +48,7 @@ import {
   type DailyChallengePoolItem,
 } from './features/museum/index.ts';
 import {
+  CoursesHubView,
   GuidedLessonSession,
   PathBossMixSession,
   selectBossMixQuestions,
@@ -677,6 +678,7 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               today={today}
               paths={TOPIC_PATHS}
               overviewMedia={ANTIKE_OVERVIEW_MEDIA}
+              onOpenCourses={() => navigate('/pfade')}
               onOpenPath={(pathId) =>
                 navigate(`/pfad/${encodeURIComponent(pathId)}`)
               }
@@ -690,6 +692,27 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               onStartReview={() => navigate('/wiederholen')}
               onOpenAi={() => navigate('/ki')}
               onStartDailyChallenge={() => navigate('/daily-challenge')}
+            />
+          }
+        />
+        <Route
+          path="/pfade"
+          element={
+            <CoursesHubView
+              paths={TOPIC_PATHS}
+              lessonsById={LESSONS_BY_ID}
+              completedLessons={activeProfile.progress.completedLessons}
+              completedPathBossMixes={
+                activeProfile.progress.completedPathBossMixes
+              }
+              overviewMedia={ANTIKE_OVERVIEW_MEDIA}
+              onOpenPath={(pathId) =>
+                navigate(`/pfad/${encodeURIComponent(pathId)}`)
+              }
+              onOpenPathBossMix={(pathId) =>
+                navigate(`/pfad/${encodeURIComponent(pathId)}/boss-mix`)
+              }
+              onOpenTimeline={() => navigate('/timeline')}
             />
           }
         />

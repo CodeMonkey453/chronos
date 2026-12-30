@@ -10,6 +10,7 @@ import { ARTIFACTS } from './artifacts.ts';
 import { CIVILIZATIONS } from './civilizations.ts';
 import { EPOCHS } from './epochs.ts';
 import { AEGYPTEN_PYRAMIDEN_LESSON } from './lessons/aegyptenPyramiden.ts';
+import { ALEXANDER_HELLENISMUS_LESSON } from './lessons/alexanderHellenismus.ts';
 import { ATHEN_DEMOKRATIE_LESSON } from './lessons/athenDemokratie.ts';
 import { AUFKLAERUNG_FRANZOESISCHE_REVOLUTION_LESSON } from './lessons/aufklaerungFranzoesischeRevolution.ts';
 import { CAESAR_RUBIKON_LESSON } from './lessons/caesarRubikon.ts';
@@ -24,6 +25,7 @@ import { KOLONIALISMUS_BERLINER_KONFERENZ_LESSON } from './lessons/kolonialismus
 import { KOLUMBUS_AMERIKAS_1492_LESSON } from './lessons/kolumbusAmerikas1492.ts';
 import { LASCAUX_HOEHLENKUNST_LESSON } from './lessons/lascauxHoehlenkunst.ts';
 import { LEONARDO_RENAISSANCE_LESSON } from './lessons/leonardoRenaissance.ts';
+import { MESOPOTAMIEN_KEILSCHRIFT_LESSON } from './lessons/mesopotamienKeilschrift.ts';
 import { MONDLANDUNG_1969_LESSON } from './lessons/mondlandung1969.ts';
 import { NEOLITHISCHE_REVOLUTION_LESSON } from './lessons/neolithischeRevolution.ts';
 import { PEST_SPAETMITTELALTER_LESSON } from './lessons/pestSpaetmittelalter.ts';
@@ -63,8 +65,10 @@ export const LESSONS: readonly Lesson[] = [
   LASCAUX_HOEHLENKUNST_LESSON,
   NEOLITHISCHE_REVOLUTION_LESSON,
   GOEBEKLI_TEPE_LESSON,
+  MESOPOTAMIEN_KEILSCHRIFT_LESSON,
   AEGYPTEN_PYRAMIDEN_LESSON,
   ATHEN_DEMOKRATIE_LESSON,
+  ALEXANDER_HELLENISMUS_LESSON,
   ROM_GRUENDUNG_REPUBLIK_LESSON,
   ROM_HANNIBAL_PUNISCHE_KRIEGE_LESSON,
   CAESAR_RUBIKON_LESSON,

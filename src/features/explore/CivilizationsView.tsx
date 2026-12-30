@@ -118,14 +118,11 @@ export function CivilizationsView({
 
   return (
     <div className="w-full min-w-0 space-y-8">
-      <header className="rounded-3xl bg-navy-deep px-6 py-7 text-paper shadow-[0_14px_34px_rgba(14,21,37,0.2)] sm:px-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">
-          Völker &amp; Kulturen
-        </p>
-        <h1 className="mt-1.5 break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-paper sm:text-4xl">
+      <header className="space-y-1.5 border-b border-hairline pb-5">
+        <h1 className="break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
           Völker entdecken
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75 sm:text-[15px]">
+        <p className="max-w-2xl text-[15px] leading-relaxed text-ink-muted sm:text-base">
           Kulturen, Herrschaftsverbände, Regionen und zugehörige Lektionen —
           offen gegliedert nach Epoche.
         </p>

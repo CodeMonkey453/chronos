@@ -1,5 +1,12 @@
-import { ArrowRight, Check, Flame, Lock, RotateCcw, Sparkles } from 'lucide-react';
-import { EPOCH_VISUALS } from '../../styles/epochVisuals.ts';
+import {
+  ArrowRight,
+  Check,
+  Compass,
+  Flame,
+  Headphones,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react';
 import { getImageFrameSpec } from '../../styles/imageFraming.ts';
 import type {
   Civilization,
@@ -11,7 +18,6 @@ import type {
   UserProfile,
 } from '../../types/index.ts';
 import { resolveAssetUrl } from '../../utils/assetUrl.ts';
-import { TopicPathsSection } from '../paths/TopicPathsSection.tsx';
 import { getDailyGoalStatus } from './engine.ts';
 import {
   getDueReviewItems,
@@ -21,7 +27,6 @@ import { getEffectiveCurrentStreak } from './streak.ts';
 import {
   getCivilizationLessonStates,
   type CivilizationLessonState,
-  type LessonUnlockStatus,
 } from './unlocking.ts';
 
 export interface StartDashboardProps {
@@ -35,26 +40,14 @@ export interface StartDashboardProps {
   onStartDailyChallenge?: () => void;
   paths?: readonly TopicPath[];
   overviewMedia?: TopicMediaPack;
+  onOpenCourses?: () => void;
   onOpenPath?: (pathId: string) => void;
   onOpenPathBossMix?: (pathId: string) => void;
   onOpenTimeline?: () => void;
 }
 
-const STATUS_LABELS: Record<LessonUnlockStatus, string> = {
-  completed: 'Abgeschlossen',
-  unlocked: 'Offen',
-  locked: 'Gesperrt',
-};
-
 function formatStreakLabel(streakDays: number): string {
   return `${streakDays} ${streakDays === 1 ? 'Tag' : 'Tage'}`;
-}
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 function pickFeaturedLesson(
@@ -76,6 +69,11 @@ function pickFeaturedLesson(
   return allStates.find((entry) => entry.status !== 'locked') ?? null;
 }
 
+/**
+ * Kompaktes Tages-Dashboard (#/):
+ * Ruhige helle Optik mit hohem Kontrast — Tagesziel, Streak, Heute dran,
+ * Wiederholung, Daily Challenge und direkter Einstieg in „Kurse“.
+ */
 export function StartDashboard({
   profile,
   civilizations,
@@ -87,11 +85,10 @@ export function StartDashboard({
   onStartDailyChallenge,
   paths,
   overviewMedia,
+  onOpenCourses,
   onOpenPath,
   onOpenPathBossMix,
-  onOpenTimeline,
 }: StartDashboardProps) {
-  const reduceMotion = prefersReducedMotion();
   const dailyGoal = getDailyGoalStatus(profile.progress, today);
   const streakDays = getEffectiveCurrentStreak(profile.progress, today);
   const dueItems = getDueReviewItems(profile.progress.reviewQueue, today);
@@ -104,245 +101,204 @@ export function StartDashboard({
   const dailyChallengeDone =
     profile.progress.completedDailyChallenges.includes(today);
 
-  const statesByCivilization = new Map<string, CivilizationLessonState[]>();
   const allLessonStates: CivilizationLessonState[] = [];
-  const civilizationById = new Map<string, Civilization>();
-
   for (const civilization of civilizations) {
-    civilizationById.set(civilization.id, civilization);
     const civLessons = lessons.filter(
       (lesson) => lesson.civilizationId === civilization.id,
     );
-    const states = getCivilizationLessonStates(
-      civLessons,
-      profile.progress.completedLessons,
+    allLessonStates.push(
+      ...getCivilizationLessonStates(
+        civLessons,
+        profile.progress.completedLessons,
+      ),
     );
-    statesByCivilization.set(civilization.id, states);
-    allLessonStates.push(...states);
   }
 
   const featuredEntry = pickFeaturedLesson(allLessonStates, profile.interests);
-  const featuredCiv = featuredEntry
-    ? civilizationById.get(featuredEntry.lesson.civilizationId)
-    : undefined;
+  const caesarEntry = allLessonStates.find(
+    (entry) => entry.lesson.id === 'caesar-rubikon',
+  );
+  const quickLessons = [
+    ...(featuredEntry ? [featuredEntry] : []),
+    ...(caesarEntry && caesarEntry.lesson.id !== featuredEntry?.lesson.id
+      ? [caesarEntry]
+      : []),
+  ];
+
+  const featuredPaths = (paths ?? []).slice(0, 3);
+  const romePath = paths?.find((p) => p.id === 'roemisches-reich');
 
   return (
-    <div className="w-full min-w-0 space-y-10">
-      {/* Kompakte Nachtblau-Statusleiste */}
-      <section
-        aria-label="Übersicht"
-        className="relative overflow-hidden rounded-3xl bg-navy-deep px-6 py-6 text-paper shadow-[0_16px_38px_rgba(14,21,37,0.2)] sm:px-8 sm:py-7"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-        >
-          {!reduceMotion ? (
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster={resolveAssetUrl('images/hero-astrolabe-poster.webp')}
-              className="h-full w-full object-cover opacity-20"
+    <div className="w-full min-w-0 space-y-9">
+      {/* Offene Tages-Kopfzeile + kompakte Status-Kacheln */}
+      <header className="space-y-5 border-b border-hairline pb-7">
+        <div className="space-y-1">
+          <h1 className="break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
+            Willkommen, {profile.name}
+          </h1>
+          <p className="text-[15px] text-ink-muted">
+            Dein heutiger Überblick — kurz, ruhig und klar.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="space-y-2 rounded-2xl border border-hairline bg-surface p-4">
+            <div className="flex items-baseline justify-between gap-2 text-[13px]">
+              <span className="font-medium text-ink-muted">Tagesziel</span>
+              <span className="font-semibold tabular-nums text-ink">
+                {dailyGoal.earnedToday} / {dailyGoal.goalXp} XP
+              </span>
+            </div>
+            {dailyGoal.isCompleted ? (
+              <p className="text-xs font-semibold text-bronze">
+                Tagesziel erreicht
+              </p>
+            ) : null}
+            <div
+              className="h-2 w-full overflow-hidden rounded-full bg-stone-subtle"
+              role="progressbar"
+              aria-label="Tagesziel"
+              aria-valuemin={0}
+              aria-valuemax={Math.max(dailyGoal.goalXp, 0)}
+              aria-valuenow={Math.min(
+                Math.max(dailyGoal.earnedToday, 0),
+                Math.max(dailyGoal.goalXp, 0),
+              )}
             >
-              <source
-                src={resolveAssetUrl('media/hero-astrolabe.mp4')}
-                type="video/mp4"
-              />
-            </video>
-          ) : (
-            <img
-              src={resolveAssetUrl('images/hero-astrolabe-poster.webp')}
-              alt=""
-              className="h-full w-full object-cover opacity-18"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-r from-navy-deep/92 via-navy/85 to-navy-soft/88" />
-        </div>
-
-        <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center">
-          <div className="min-w-0 space-y-4">
-            <div className="space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">
-                Lernübersicht
-              </p>
-              <h1 className="break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-paper sm:text-4xl">
-                Willkommen, {profile.name}
-              </h1>
-            </div>
-
-            <div className="max-w-md space-y-2">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/65">
-                  Tagesziel
-                </span>
-                <span className="text-sm font-semibold tabular-nums text-gold-bright">
-                  {dailyGoal.earnedToday} / {dailyGoal.goalXp} XP
-                </span>
-              </div>
               <div
-                className="h-1.5 w-full overflow-hidden rounded-full bg-white/15"
-                role="progressbar"
-                aria-label="Tagesziel"
-                aria-valuemin={0}
-                aria-valuemax={Math.max(dailyGoal.goalXp, 0)}
-                aria-valuenow={Math.min(
-                  Math.max(dailyGoal.earnedToday, 0),
-                  Math.max(dailyGoal.goalXp, 0),
-                )}
-              >
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-gold to-gold-bright transition-[width] duration-300"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-              {dailyGoal.isCompleted ? (
-                <p className="text-xs font-medium text-gold-bright">
-                  Tagesziel erreicht
-                </p>
-              ) : null}
+                className="h-full rounded-full bg-navy transition-[width] duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 divide-x divide-white/15 border-t border-white/12 pt-4 lg:border-t-0 lg:border-l lg:border-white/15 lg:pl-6 lg:pt-0">
-            <div className="min-w-0 pr-4">
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-paper/60">
-                Streak
-              </p>
-              <p className="mt-1 font-serif text-2xl font-semibold tabular-nums text-paper sm:text-3xl">
-                {formatStreakLabel(streakDays)}
-              </p>
-            </div>
-            <div className="min-w-0 pl-5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-paper/60">
-                Gesamt-XP
-              </p>
-              <p className="mt-1 font-serif text-2xl font-semibold tabular-nums text-gold-bright sm:text-3xl">
-                {formattedTotalXp} XP
-              </p>
-            </div>
+          <div className="rounded-2xl border border-hairline bg-surface p-4">
+            <p className="text-[13px] font-medium text-ink-muted">Streak</p>
+            <p className="mt-1 font-serif text-2xl font-semibold tabular-nums text-ink">
+              {formatStreakLabel(streakDays)}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-hairline bg-surface p-4">
+            <p className="text-[13px] font-medium text-ink-muted">Gesamt-XP</p>
+            <p className="mt-1 font-serif text-2xl font-semibold tabular-nums text-ink">
+              {formattedTotalXp} XP
+            </p>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* Asymmetrisches Magazin-Feature: Leit-Lektion + offene Aktionsspalte */}
-      <section className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
-        {featuredEntry ? (
-          (() => {
-            const visual = EPOCH_VISUALS[featuredEntry.lesson.epochId];
-            const frame = getImageFrameSpec(featuredEntry.lesson.imageSrc);
-            const imgUrl = featuredEntry.lesson.imageSrc
-              ? resolveAssetUrl(featuredEntry.lesson.imageSrc)
-              : resolveAssetUrl(visual.motifPath);
+      {/* Heute dran: Haupt-Fokus + Wiederholung / Daily Challenge */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
+        <div className="space-y-4">
+          <h2 className="font-serif text-2xl font-semibold text-ink">
+            Heute dran
+          </h2>
+
+          {quickLessons.map((entry, idx) => {
+            const frame = getImageFrameSpec(entry.lesson.imageSrc);
+            const isCompleted = entry.status === 'completed';
 
             return (
               <article
-                aria-label="Empfohlene Lektion"
-                className="group min-w-0 space-y-4"
+                key={entry.lesson.id}
+                className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_4px_16px_rgba(21,24,33,0.04)]"
               >
-                <div
-                  className={`aspect-[16/10] w-full overflow-hidden rounded-2xl ${frame.backdropClass}`}
-                >
-                  <img
-                    src={imgUrl}
-                    alt={
-                      featuredEntry.lesson.imageAlt ??
-                      featuredEntry.lesson.title
-                    }
-                    className={`${frame.imgClass} motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]`}
-                  />
-                </div>
-
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] ${visual.badgeClass}`}
+                <div className="grid grid-cols-1 sm:grid-cols-[170px_minmax(0,1fr)]">
+                  {entry.lesson.imageSrc ? (
+                    <div
+                      className={`aspect-[16/10] w-full overflow-hidden sm:aspect-auto ${frame.backdropClass}`}
                     >
-                      {visual.label}
-                    </span>
-                    <span className="text-xs font-medium text-ink-muted">
-                      {featuredCiv?.name ?? featuredEntry.lesson.civilizationId} ·{' '}
-                      {featuredEntry.lesson.periodLabel} ·{' '}
-                      {featuredEntry.lesson.estimatedMinutes} Min.
-                    </span>
-                  </div>
-
-                  <h2 className="break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-ink">
-                    {featuredEntry.lesson.title}
-                  </h2>
-
-                  <p className="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-[15px]">
-                    {featuredEntry.lesson.subtitle}
-                  </p>
-
-                  <div className="pt-1">
-                    <button
-                      type="button"
-                      onClick={() => onOpenLesson(featuredEntry.lesson.id)}
-                      className="inline-flex min-h-12 items-center gap-2.5 rounded-xl bg-navy px-6 py-3 text-sm font-semibold text-gold-bright shadow-[0_8px_20px_rgba(14,21,37,0.18)] transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                    >
-                      <span>
-                        {featuredEntry.status === 'completed'
-                          ? 'Erneut vertiefen'
-                          : 'Weiterlernen'}
-                      </span>
-                      <ArrowRight
-                        className="h-4 w-4 shrink-0"
-                        aria-hidden="true"
+                      <img
+                        src={resolveAssetUrl(entry.lesson.imageSrc)}
+                        alt={entry.lesson.imageAlt ?? entry.lesson.title}
+                        className={frame.imgClass}
                       />
-                    </button>
+                    </div>
+                  ) : null}
+
+                  <div className="flex min-w-0 flex-col gap-2.5 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                      <span className="font-medium text-bronze">
+                        {entry.lesson.periodLabel} ·{' '}
+                        {entry.lesson.estimatedMinutes} Min.
+                      </span>
+                      {isCompleted ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-bronze">
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Abgeschlossen</span>
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <h3 className="break-words font-serif text-xl font-semibold leading-snug text-ink sm:text-2xl">
+                      {entry.lesson.title}
+                    </h3>
+                    <p className="text-[14px] leading-relaxed text-ink-muted">
+                      {entry.lesson.subtitle}
+                    </p>
+
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() => onOpenLesson(entry.lesson.id)}
+                        className={[
+                          'inline-flex min-h-12 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                          idx === 0
+                            ? 'bg-navy text-paper hover:bg-navy-soft'
+                            : 'border border-navy/25 bg-paper text-navy hover:bg-stone-subtle',
+                        ].join(' ')}
+                      >
+                        <span>
+                          {isCompleted ? 'Erneut öffnen' : 'Weiterlernen'}
+                        </span>
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
             );
-          })()
-        ) : null}
+          })}
+        </div>
 
-        <div className="flex min-w-0 flex-col divide-y divide-hairline border-t border-b border-hairline">
-          <section aria-label="Wiederholungen" className="space-y-3 py-5">
+        <div className="space-y-4">
+          <h2 className="font-serif text-2xl font-semibold text-ink">
+            Kurzrunden
+          </h2>
+
+          <section
+            aria-label="Wiederholungen"
+            className="space-y-3 rounded-2xl border border-hairline bg-surface p-5"
+          >
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 space-y-1">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze">
-                  1 / 3 / 7 Wiederholung
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-[13px] font-semibold text-bronze">
+                  1/3/7-Wiederholung
                 </p>
-                <h2 className="font-serif text-xl font-semibold leading-snug text-ink">
+                <h3 className="font-serif text-xl font-semibold text-ink">
                   {dueItems.length > 0
                     ? 'Fällige Auffrischung'
                     : 'Keine Wiederholungen fällig'}
-                </h2>
+                </h3>
               </div>
-              <RotateCcw
-                className="mt-1 h-4 w-4 shrink-0 text-bronze"
-                aria-hidden="true"
-              />
+              <RotateCcw className="mt-1 h-5 w-5 shrink-0 text-bronze" aria-hidden="true" />
             </div>
 
             {dueItems.length > 0 ? (
-              <div className="space-y-3.5">
-                <p className="text-sm leading-relaxed text-ink-muted">
-                  {dueItems.length === 1
-                    ? 'Eine Frage aus vergangenen Lektionen steht heute zur Wiederholung bereit.'
-                    : `${dueItems.length} Fragen aus vergangenen Lektionen stehen heute zur Wiederholung bereit.`}
-                </p>
-                <button
-                  type="button"
-                  onClick={onStartReview}
-                  className="inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-gold px-4 py-3 text-sm font-semibold text-navy-deep shadow-[0_6px_16px_rgba(200,162,74,0.28)] transition-colors hover:bg-gold-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                >
-                  <span>Heute wiederholen ({dueItems.length})</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={onStartReview}
+                className="inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-gold px-4 py-3 text-sm font-semibold text-navy-deep transition-colors hover:bg-gold-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              >
+                <span>Heute wiederholen ({dueItems.length})</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
             ) : (
-              <div className="space-y-2">
-                <p className="text-sm leading-relaxed text-ink-muted">
-                  Alle fälligen Fragen wurden bearbeitet. Neue Aufgaben erscheinen
-                  automatisch nach dem 1/3/7-Tage-Rhythmus.
-                </p>
+              <div className="space-y-1.5 text-[14px] text-ink-muted">
+                <p>Alles Aktuelle wurde bereits bearbeitet.</p>
                 {upcomingReview ? (
-                  <p className="text-xs font-semibold text-bronze">
+                  <p className="text-[13px] font-semibold text-bronze">
                     {upcomingReview.daysUntil === 1
                       ? `Nächste Wiederholung: morgen (${upcomingReview.countAtNextDate})`
                       : `Nächste Wiederholung: in ${upcomingReview.daysUntil} Tagen (${upcomingReview.countAtNextDate})`}
@@ -356,31 +312,22 @@ export function StartDashboard({
             <button
               type="button"
               onClick={onStartDailyChallenge}
-              className="group flex min-h-12 w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:bg-stone-subtle/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="flex min-h-14 w-full items-center justify-between gap-4 rounded-2xl border border-hairline bg-surface p-5 text-left transition-colors hover:bg-stone-subtle/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
-              <span className="flex min-w-0 items-start gap-3.5">
-                <Flame
-                  className="mt-1 h-5 w-5 shrink-0 text-bronze"
-                  aria-hidden="true"
-                />
+              <span className="flex min-w-0 items-start gap-3">
+                <Flame className="mt-0.5 h-5 w-5 shrink-0 text-bronze" aria-hidden="true" />
                 <span className="min-w-0 space-y-0.5">
-                  <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze">
-                    Daily Challenge · 60 Sek.
-                  </span>
-                  <span className="block font-serif text-lg font-semibold leading-snug text-ink">
+                  <span className="block font-serif text-lg font-semibold text-ink">
                     Tägliche Kurzrunde
                   </span>
-                  <span className="block text-xs text-ink-muted">
+                  <span className="block text-[13px] text-ink-muted">
                     {dailyChallengeDone
-                      ? 'Heute bereits erledigt — erneut spielen'
-                      : 'Gemischte Fragen · zählt für deinen Streak'}
+                      ? 'Heute erledigt — erneut spielen'
+                      : '60 Sek. gemischte Fragen'}
                   </span>
                 </span>
               </span>
-              <ArrowRight
-                className="h-4 w-4 shrink-0 text-bronze transition-transform motion-safe:group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
+              <ArrowRight className="h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />
             </button>
           ) : null}
 
@@ -388,233 +335,110 @@ export function StartDashboard({
             <button
               type="button"
               onClick={onOpenAi}
-              className="group flex min-h-12 w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:bg-stone-subtle/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="flex min-h-14 w-full items-center justify-between gap-4 rounded-2xl border border-hairline bg-surface p-5 text-left transition-colors hover:bg-stone-subtle/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
-              <span className="flex min-w-0 items-start gap-3.5">
-                <Sparkles
-                  className="mt-1 h-5 w-5 shrink-0 text-bronze"
-                  aria-hidden="true"
-                />
+              <span className="flex min-w-0 items-start gap-3">
+                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-bronze" aria-hidden="true" />
                 <span className="min-w-0 space-y-0.5">
-                  <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze">
-                    KI-Seite · Erklärungen &amp; Zeitzeugen
+                  <span className="block font-serif text-lg font-semibold text-ink">
+                    KI-Begleiter fragen
                   </span>
-                  <span className="block font-serif text-lg font-semibold leading-snug text-ink">
-                    Fragen an den KI-Begleiter stellen
-                  </span>
-                  <span className="block text-xs text-ink-muted">
-                    Epochen-Überblick, Quellenfragen und Perspektiven
+                  <span className="block text-[13px] text-ink-muted">
+                    Erklärungen, Quellen &amp; Zeitzeugen
                   </span>
                 </span>
               </span>
-              <ArrowRight
-                className="h-4 w-4 shrink-0 text-bronze transition-transform motion-safe:group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
+              <ArrowRight className="h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />
             </button>
           ) : null}
         </div>
       </section>
 
-      {/* Universelle Themen-Pfade (Duolingo-Schach-Modus für alle Themen) */}
-      {paths && paths.length > 0 && onOpenPath && onOpenPathBossMix && onOpenTimeline ? (
-        <TopicPathsSection
-          paths={paths}
-          completedLessons={profile.progress.completedLessons}
-          completedPathBossMixes={profile.progress.completedPathBossMixes}
-          overviewMedia={overviewMedia}
-          onOpenPath={onOpenPath}
-          onOpenPathBossMix={onOpenPathBossMix}
-          onOpenTimeline={onOpenTimeline}
-        />
-      ) : null}
+      {/* Schnellzugriff auf „Kurse“ & Medien-Überblick */}
+      {paths && paths.length > 0 && onOpenPath ? (
+        <section
+          aria-label="Kurse Schnellzugriff"
+          className="space-y-4 border-t border-hairline pt-7"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="inline-flex items-center gap-2 font-serif text-2xl font-semibold text-ink">
+              <Compass className="h-5 w-5 text-bronze" aria-hidden="true" />
+              <span>Kurse im Überblick</span>
+            </h2>
+            {onOpenCourses ? (
+              <button
+                type="button"
+                onClick={onOpenCourses}
+                className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-bronze underline underline-offset-4 hover:text-ink"
+              >
+                <span>Alle {paths.length} Kurse öffnen</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
 
-      {/* Offene Lektionspfade ohne Karton-in-Karton */}
-      <section className="space-y-6 border-t border-hairline pt-8" aria-label="Lektionspfade">
-        <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-bronze">
-            Lektionspfade
-          </p>
-          <h2 className="font-serif text-2xl font-semibold leading-tight text-ink sm:text-3xl">
-            Epochen &amp; Kulturen
-          </h2>
-        </div>
-
-        {civilizations.length === 0 ? (
-          <p className="text-sm leading-relaxed text-ink-muted">
-            Aktuell sind noch keine Lektionspfade hinterlegt.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-2">
-            {civilizations.map((civilization) => {
-              const visual = EPOCH_VISUALS[civilization.epochId];
-              const lessonStates =
-                statesByCivilization.get(civilization.id) ?? [];
-              const completedCount = lessonStates.filter(
-                (entry) => entry.status === 'completed',
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {featuredPaths.map((path) => {
+              const done = path.stations.filter((st) =>
+                Object.hasOwn(profile.progress.completedLessons, st.lessonId),
               ).length;
-              const completionPercent =
-                lessonStates.length > 0
-                  ? Math.round((completedCount / lessonStates.length) * 100)
-                  : 0;
-              const leadPhoto = lessonStates[0]?.lesson.imageSrc;
-              const leadFrame = getImageFrameSpec(leadPhoto);
-              const headerImgUrl = leadPhoto
-                ? resolveAssetUrl(leadPhoto)
-                : resolveAssetUrl(visual.motifPath);
+              const frame = getImageFrameSpec(path.coverImageSrc);
 
               return (
-                <article
-                  key={civilization.id}
-                  className={`min-w-0 space-y-4 border-t-2 ${visual.chapterRuleClass} pt-5`}
+                <button
+                  key={path.id}
+                  type="button"
+                  onClick={() => onOpenPath(path.id)}
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-surface text-left transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                 >
-                  <header className="flex items-start gap-4">
-                    <div
-                      className={`h-20 w-28 shrink-0 overflow-hidden rounded-xl ${leadFrame.backdropClass}`}
-                    >
-                      <img
-                        src={headerImgUrl}
-                        alt=""
-                        aria-hidden="true"
-                        className={leadFrame.imgClass}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${visual.accentTextClass}`}
-                        >
-                          {visual.label}
-                        </span>
-                        <span className="text-xs font-medium tabular-nums text-ink-muted">
-                          {completedCount} / {lessonStates.length}
-                        </span>
-                      </div>
-                      <h3 className="break-words font-serif text-xl font-semibold leading-snug text-ink">
-                        {civilization.name}
-                      </h3>
-                      <p className="text-xs text-ink-muted">
-                        {civilization.periodLabel} · {civilization.subtitle}
-                      </p>
-                    </div>
-                  </header>
-
-                  {lessonStates.length > 0 ? (
-                    <div
-                      className="h-1 w-full overflow-hidden rounded-full bg-stone-subtle"
-                      aria-hidden="true"
-                    >
-                      <div
-                        className={`h-full rounded-full bg-gradient-to-r ${visual.bandClass} transition-[width] duration-300`}
-                        style={{ width: `${completionPercent}%` }}
-                      />
-                    </div>
-                  ) : null}
-
-                  {lessonStates.length === 0 ? (
-                    <p className="text-sm text-ink-muted">
-                      Für dieses Volk sind noch keine Lektionen verfügbar.
+                  <div
+                    className={`aspect-[16/9] w-full overflow-hidden ${frame.backdropClass}`}
+                  >
+                    <img
+                      src={resolveAssetUrl(path.coverImageSrc)}
+                      alt={path.coverImageAlt}
+                      className={`${frame.imgClass} motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]`}
+                    />
+                  </div>
+                  <div className="space-y-1 p-4">
+                    <p className="text-[13px] font-medium tabular-nums text-ink-muted">
+                      {done} / {path.stations.length} Stationen
                     </p>
-                  ) : (
-                    <ol className="divide-y divide-hairline border-t border-b border-hairline">
-                      {lessonStates.map(
-                        ({ lesson, status, unlockingLessonTitle }) => {
-                          const isLocked = status === 'locked';
-                          const isCompleted = status === 'completed';
-
-                          const hintId =
-                            isLocked && unlockingLessonTitle
-                              ? `start-unlock-hint-${lesson.id}`
-                              : undefined;
-
-                          return (
-                            <li key={lesson.id} className="min-w-0 py-3.5">
-                              <button
-                                type="button"
-                                disabled={isLocked}
-                                aria-describedby={hintId}
-                                onClick={() => onOpenLesson(lesson.id)}
-                                className={[
-                                  'group flex min-h-12 w-full min-w-0 items-start gap-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-                                  isLocked
-                                    ? 'cursor-not-allowed text-ink-muted opacity-80'
-                                    : 'text-ink hover:bg-stone-subtle/35',
-                                ].join(' ')}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className={[
-                                    'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs',
-                                    isCompleted
-                                      ? 'border-gold bg-navy text-gold-bright'
-                                      : isLocked
-                                        ? 'border-hairline bg-stone-subtle text-ink-muted'
-                                        : 'border-navy/30 bg-surface font-semibold text-navy',
-                                  ].join(' ')}
-                                >
-                                  {isCompleted ? (
-                                    <Check className="h-3.5 w-3.5" />
-                                  ) : isLocked ? (
-                                    <Lock className="h-3 w-3" />
-                                  ) : (
-                                    <span className="tabular-nums">
-                                      {lesson.orderInCivilization}
-                                    </span>
-                                  )}
-                                </span>
-
-                                <span className="min-w-0 flex-1 space-y-1">
-                                  <span className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                                    <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
-                                      {lesson.periodLabel} ·{' '}
-                                      {lesson.estimatedMinutes} Min.
-                                    </span>
-                                    <span
-                                      className={[
-                                        'text-[11px] font-semibold uppercase tracking-[0.08em]',
-                                        isCompleted
-                                          ? 'text-bronze'
-                                          : isLocked
-                                            ? 'text-ink-muted'
-                                            : visual.accentTextClass,
-                                      ].join(' ')}
-                                    >
-                                      {STATUS_LABELS[status]}
-                                    </span>
-                                  </span>
-
-                                  <span className="block break-words font-serif text-base font-semibold leading-snug">
-                                    {lesson.title}
-                                  </span>
-                                </span>
-
-                                {!isLocked ? (
-                                  <ArrowRight
-                                    className="mt-1.5 h-3.5 w-3.5 shrink-0 text-bronze transition-transform motion-safe:group-hover:translate-x-0.5"
-                                    aria-hidden="true"
-                                  />
-                                ) : null}
-                              </button>
-                              {hintId && unlockingLessonTitle ? (
-                                <p
-                                  id={hintId}
-                                  className="mt-0.5 pl-10.5 text-xs font-medium text-ink-muted"
-                                >
-                                  Nach „{unlockingLessonTitle}“
-                                </p>
-                              ) : null}
-                            </li>
-                          );
-                        },
-                      )}
-                    </ol>
-                  )}
-                </article>
+                    <h3 className="font-serif text-lg font-semibold leading-snug text-ink">
+                      {path.title}
+                    </h3>
+                  </div>
+                </button>
               );
             })}
           </div>
-        )}
-      </section>
+
+          {(overviewMedia || romePath) && onOpenPathBossMix ? (
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              {overviewMedia && onOpenCourses ? (
+                <button
+                  type="button"
+                  onClick={onOpenCourses}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-hairline bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-stone-subtle"
+                >
+                  <Headphones className="h-4 w-4 text-bronze" aria-hidden="true" />
+                  <span>Hörfolge &amp; Video: Antike im Überblick</span>
+                </button>
+              ) : null}
+              {romePath ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenPath(romePath.id)}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-hairline bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-stone-subtle"
+                >
+                  <span>Das Römische Reich öffnen</span>
+                  <ArrowRight className="h-4 w-4 text-bronze" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
     </div>
   );
 }
