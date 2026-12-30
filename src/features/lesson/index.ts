@@ -11,13 +11,20 @@ export { ReviewSession } from './ReviewSession.tsx';
 export type { ReviewSessionItem, ReviewSessionProps } from './ReviewSession.tsx';
 
 export { CauseEffectView } from './questions/CauseEffectView.tsx';
+export { ClozeChipsView } from './questions/ClozeChipsView.tsx';
 export { FactOrMythView } from './questions/FactOrMythView.tsx';
 export { ImageChoiceView } from './questions/ImageChoiceView.tsx';
 export { MultipleChoiceView } from './questions/MultipleChoiceView.tsx';
+export { PairMatchingView } from './questions/PairMatchingView.tsx';
 export { QuestionRenderer } from './questions/QuestionRenderer.tsx';
 export type { QuestionRendererWithSourcesProps } from './questions/QuestionRenderer.tsx';
 export { TimelineOrderView } from './questions/TimelineOrderView.tsx';
+export { TwoBucketSortView } from './questions/TwoBucketSortView.tsx';
 export { YearSliderView } from './questions/YearSliderView.tsx';
+export {
+  deterministicShuffle,
+  getShuffledChoiceOptions,
+} from './deterministicOrder.ts';
 export {
   evaluateYearSlider,
   historicalYearToSliderValue,

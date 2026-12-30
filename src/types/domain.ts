@@ -159,13 +159,63 @@ export interface ImageChoiceQuestion extends QuestionBase {
   correctOptionId: string;
 }
 
+export interface ClozeGap {
+  id: string;
+  correctChipId: string;
+}
+
+export interface ClozeChip {
+  id: string;
+  text: string;
+}
+
+export interface ClozeChipsQuestion extends QuestionBase {
+  type: 'cloze_chips';
+  segments: readonly string[];
+  gaps: readonly ClozeGap[];
+  chips: readonly ClozeChip[];
+}
+
+export interface SortBucket {
+  id: string;
+  label: string;
+}
+
+export interface TwoBucketSortItem {
+  id: string;
+  text: string;
+  bucketId: string;
+}
+
+export interface TwoBucketSortQuestion extends QuestionBase {
+  type: 'two_bucket_sort';
+  buckets: readonly [SortBucket, SortBucket];
+  items: readonly TwoBucketSortItem[];
+}
+
+export interface MatchingPair {
+  id: string;
+  left: string;
+  right: string;
+}
+
+export interface PairMatchingQuestion extends QuestionBase {
+  type: 'pair_matching';
+  leftLabel: string;
+  rightLabel: string;
+  pairs: readonly MatchingPair[];
+}
+
 export type Question =
   | MultipleChoiceQuestion
   | FactOrMythQuestion
   | TimelineOrderQuestion
   | YearSliderQuestion
   | CauseEffectQuestion
-  | ImageChoiceQuestion;
+  | ImageChoiceQuestion
+  | ClozeChipsQuestion
+  | TwoBucketSortQuestion
+  | PairMatchingQuestion;
 
 export type QuestionType = Question['type'];
 

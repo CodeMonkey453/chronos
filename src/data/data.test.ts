@@ -1,10 +1,12 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { getShuffledChoiceOptions } from '../features/lesson/deterministicOrder.ts';
 import { EPOCH_VISUALS } from '../styles/epochVisuals.ts';
 import type {
   EpochId,
   ImageAttribution,
+  Question,
   QuestionType,
   ThemeId,
 } from '../types/domain.ts';
@@ -45,7 +47,7 @@ const ALL_THEME_IDS: readonly ThemeId[] = [
   'moderne',
 ];
 
-const ALL_QUESTION_TYPES: readonly QuestionType[] = [
+const ALL_BASE_QUESTION_TYPES: readonly QuestionType[] = [
   'multiple_choice',
   'fact_or_myth',
   'timeline_order',
@@ -53,6 +55,47 @@ const ALL_QUESTION_TYPES: readonly QuestionType[] = [
   'cause_effect',
   'image_choice',
 ];
+
+function getQuestionFingerprint(question: Question): string {
+  switch (question.type) {
+    case 'fact_or_myth':
+      return question.statement;
+    case 'cause_effect':
+      return question.pairs.map((p) => `${p.cause} ${p.effect}`).join(' ');
+    case 'timeline_order':
+      return `${question.prompt} ${question.items.map((i) => i.label).join(' ')}`;
+    case 'cloze_chips':
+      return `${question.segments.join(' ')} ${question.gaps
+        .map((g) => g.correctChipId)
+        .join(' ')}`;
+    case 'two_bucket_sort':
+      return `${question.buckets.map((b) => b.label).join(' ')} ${question.items
+        .map((i) => i.text)
+        .join(' ')}`;
+    case 'pair_matching':
+      return `${question.leftLabel} ${question.rightLabel} ${question.pairs
+        .map((p) => `${p.left} ${p.right}`)
+        .join(' ')}`;
+    default:
+      return question.prompt;
+  }
+}
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function tokenize(value: string): Set<string> {
+  return new Set(
+    normalizeText(value)
+      .split(' ')
+      .filter((word) => word.length > 2),
+  );
+}
 
 function collectUncertaintyText(
   items: ReadonlyArray<{
@@ -199,13 +242,16 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
         }
       }
 
-      const typesSeen = new Set<QuestionType>();
+      const baseTypesSeen = new Set<QuestionType>();
       for (const question of lesson.questions) {
         totalQuestions += 1;
         expect(question.lessonId).toBe(lesson.id);
         expect(allQuestionIds.has(question.id)).toBe(false);
         allQuestionIds.add(question.id);
-        typesSeen.add(question.type);
+        if (ALL_BASE_QUESTION_TYPES.includes(question.type)) {
+          baseTypesSeen.add(question.type);
+        }
+        expect(question.prompt.length, `Prompt zu lang: ${question.id}`).toBeLessThanOrEqual(220);
         expect(question.sourceIds.length).toBeGreaterThan(0);
         for (const sourceId of question.sourceIds) {
           expect(sourceIds.has(sourceId)).toBe(true);
@@ -219,6 +265,87 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
           const optionIds = new Set(question.options.map((opt) => opt.id));
           expect(optionIds.size).toBe(question.options.length);
           expect(optionIds.has(question.correctOptionId)).toBe(true);
+          for (const opt of question.options) {
+            expect(
+              opt.text.length,
+              `Option zu lang (${question.id}/${opt.id}): ${opt.text.length}`,
+            ).toBeLessThanOrEqual(200);
+          }
+        }
+
+        if (question.type === 'cloze_chips') {
+          expect(question.gaps.length).toBeGreaterThanOrEqual(1);
+          expect(question.gaps.length).toBeLessThanOrEqual(2);
+          expect(question.segments).toHaveLength(question.gaps.length + 1);
+          expect(question.chips.length).toBeGreaterThanOrEqual(4);
+          expect(question.chips.length).toBeLessThanOrEqual(6);
+          expect(question.chips.length).toBeGreaterThanOrEqual(question.gaps.length + 2);
+          const gapIds = new Set(question.gaps.map((g) => g.id));
+          expect(gapIds.size).toBe(question.gaps.length);
+          const chipIds = new Set(question.chips.map((c) => c.id));
+          expect(chipIds.size).toBe(question.chips.length);
+          const usedCorrect = new Set<string>();
+          for (const chip of question.chips) {
+            expect(chip.text.trim().length).toBeGreaterThan(0);
+            expect(
+              chip.text.length,
+              `Chip zu lang (${question.id}/${chip.id})`,
+            ).toBeLessThanOrEqual(42);
+          }
+          for (const gap of question.gaps) {
+            expect(chipIds.has(gap.correctChipId)).toBe(true);
+            expect(usedCorrect.has(gap.correctChipId)).toBe(false);
+            usedCorrect.add(gap.correctChipId);
+          }
+        }
+
+        if (question.type === 'two_bucket_sort') {
+          expect(question.buckets).toHaveLength(2);
+          const [b0, b1] = question.buckets;
+          expect(b0.id).not.toBe(b1.id);
+          expect(b0.label.trim().length).toBeGreaterThan(0);
+          expect(b1.label.trim().length).toBeGreaterThan(0);
+          expect(b0.label.length).toBeLessThanOrEqual(28);
+          expect(b1.label.length).toBeLessThanOrEqual(28);
+          expect(question.items.length).toBeGreaterThanOrEqual(4);
+          expect(question.items.length).toBeLessThanOrEqual(6);
+          const itemIds = new Set(question.items.map((item) => item.id));
+          expect(itemIds.size).toBe(question.items.length);
+          const counts = new Map<string, number>([
+            [b0.id, 0],
+            [b1.id, 0],
+          ]);
+          for (const item of question.items) {
+            expect(counts.has(item.bucketId)).toBe(true);
+            expect(item.text.trim().length).toBeGreaterThan(0);
+            expect(
+              item.text.length,
+              `Sort-Karte zu lang (${question.id}/${item.id})`,
+            ).toBeLessThanOrEqual(95);
+            counts.set(item.bucketId, (counts.get(item.bucketId) ?? 0) + 1);
+          }
+          expect(counts.get(b0.id)).toBeGreaterThanOrEqual(1);
+          expect(counts.get(b1.id)).toBeGreaterThanOrEqual(1);
+        }
+
+        if (question.type === 'pair_matching') {
+          expect(question.leftLabel.trim().length).toBeGreaterThan(0);
+          expect(question.rightLabel.trim().length).toBeGreaterThan(0);
+          expect(question.leftLabel.length).toBeLessThanOrEqual(28);
+          expect(question.rightLabel.length).toBeLessThanOrEqual(28);
+          expect(question.pairs).toHaveLength(4);
+          const pairIds = new Set(question.pairs.map((p) => p.id));
+          const leftTexts = new Set(question.pairs.map((p) => normalizeText(p.left)));
+          const rightTexts = new Set(question.pairs.map((p) => normalizeText(p.right)));
+          expect(pairIds.size).toBe(4);
+          expect(leftTexts.size).toBe(4);
+          expect(rightTexts.size).toBe(4);
+          for (const pair of question.pairs) {
+            expect(pair.left.trim().length).toBeGreaterThan(0);
+            expect(pair.right.trim().length).toBeGreaterThan(0);
+            expect(pair.left.length, `Left zu lang (${question.id}/${pair.id})`).toBeLessThanOrEqual(64);
+            expect(pair.right.length, `Right zu lang (${question.id}/${pair.id})`).toBeLessThanOrEqual(64);
+          }
         }
 
         if (question.type === 'fact_or_myth') {
@@ -288,18 +415,99 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
         }
       }
 
-      expect([...typesSeen].sort()).toEqual([...ALL_QUESTION_TYPES].sort());
+      expect([...baseTypesSeen].sort()).toEqual([...ALL_BASE_QUESTION_TYPES].sort());
     }
+
+    const allQuestions = getAllQuestions().map((entry) => entry.question);
+    expect(allQuestions.filter((q) => q.type === 'cloze_chips')).toHaveLength(5);
+    expect(allQuestions.filter((q) => q.type === 'two_bucket_sort')).toHaveLength(5);
+    expect(allQuestions.filter((q) => q.type === 'pair_matching')).toHaveLength(5);
 
     expect([...epochsSeen].sort()).toEqual([...ALL_EPOCH_IDS].sort());
     expect([...themesSeen].sort()).toEqual([...ALL_THEME_IDS].sort());
     expect(totalQuestions).toBeGreaterThanOrEqual(100);
-    expect(totalQuestions).toBe(106);
+    expect(totalQuestions).toBe(121);
     expect(totalImageChoice).toBe(30);
     expect(factCount).toBeGreaterThanOrEqual(5);
     expect(mythCount).toBeGreaterThanOrEqual(5);
     expect(factCount).toBe(7);
     expect(mythCount).toBe(8);
+  });
+
+  it('verteilt korrekte Antwortpositionen nach deterministischem Mischen ausgewogen (<= 40 %)', () => {
+    const counts = new Map<number, number>();
+    let total = 0;
+
+    for (const { question } of getAllQuestions()) {
+      if (question.type !== 'multiple_choice' && question.type !== 'image_choice') {
+        continue;
+      }
+      const ordered = getShuffledChoiceOptions(question.options, question.id);
+      const correctIndex = ordered.findIndex(
+        (opt) => opt.id === question.correctOptionId,
+      );
+      expect(correctIndex).toBeGreaterThanOrEqual(0);
+      counts.set(correctIndex, (counts.get(correctIndex) ?? 0) + 1);
+      total += 1;
+    }
+
+    expect(total).toBe(46);
+    expect(counts.size).toBeGreaterThanOrEqual(3);
+    for (const [position, count] of counts.entries()) {
+      const ratio = count / total;
+      expect(
+        ratio,
+        `Position ${position} trägt ${(ratio * 100).toFixed(1)} % (> 40 %)`,
+      ).toBeLessThanOrEqual(0.4);
+    }
+  });
+
+  it('enthält keine doppelten oder zu ähnlichen Fragetexte', () => {
+    const entries = getAllQuestions().map(({ question }) => {
+      const fingerprint = getQuestionFingerprint(question);
+      return {
+        id: question.id,
+        normalized: normalizeText(fingerprint),
+        tokens: tokenize(fingerprint),
+      };
+    });
+
+    const seenExact = new Map<string, string>();
+    for (const entry of entries) {
+      const existing = seenExact.get(entry.normalized);
+      expect(
+        existing,
+        `Exaktes Duplikat: ${existing} und ${entry.id}`,
+      ).toBeUndefined();
+      seenExact.set(entry.normalized, entry.id);
+    }
+
+    for (let i = 0; i < entries.length; i += 1) {
+      for (let j = i + 1; j < entries.length; j += 1) {
+        const a = entries[i];
+        const b = entries[j];
+        let inter = 0;
+        for (const tok of a.tokens) {
+          if (b.tokens.has(tok)) inter += 1;
+        }
+        const union = new Set([...a.tokens, ...b.tokens]).size;
+        const jaccard = union > 0 ? inter / union : 0;
+        expect(
+          jaccard,
+          `Zu ähnliche Fragen: ${a.id} vs. ${b.id} (Jaccard ${jaccard.toFixed(2)})`,
+        ).toBeLessThan(0.65);
+      }
+    }
+  });
+
+  it('schließt mp3 und mp4 in workbox.globPatterns aus (webp bleibt enthalten)', () => {
+    const viteConfig = readFileSync(resolve(process.cwd(), 'vite.config.ts'), 'utf8');
+    const match = viteConfig.match(/globPatterns:\s*(\[[\s\S]*?\])/);
+    expect(match, 'globPatterns nicht gefunden in vite.config.ts').not.toBeNull();
+    const block = match![1];
+    expect(block).toContain('webp');
+    expect(block.toLowerCase()).not.toContain('mp3');
+    expect(block.toLowerCase()).not.toContain('mp4');
   });
 
   it('erfüllt alle Pflichtquellen, Slider-Grenzen und Unsicherheits-Vermerke für Caesar', () => {
@@ -458,7 +666,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
     ]);
     expect(getLessonsForCivilization('unbekannt')).toEqual([]);
 
-    expect(getAllQuestions()).toHaveLength(106);
+    expect(getAllQuestions()).toHaveLength(121);
 
     const caesarSlider = getQuestionById('caesar-q-4');
     expect(caesarSlider?.lesson).toBe(CAESAR_RUBIKON_LESSON);

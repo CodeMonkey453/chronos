@@ -1,6 +1,6 @@
 # Chronos Content-Roadmap & Qualitätssystem
 
-> Stand: **Chronos 2.0** (15 Lektionen, 106 Fragen, 12 Völker, 12 Museums-Artefakte, 6 Epochen, 90 Vorlese-MP3s + 3 UI-SFX, 1 Intro-Video).
+> Stand: **Chronos 2.0** (15 Lektionen, **121 Fragen**, 12 Völker, 12 Museums-Artefakte, 6 Epochen, 90 Vorlese-MP3s + 3 UI-SFX, 1 Intro-Video).
 > Verbindliche Inhaltsregeln: siehe `.agents/rules/history-content.md` (Quellenpflicht, Unsicherheiten explizit markieren, kein Jahr `0`, nichts erfinden).
 
 ---
@@ -9,13 +9,13 @@
 
 | Thema | Epoche | Status | Fragenzahl | Bild OK | Audio / Video OK |
 | --- | --- | --- | ---: | --- | --- |
-| Höhlenkunst von Lascaux | Ur- und Frühgeschichte | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
-| Neolithische Revolution | Ur- und Frühgeschichte | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
-| Pyramiden von Gizeh | Antike | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Pilot-Quelle bereit (`docs/podcast-sources/antike-pilot.md`) |
-| Demokratie in Athen | Antike | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Pilot-Quelle bereit |
-| Caesar und der Rubikon | Antike | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Pilot-Quelle bereit |
+| Höhlenkunst von Lascaux | Ur- und Frühgeschichte | Live | **10** (2 Bild, 3 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-10` Web Speech · Podcast offen |
+| Neolithische Revolution | Ur- und Frühgeschichte | Live | **9** (2 Bild, 2 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Podcast offen |
+| Pyramiden von Gizeh | Antike | Live | **10** (2 Bild, 3 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-10` Web Speech · Pilot-Quelle bereit (`docs/podcast-sources/antike-pilot.md`) |
+| Demokratie in Athen | Antike | Live | **9** (2 Bild, 2 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Pilot-Quelle bereit |
+| Caesar und der Rubikon | Antike | Live | **10** (2 Bild, 3 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-10` Web Speech · Pilot-Quelle bereit |
 | Pompeji und der Vesuv | Antike | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Pilot-Quelle bereit |
-| Karl der Große | Mittelalter | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
+| Karl der Große | Mittelalter | Live | **9** (2 Bild, 2 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Podcast offen |
 | Wikinger und Seefahrt | Mittelalter | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
 | Kathedralen und Städte | Mittelalter | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
 | Gutenberg und der Buchdruck | Frühe Neuzeit | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
@@ -32,7 +32,11 @@
 - Völker-Überblicke: **12 / 12** MP3s (`public/audio/civ-*.mp3`)
 - UI-Soundeffekte: **3 / 3** MP3s (`public/audio/sfx-*.mp3`)
 - Vorstellungsvideo: `public/media/chronos-intro.mp4` (**KI-generiertes Vorstellungsvideo**, 12 s, 720p, außerhalb Workbox-Precache)
-- Aufgaben + Erklärungen (**106 Fragen**): bewusst *nicht* als MP3 erzeugt (nutzen bei Bedarf kostenlos Web Speech `de-DE`).
+- Aufgaben + Erklärungen (**121 Fragen**, inkl. 15 neuer Fragen der Typen `cloze_chips`, `two_bucket_sort`, `pair_matching`): bewusst *ohne* MP3 erzeugt (nutzen bei Bedarf kostenlos Web Speech `de-DE`).
+  - **Neu hinzugefügte Frage-IDs (Start-Paket Duolingo-Mechaniken):**
+    - `cloze_chips` (5): `lascaux-q-8`, `neo-q-8`, `egypt-q-8`, `caesar-q-8`, `karl-q-8`
+    - `two_bucket_sort` (5): `lascaux-q-9`, `neo-q-9`, `egypt-q-9`, `athen-q-8`, `caesar-q-9`
+    - `pair_matching` (5): `lascaux-q-10`, `egypt-q-10`, `athen-q-9`, `caesar-q-10`, `karl-q-9`
 
 ---
 
@@ -82,14 +86,15 @@
 - Alle 6 Epochen, 12 Völker, 15 Lektionen, 12 Artefakte eindeutig (keine doppelten IDs) und referenziell konsistent (`epochId`, `civilizationId`, `sourceIds`).
 - Kein Jahr `0` in `year`, `startYear`, `endYear`, `minYear`, `maxYear`, `correctYear`.
 - `fact_or_myth`-Balance: mindestens je `5×` *Fakt* und `5×` *Mythos* (aktuell **7 Fakt / 8 Mythos**).
+- **Deterministisches Mischen & Positionsverteilung:** `getShuffledChoiceOptions` mischt `multiple_choice` und `image_choice` stabil nach Frage-ID; Test prüft **46/46** Auswahlfragen auf ≤ 40 % pro Position (`[15, 6, 15, 10]` = `32,6 % / 13,0 % / 32,6 % / 21,7 %`).
+- **Duplikat-/Ähnlichkeitscheck:** Exakte Normalisierung & paarweiser Token-Jaccard (`< 0,65`) über alle **121** Fragen.
+- **Textlängen-Check für `360×740`:** Limits für `prompt`, Auswahloptionen, Chips, Körbe, Sortierkarten und Matching-Spalten.
+- **Struktur-Checks für die 3 neuen Fragetypen:** `cloze_chips`, `two_bucket_sort`, `pair_matching` (jeweils 5 Aufgaben, gültige Lücken/Chips/Körbe/Paare & Quellen).
+- **Workbox-Precache-Schutz:** `vite.config.ts` enthält `webp`, aber weder `mp3` noch `mp4` in `globPatterns`.
 - Jedes lokale `imageSrc` (Lektion, Artefakt, `image_choice`) existiert physisch in `public/images/` und trägt `credit`, `license` und `sourceUrl`.
 - Jedes lokale `audioSrc` (Epochen-Intros, Karten, Artefakte, Völker) sowie UI-SFX, Texturen, Szenenbilder und das komprimierte Intro-Video (`< 3.5 MB`) existieren physisch in `public/`.
 
 ### Als Nächstes zu ergänzen ⚠️
-- **Antwort-Positionen ausbalancieren (echter Ist-Befund!):**
-  - Eine Prüfung am Ist-Stand hat ergeben: **Alle `16 / 16` `multiple_choice`-Fragen und alle `30 / 30` `image_choice`-Fragen (`46 / 46`) haben aktuell `correctOptionId: 'a'`!** Da `MultipleChoiceView.tsx` die Optionen bisher unsortiert anzeigt, ist Antwort A derzeit immer richtig.
-  - Lösung (nach Freigabe): deterministic Shuffle nach Frage-ID in der Anzeige **plus** automatischer Verteilungstest in `src/data/data.test.ts` (keine Antwortposition > 40 % über den Fragenpool).
-- **Doppelte / sehr ähnliche Fragetexte erkennen:** Normalisierten Prompt-/Statement-Vergleich (`toLowerCase()`, Satzzeichen entfernen) und Token-Jaccard-Schwellenwert prüfen.
 - **Lektions-Quellenpflicht & Mindestanzahl:** Prüfen, dass jede Lektion ≥ 2 Quellen, ≥ 1 explizite Unsicherheit und einen realistischen `estimatedMinutes`-Wert hat.
-- **Optionale Textlängen-Checks:** Maximal-Länge für Optionen (sauber auf `360×740` ohne Overflow) und Kartenkörper (lesbar am Handy).
-- **Audio-Laufzeit-/Größen-Budget:** Warn-/Prüfgrenze pro MP3 und Gesamtgröße `public/audio/` + `public/media/` sowie Prüfung, dass keine `.mp3`/`.mp4` versehentlich in `workbox.globPatterns` landen.
+- **Audio-Laufzeit-/Größen-Budget:** Warn-/Prüfgrenze pro MP3 und Gesamtgröße `public/audio/` + `public/media/`.
+- **Optionale 3-Stufen-Gruppierung:** Perspektivisch `topicGroupId` + `stageIndex` ergänzen, sobald größere Themenblöcke ausgebaut werden.

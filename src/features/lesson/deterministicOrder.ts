@@ -53,3 +53,19 @@ export function deterministicShuffle<T>(
 
   return result;
 }
+
+/**
+ * Deterministische Durchmischung von Auswahloptionen pro Frage-ID.
+ * Hält Renderings stabil und verhindert, dass eine feste Position (z. B. A)
+ * dauerhaft bevorzugt wird.
+ */
+export function getShuffledChoiceOptions<T extends { id: string }>(
+  options: readonly T[],
+  questionId: string,
+): T[] {
+  return deterministicShuffle(
+    options,
+    `${questionId}:options`,
+    (option) => option.id,
+  );
+}

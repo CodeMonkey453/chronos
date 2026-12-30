@@ -27,9 +27,15 @@ export interface LessonSessionProps {
 
 type LessonPhase = 'briefing' | 'questions' | 'summary';
 
+interface SessionQueueEntry {
+  question: Question;
+  isRetry: boolean;
+  attemptKey: string;
+}
+
 function buildLessonResult(
   lesson: Lesson,
-  evaluationsById: Readonly<Record<string, QuestionEvaluation>>,
+  firstAttemptEvaluationsById: Readonly<Record<string, QuestionEvaluation>>,
 ): LessonResult {
   const evaluations: QuestionEvaluation[] = [];
   const correctQuestionIds: string[] = [];
@@ -37,7 +43,7 @@ function buildLessonResult(
   let earnedXp = 0;
 
   for (const question of lesson.questions) {
-    const entry = evaluationsById[question.id];
+    const entry = firstAttemptEvaluationsById[question.id];
     if (!entry) {
       continue;
     }
@@ -64,7 +70,8 @@ function buildLessonResult(
 
 /**
  * Vollständiger, thematisch gekapselter Lektions-Container mit
- * Briefing-Karten, 5 wiederverwendbaren Fragetypen und Abschlussübersicht.
+ * Briefing-Karten, 9 wiederverwendbaren Fragetypen, einmaligem In-Session-Retry
+ * (ohne Extra-XP; Erstfehler bleiben in LessonResult.wrongQuestionIds) und Abschlussübersicht.
  */
 export function LessonSession({
   lesson,
@@ -83,17 +90,29 @@ export function LessonSession({
         : 'summary';
 
   const [phase, setPhase] = useState<LessonPhase>(initialPhase);
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [evaluationsById, setEvaluationsById] = useState<
+  const [queue, setQueue] = useState<SessionQueueEntry[]>(() =>
+    lesson.questions.map((question) => ({
+      question,
+      isRetry: false,
+      attemptKey: `${question.id}:0`,
+    })),
+  );
+  const [queueIndex, setQueueIndex] = useState(0);
+  const [firstAttemptEvaluationsById, setFirstAttemptEvaluationsById] =
+    useState<Record<string, QuestionEvaluation>>({});
+  const [stepEvaluationsByKey, setStepEvaluationsByKey] = useState<
     Record<string, QuestionEvaluation>
+  >({});
+  const [retryCorrectById, setRetryCorrectById] = useState<
+    Record<string, boolean>
   >({});
   const [finalResult, setFinalResult] = useState<LessonResult | null>(null);
   const hasCompletedRef = useRef(false);
 
   const finishLesson = (
-    latestEvaluations: Readonly<Record<string, QuestionEvaluation>>,
+    latestFirstAttempts: Readonly<Record<string, QuestionEvaluation>>,
   ) => {
-    const result = buildLessonResult(lesson, latestEvaluations);
+    const result = buildLessonResult(lesson, latestFirstAttempts);
     setFinalResult(result);
     setPhase('summary');
     if (!hasCompletedRef.current) {
@@ -104,50 +123,93 @@ export function LessonSession({
   };
 
   const handleBriefingComplete = () => {
-    if (lesson.questions.length > 0) {
+    if (queue.length > 0) {
       setPhase('questions');
     } else {
-      finishLesson(evaluationsById);
+      finishLesson(firstAttemptEvaluationsById);
     }
   };
 
-  const currentQuestion = lesson.questions[questionIndex];
+  const currentEntry = queue[queueIndex];
+  const currentQuestion = currentEntry?.question;
   const questionActions = currentQuestion
     ? renderQuestionActions?.(currentQuestion)
     : null;
-  const currentEvaluation = currentQuestion
-    ? evaluationsById[currentQuestion.id] ?? null
+  const currentEvaluation = currentEntry
+    ? (stepEvaluationsByKey[currentEntry.attemptKey] ?? null)
     : null;
-  const isLastQuestion = questionIndex >= lesson.questions.length - 1;
+  const isLastEntry = queueIndex >= queue.length - 1;
 
   const handleQuestionAnswer = (evaluation: QuestionEvaluation) => {
-    setEvaluationsById((prev) => {
-      if (prev[evaluation.questionId] !== undefined) {
+    if (!currentEntry) {
+      return;
+    }
+    const { attemptKey, isRetry, question } = currentEntry;
+    if (stepEvaluationsByKey[attemptKey] !== undefined) {
+      return;
+    }
+
+    const effectiveEvaluation: QuestionEvaluation = isRetry
+      ? { ...evaluation, earnedXp: 0 }
+      : evaluation;
+
+    playUiSfx(effectiveEvaluation.isCorrect ? 'correct' : 'wrong', hapticsEnabled);
+    setStepEvaluationsByKey((prev) => ({
+      ...prev,
+      [attemptKey]: effectiveEvaluation,
+    }));
+
+    if (isRetry) {
+      if (effectiveEvaluation.isCorrect) {
+        setRetryCorrectById((prev) => ({ ...prev, [question.id]: true }));
+      }
+      return;
+    }
+
+    setFirstAttemptEvaluationsById((prev) => {
+      if (prev[question.id] !== undefined) {
         return prev;
       }
-      playUiSfx(evaluation.isCorrect ? 'correct' : 'wrong', hapticsEnabled);
-      return { ...prev, [evaluation.questionId]: evaluation };
+      return { ...prev, [question.id]: effectiveEvaluation };
     });
+
+    if (!effectiveEvaluation.isCorrect) {
+      const retryKey = `${question.id}:1`;
+      setQueue((prev) => {
+        if (prev.some((item) => item.attemptKey === retryKey)) {
+          return prev;
+        }
+        return [
+          ...prev,
+          { question, isRetry: true, attemptKey: retryKey },
+        ];
+      });
+    }
   };
 
   const handleNextQuestion = () => {
-    if (isLastQuestion) {
-      finishLesson(evaluationsById);
+    if (isLastEntry) {
+      finishLesson(firstAttemptEvaluationsById);
       return;
     }
-    setQuestionIndex((prev) =>
-      Math.min(lesson.questions.length - 1, prev + 1),
-    );
+    setQueueIndex((prev) => Math.min(queue.length - 1, prev + 1));
   };
 
   const summaryResult =
-    finalResult ?? buildLessonResult(lesson, evaluationsById);
+    finalResult ?? buildLessonResult(lesson, firstAttemptEvaluationsById);
   const totalQuestions = lesson.questions.length;
+  const retryEntries = queue.filter((item) => item.isRetry);
+  const retryPosition =
+    currentEntry?.isRetry === true
+      ? queueIndex - totalQuestions + 1
+      : 0;
   const correctCount = summaryResult.correctQuestionIds.length;
   const quotePercent =
     totalQuestions > 0
       ? Math.round((correctCount / totalQuestions) * 100)
       : 100;
+  const progressPercent =
+    queue.length > 0 ? ((queueIndex + 1) / queue.length) * 100 : 100;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -170,7 +232,7 @@ export function LessonSession({
           />
         ) : null}
 
-        {phase === 'questions' && currentQuestion ? (
+        {phase === 'questions' && currentEntry && currentQuestion ? (
           <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col md:max-w-2xl">
             <header className="space-y-3 px-5 pt-4 pb-3">
               <div className="flex items-center justify-between gap-3">
@@ -199,7 +261,9 @@ export function LessonSession({
                     className="text-xs font-semibold tabular-nums"
                     style={{ color: LESSON_VARS.ink }}
                   >
-                    Frage {questionIndex + 1} von {totalQuestions}
+                    {currentEntry.isRetry
+                      ? `Wiederholung · ${retryPosition} von ${retryEntries.length}`
+                      : `Frage ${queueIndex + 1} von ${totalQuestions}`}
                   </p>
                 </div>
 
@@ -214,20 +278,37 @@ export function LessonSession({
                 <div
                   className="h-full rounded-full transition-[width] duration-300"
                   style={{
-                    width: `${((questionIndex + 1) / totalQuestions) * 100}%`,
+                    width: `${progressPercent}%`,
                     backgroundColor: LESSON_VARS.accent,
                   }}
                 />
               </div>
+
+              {currentEntry.isRetry ? (
+                <div className="flex justify-center">
+                  <span
+                    className="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold"
+                    style={{
+                      backgroundColor: LESSON_VARS.accentSoft,
+                      borderColor: LESSON_VARS.accent,
+                      color: LESSON_VARS.ink,
+                    }}
+                  >
+                    Noch einmal üben (ohne Extra-XP)
+                  </span>
+                </div>
+              ) : null}
             </header>
 
             <main className="flex-1 px-5 py-4">
               <QuestionRenderer
+                key={currentEntry.attemptKey}
                 question={currentQuestion}
                 sources={lesson.sources}
                 hapticsEnabled={hapticsEnabled}
                 disabled={currentEvaluation !== null}
                 showExplanation
+                isRetry={currentEntry.isRetry}
                 onAnswer={handleQuestionAnswer}
               />
               {questionActions ? (
@@ -251,7 +332,7 @@ export function LessonSession({
                     color: LESSON_VARS.accentInk,
                   }}
                 >
-                  <span>{isLastQuestion ? 'Abschließen' : 'Weiter'}</span>
+                  <span>{isLastEntry ? 'Abschließen' : 'Weiter'}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
               </footer>
@@ -355,6 +436,9 @@ export function LessonSession({
                       );
                       const isPartial =
                         entry.isCorrect && entry.scoreRatio === 0.5;
+                      const solvedOnRetry =
+                        !entry.isCorrect &&
+                        retryCorrectById[entry.questionId] === true;
                       const color = isPartial
                         ? FEEDBACK_COLORS.partial.ink
                         : entry.isCorrect
@@ -398,7 +482,9 @@ export function LessonSession({
                                 ? `Teilpunkte · +${entry.earnedXp} XP`
                                 : entry.isCorrect
                                   ? `Richtig · +${entry.earnedXp} XP`
-                                  : 'Zur Wiederholung vorgemerkt'}
+                                  : solvedOnRetry
+                                    ? 'Im zweiten Versuch gelöst · zur Wiederholung vorgemerkt'
+                                    : 'Zur Wiederholung vorgemerkt'}
                             </p>
                           </div>
                         </li>

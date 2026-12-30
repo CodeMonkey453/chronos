@@ -345,5 +345,44 @@ export const ATHEN_DEMOKRATIE_LESSON: Lesson = {
       sourceIds: ['src-athen-plutarch-arist', 'src-athen-ap'],
       xpReward: 20,
     },
+    {
+      id: 'athen-q-8',
+      lessonId: 'athen-demokratie',
+      type: 'two_bucket_sort',
+      prompt: 'Wer hatte in der klassischen Demokratie Athens Stimmrecht?',
+      buckets: [
+        { id: 'stimme', label: 'Stimmberechtigt' },
+        { id: 'ausgeschlossen', label: 'Ausgeschlossen' },
+      ],
+      items: [
+        { id: 'at-1', text: 'Erwachsene männliche Vollbürger', bucketId: 'stimme' },
+        { id: 'at-2', text: 'Per Los gewählte Bürger im Rat der 500', bucketId: 'stimme' },
+        { id: 'at-3', text: 'Frauen in Attika', bucketId: 'ausgeschlossen' },
+        { id: 'at-4', text: 'Metöken (ortsansässige Fremde)', bucketId: 'ausgeschlossen' },
+        { id: 'at-5', text: 'Versklavte Arbeitskräfte', bucketId: 'ausgeschlossen' },
+      ],
+      explanation:
+        'Die athenische Demokratie gewährte ausschließlich erwachsenen männlichen Vollbürgern formale politische Mitbestimmung. Frauen, Metöken und Sklaven blieben ausgeschlossen.',
+      sourceIds: ['src-athen-ap'],
+      xpReward: 20,
+    },
+    {
+      id: 'athen-q-9',
+      lessonId: 'athen-demokratie',
+      type: 'pair_matching',
+      prompt: 'Verbinde jede athenische Institution mit ihrer Aufgabe.',
+      leftLabel: 'Institution',
+      rightLabel: 'Aufgabe',
+      pairs: [
+        { id: 'pm-a-1', left: 'Ekklesia', right: 'Volksversammlung der Vollbürger' },
+        { id: 'pm-a-2', left: 'Rat der 500', right: 'Vorbereitung der Beschlüsse' },
+        { id: 'pm-a-3', left: 'Ostrakismos', right: 'Zehnjährige Verbannung per Scherbe' },
+        { id: 'pm-a-4', left: 'Phylenreform', right: 'Zehn gemischte Bezirke (Kleisthenes)' },
+      ],
+      explanation:
+        'Kleisthenes schuf zehn gemischte Phylen, deren Vertreter im Rat der 500 die Tagesordnung der Ekklesia vorbereiteten; der Ostrakismos diente als politisches Sicherheitsventil gegen Tyrannis.',
+      sourceIds: ['src-athen-ap', 'src-athen-plutarch-arist'],
+      xpReward: 25,
+    },
   ],
 };

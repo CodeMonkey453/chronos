@@ -1,11 +1,12 @@
 import { Check, ExternalLink, X, ZoomIn } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type {
   ImageChoiceQuestion,
   QuestionRendererProps,
 } from '../../../types/index.ts';
 import { resolveAssetUrl } from '../../../utils/assetUrl.ts';
 import { useCloseWatcher } from '../../../utils/useCloseWatcher.ts';
+import { getShuffledChoiceOptions } from '../deterministicOrder.ts';
 import { triggerHaptic } from '../haptics.ts';
 import { FEEDBACK_COLORS, LESSON_VARS } from '../themeTokens.ts';
 
@@ -17,6 +18,10 @@ function ImageChoiceViewInner({
   hapticsEnabled = true,
   onAnswer,
 }: QuestionRendererProps<ImageChoiceQuestion>) {
+  const orderedOptions = useMemo(
+    () => getShuffledChoiceOptions(question.options, question.id),
+    [question.id, question.options],
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
@@ -96,7 +101,7 @@ function ImageChoiceViewInner({
         role="radiogroup"
         aria-label="Antwortmöglichkeiten"
       >
-        {question.options.map((option, index) => {
+        {orderedOptions.map((option, index) => {
           const isSelected = selectedId === option.id;
           const isCorrectOption = option.id === question.correctOptionId;
           const showAsCorrect = submittedId !== null && isCorrectOption;

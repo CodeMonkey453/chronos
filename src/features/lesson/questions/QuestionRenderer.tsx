@@ -11,15 +11,19 @@ import { SourceBadges, UncertaintyNote } from '../editorialMeta.tsx';
 import { triggerHaptic } from '../haptics.ts';
 import { FEEDBACK_COLORS, LESSON_VARS } from '../themeTokens.ts';
 import { CauseEffectView } from './CauseEffectView.tsx';
+import { ClozeChipsView } from './ClozeChipsView.tsx';
 import { FactOrMythView } from './FactOrMythView.tsx';
 import { ImageChoiceView } from './ImageChoiceView.tsx';
 import { MultipleChoiceView } from './MultipleChoiceView.tsx';
+import { PairMatchingView } from './PairMatchingView.tsx';
 import { TimelineOrderView } from './TimelineOrderView.tsx';
+import { TwoBucketSortView } from './TwoBucketSortView.tsx';
 import { YearSliderView } from './YearSliderView.tsx';
 
 export interface QuestionRendererWithSourcesProps
   extends QuestionRendererProps<Question> {
   sources?: readonly SourceReference[];
+  isRetry?: boolean;
 }
 
 const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
@@ -29,6 +33,9 @@ const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   year_slider: 'Jahr schätzen',
   cause_effect: 'Ursache & Wirkung',
   image_choice: 'Bildfrage',
+  cloze_chips: 'Lückentext',
+  two_bucket_sort: 'Zuordnen',
+  pair_matching: 'Paare verbinden',
 };
 
 function assertUnreachable(value: never): never {
@@ -66,6 +73,7 @@ function QuestionRendererInner({
   showExplanation = true,
   hapticsEnabled = true,
   sources,
+  isRetry = false,
   onAnswer,
 }: QuestionRendererWithSourcesProps) {
   const [evaluation, setEvaluation] = useState<QuestionEvaluation | null>(null);
@@ -74,9 +82,15 @@ function QuestionRendererInner({
     if (evaluation !== null) {
       return;
     }
-    setEvaluation(nextEvaluation);
-    triggerHaptic(nextEvaluation.isCorrect ? 'success' : 'error', hapticsEnabled);
-    onAnswer(nextEvaluation);
+    const effectiveEvaluation: QuestionEvaluation = isRetry
+      ? { ...nextEvaluation, earnedXp: 0 }
+      : nextEvaluation;
+    setEvaluation(effectiveEvaluation);
+    triggerHaptic(
+      effectiveEvaluation.isCorrect ? 'success' : 'error',
+      hapticsEnabled,
+    );
+    onAnswer(effectiveEvaluation);
   };
 
   const renderQuestionBody = () => {
@@ -100,6 +114,12 @@ function QuestionRendererInner({
         return <CauseEffectView question={question} {...sharedProps} />;
       case 'image_choice':
         return <ImageChoiceView question={question} {...sharedProps} />;
+      case 'cloze_chips':
+        return <ClozeChipsView question={question} {...sharedProps} />;
+      case 'two_bucket_sort':
+        return <TwoBucketSortView question={question} {...sharedProps} />;
+      case 'pair_matching':
+        return <PairMatchingView question={question} {...sharedProps} />;
       default:
         return assertUnreachable(question);
     }
@@ -124,7 +144,7 @@ function QuestionRendererInner({
             className="text-xs font-medium tabular-nums"
             style={{ color: LESSON_VARS.inkMuted }}
           >
-            {question.xpReward} XP
+            {isRetry ? 'Wiederholung · 0 XP' : `${question.xpReward} XP`}
           </span>
         </div>
 

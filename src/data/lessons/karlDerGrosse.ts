@@ -366,5 +366,55 @@ export const KARL_DER_GROSSE_LESSON: Lesson = {
       sourceIds: ['src-karl-einhard'],
       xpReward: 20,
     },
+    {
+      id: 'karl-q-8',
+      lessonId: 'karl-der-grosse',
+      type: 'cloze_chips',
+      prompt: 'Ergänze den Lückentext zur karolingischen Münzreform.',
+      segments: [
+        'Mit dem ',
+        ' vom Juni 794 schrieb Karl der Große die Annahme des neuen ',
+        ' im gesamten Frankenreich verbindlich vor.',
+      ],
+      gaps: [
+        { id: 'gap-1', correctChipId: 'chip-frankfurt' },
+        { id: 'gap-2', correctChipId: 'chip-denar' },
+      ],
+      chips: [
+        { id: 'chip-frankfurt', text: 'Capitulare Francofurtense' },
+        { id: 'chip-denar', text: 'Silberdenars' },
+        { id: 'chip-solidus', text: 'Goldsolidus' },
+        { id: 'chip-taler', text: 'Silbertalers' },
+        { id: 'chip-vita', text: 'Vita Karoli Magni' },
+      ],
+      explanation:
+        'Das Frankfurter Kapitular (794) setzte reichsweit einen reinen, standardisierten Silberdenar durch und drohte bei Zurückweisung ausdrücklich Strafen an.',
+      sourceIds: ['src-karl-frankfurt'],
+      xpReward: 20,
+    },
+    {
+      id: 'karl-q-9',
+      lessonId: 'karl-der-grosse',
+      type: 'pair_matching',
+      prompt: 'Verbinde jedes Ereignis oder Werk mit seiner Bedeutung.',
+      leftLabel: 'Ereignis / Quelle',
+      rightLabel: 'Bedeutung',
+      pairs: [
+        { id: 'pm-k-1', left: 'Verden (782)', right: 'Sachsenkriege, Zahl 4.500 umstritten' },
+        { id: 'pm-k-2', left: 'Frankfurt (794)', right: 'Münzreform mit neuem Silberdenar' },
+        { id: 'pm-k-3', left: 'Rom (25. Dez. 800)', right: 'Kaiserkrönung durch Papst Leo III.' },
+        { id: 'pm-k-4', left: 'Vita Karoli Magni', right: 'Biografie Einhards über Karls Bildung' },
+      ],
+      explanation:
+        'Die vier Paare fassen zentrale Wendepunkte der Herrschaft Karls — vom gewaltsamen Sachsenkrieg über die Münzreform bis zur Kaiserkrönung und Einhards späterer Biografie.',
+      uncertainty: {
+        summary: 'Einzelne Zahlen und Motive (4.500 in Verden; Überraschung 800) sind in der Forschung umstritten.',
+        details:
+          'Weder die exakte Opferzahl der Reichsannalen für Verden noch Einhards Darstellung von Karls Unmut zu Weihnachten 800 lassen sich unkritisch wörtlich nehmen.',
+        sourceIds: ['src-karl-arf', 'src-karl-einhard'],
+      },
+      sourceIds: ['src-karl-arf', 'src-karl-frankfurt', 'src-karl-einhard'],
+      xpReward: 25,
+    },
   ],
 };

@@ -3,15 +3,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   BriefingCard,
   CauseEffectQuestion,
+  ClozeChipsQuestion,
   FactOrMythQuestion,
   ImageChoiceQuestion,
   Lesson,
   LessonResult,
   MultipleChoiceQuestion,
+  PairMatchingQuestion,
   QuestionEvaluation,
   ReviewResult,
   SourceReference,
   TimelineOrderQuestion,
+  TwoBucketSortQuestion,
   YearSliderQuestion,
 } from '../../types/index.ts';
 import { getTodayLocalDate } from '../../utils/localDate.ts';
@@ -19,17 +22,21 @@ import { yearDistance } from '../../utils/yearMath.ts';
 import {
   BriefingDeck,
   CauseEffectView,
+  ClozeChipsView,
   evaluateYearSlider,
   FactOrMythView,
+  getShuffledChoiceOptions,
   historicalYearToSliderValue,
   ImageChoiceView,
   LessonSession,
   MultipleChoiceView,
+  PairMatchingView,
   QuestionRenderer,
   ReviewSession,
   sliderValueToHistoricalYear,
   TimelineOrderView,
   triggerHaptic,
+  TwoBucketSortView,
   YearSliderView,
 } from './index.ts';
 
@@ -497,8 +504,17 @@ describe('LessonSession', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
     fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
 
-    // Frage 2 falsch (0 XP)
+    // Frage 2 falsch (0 XP) -> hängt einmalige Wiederholung ans Rundenende
     fireEvent.click(screen.getByRole('button', { name: 'Mythos' }));
+    expect(onComplete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // In-Session-Retry: Wiederholung ohne Extra-XP
+    expect(screen.getByText(/Wiederholung · 1 von 1/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Noch einmal üben \(ohne Extra-XP\)/i),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Fakt' }));
     fireEvent.click(screen.getByRole('button', { name: 'Abschließen' }));
 
     expect(onComplete).toHaveBeenCalledTimes(1);
@@ -517,6 +533,9 @@ describe('LessonSession', () => {
     const summary = screen.getByRole('region', { name: 'Lektionsergebnis' });
     expect(within(summary).getByText('+15')).toBeInTheDocument();
     expect(within(summary).getByText('1/2')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Im zweiten Versuch gelöst · zur Wiederholung vorgemerkt/i),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Zurück zur Übersicht' }));
     expect(onExit).toHaveBeenCalledTimes(1);
@@ -671,5 +690,205 @@ describe('ImageChoiceView & Bildfrage im QuestionRenderer', () => {
         value: prevCw,
       });
     }
+  });
+});
+
+describe('Seeded Shuffle & 3 neue Übungstypen', () => {
+  it('verknüpft Buchstabenlabels A–D in MultipleChoiceView & ImageChoiceView mit der gemischten Reihenfolge', () => {
+    const mcQ: MultipleChoiceQuestion = {
+      id: 'shuffle-check-mc',
+      lessonId: 'les-rom-1',
+      type: 'multiple_choice',
+      prompt: 'Prüfe gemischte Reihenfolge.',
+      options: [
+        { id: 'a', text: 'Erste Rohoption' },
+        { id: 'b', text: 'Zweite Rohoption' },
+        { id: 'c', text: 'Dritte Rohoption' },
+        { id: 'd', text: 'Vierte Rohoption' },
+      ],
+      correctOptionId: 'a',
+      explanation: 'Test.',
+      sourceIds: ['src-caesar'],
+      xpReward: 10,
+    };
+    const expectedOrder = getShuffledChoiceOptions(mcQ.options, mcQ.id);
+    const { unmount } = render(
+      <MultipleChoiceView question={mcQ} onAnswer={vi.fn()} />,
+    );
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((el) => el.textContent?.slice(1))).toEqual(
+      expectedOrder.map((opt) => opt.text),
+    );
+    expect(radios[0].textContent?.[0]).toBe('A');
+    expect(radios[1].textContent?.[0]).toBe('B');
+    expect(radios[2].textContent?.[0]).toBe('C');
+    expect(radios[3].textContent?.[0]).toBe('D');
+    unmount();
+
+    const imgQ: ImageChoiceQuestion = {
+      id: 'shuffle-check-img',
+      lessonId: 'les-rom-1',
+      type: 'image_choice',
+      prompt: 'Prüfe gemischte Bildfrage.',
+      imageSrc: 'images/caesar-tusculum.webp',
+      imageAlt: 'Porträt',
+      imageAttribution: {
+        credit: 'Wikimedia Commons',
+        license: 'Public domain',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+      },
+      options: mcQ.options,
+      correctOptionId: 'a',
+      explanation: 'Test.',
+      sourceIds: ['src-caesar'],
+      xpReward: 10,
+    };
+    const expectedImgOrder = getShuffledChoiceOptions(imgQ.options, imgQ.id);
+    render(<ImageChoiceView question={imgQ} onAnswer={vi.fn()} />);
+    const imgRadios = screen.getAllByRole('radio');
+    expect(imgRadios.map((el) => el.textContent?.slice(1))).toEqual(
+      expectedImgOrder.map((opt) => opt.text),
+    );
+  });
+
+  it('ClozeChipsView setzt Chips per Tippen ein/aus und wertet richtig & falsch', () => {
+    const q: ClozeChipsQuestion = {
+      id: 'q-cloze-1',
+      lessonId: 'les-rom-1',
+      type: 'cloze_chips',
+      prompt: 'Fülle den Lückentext.',
+      segments: ['Caesar überquerte ', ' und zog nach ', '.'],
+      gaps: [
+        { id: 'g1', correctChipId: 'c-rubikon' },
+        { id: 'g2', correctChipId: 'c-ariminum' },
+      ],
+      chips: [
+        { id: 'c-rubikon', text: 'den Rubikon' },
+        { id: 'c-ariminum', text: 'Ariminum' },
+        { id: 'c-po', text: 'den Po' },
+        { id: 'c-rom', text: 'Rom' },
+      ],
+      explanation: 'Erklärtext.',
+      sourceIds: ['src-caesar'],
+      xpReward: 20,
+    };
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(<ClozeChipsView question={q} onAnswer={onAnswer} />);
+
+    const submitBtn = screen.getByRole('button', { name: 'Prüfen' });
+    expect(submitBtn).toBeDisabled();
+
+    // Einsetzen und wieder entfernen
+    const wordbank = screen.getByRole('group', { name: 'Wortbank' });
+    fireEvent.click(within(wordbank).getByRole('button', { name: 'den Po' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Lücke 1: den Po entfernen/i }),
+    );
+    fireEvent.click(within(wordbank).getByRole('button', { name: 'den Rubikon' }));
+    fireEvent.click(within(wordbank).getByRole('button', { name: 'Ariminum' }));
+
+    expect(submitBtn).toBeEnabled();
+    fireEvent.click(submitBtn);
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-cloze-1',
+        isCorrect: true,
+        scoreRatio: 1,
+        earnedXp: 20,
+      }),
+    );
+  });
+
+  it('TwoBucketSortView sortiert per Buttons, erlaubt Zurücklegen und wertet aus', () => {
+    const q: TwoBucketSortQuestion = {
+      id: 'q-sort-1',
+      lessonId: 'les-rom-1',
+      type: 'two_bucket_sort',
+      prompt: 'Ordne die Aussagen ein.',
+      buckets: [
+        { id: 'links', label: 'Belegt' },
+        { id: 'rechts', label: 'Später' },
+      ],
+      items: [
+        { id: 'i1', text: 'Ariminum', bucketId: 'links' },
+        { id: 'i2', text: 'Denar RRC 443/1', bucketId: 'links' },
+        { id: 'i3', text: 'Sueton um 120 n. Chr.', bucketId: 'rechts' },
+        { id: 'i4', text: 'Plutarch', bucketId: 'rechts' },
+      ],
+      explanation: 'Erklärtext.',
+      sourceIds: ['src-caesar'],
+      xpReward: 20,
+    };
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(<TwoBucketSortView question={q} onAnswer={onAnswer} />);
+
+    // Jede Karte in den korrekten Korb legen
+    for (let i = 0; i < q.items.length; i += 1) {
+      const cardText = screen.getByTestId('two-bucket-active-card').textContent;
+      const item = q.items.find((entry) => entry.text === cardText)!;
+      const targetLabel = item.bucketId === 'links' ? 'Belegt' : 'Später';
+      fireEvent.click(screen.getByRole('button', { name: targetLabel }));
+    }
+
+    // Ein Eintrag kurz zurücklegen und wieder einsortieren
+    fireEvent.click(
+      screen.getByRole('button', { name: /Ariminum aus Belegt zurücklegen/i }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Belegt' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen (4/4)' }));
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-sort-1',
+        isCorrect: true,
+        scoreRatio: 1,
+        earnedXp: 20,
+      }),
+    );
+  });
+
+  it('PairMatchingView sperrt korrekte Paare sofort und vergibt bei Fehlversuch 0 XP', () => {
+    const q: PairMatchingQuestion = {
+      id: 'q-match-1',
+      lessonId: 'les-rom-1',
+      type: 'pair_matching',
+      prompt: 'Verbinde die Paare.',
+      leftLabel: 'Quelle',
+      rightLabel: 'Einordnung',
+      pairs: [
+        { id: 'p1', left: 'Bellum Civile', right: 'Ohne Zitat' },
+        { id: 'p2', left: 'Sueton', right: 'Latein' },
+        { id: 'p3', left: 'Plutarch', right: 'Griechisch' },
+        { id: 'p4', left: 'Fiumicino', right: '1933' },
+      ],
+      explanation: 'Erklärtext.',
+      sourceIds: ['src-caesar'],
+      xpReward: 25,
+    };
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(<PairMatchingView question={q} onAnswer={onAnswer} />);
+
+    // 1 absichtlicher Fehlversuch
+    fireEvent.click(screen.getByRole('button', { name: 'Bellum Civile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Latein' }));
+    expect(
+      screen.getByText(/Passt nicht zusammen/i),
+    ).toBeInTheDocument();
+
+    // Alle 4 Paare korrekt verbinden
+    for (const pair of q.pairs) {
+      fireEvent.click(screen.getByRole('button', { name: pair.left }));
+      fireEvent.click(screen.getByRole('button', { name: pair.right }));
+    }
+
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-match-1',
+        isCorrect: false,
+        scoreRatio: 0,
+        earnedXp: 0,
+      }),
+    );
   });
 });

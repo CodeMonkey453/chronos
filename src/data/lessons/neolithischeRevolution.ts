@@ -349,5 +349,52 @@ export const NEOLITHISCHE_REVOLUTION_LESSON: Lesson = {
       sourceIds: ['src-neo-pearson'],
       xpReward: 20,
     },
+    {
+      id: 'neo-q-8',
+      lessonId: 'neolithische-revolution',
+      type: 'cloze_chips',
+      prompt: 'Vervollständige die Aussage zur Kupfersteinzeit im Alpenraum.',
+      segments: [
+        'Chemische Analysen zeigten, dass das Kupfererz in Ötzis Beil aus der südlichen ',
+        ' stammte — ein Hinweis auf weitreichenden ',
+        ' schon im 4. Jahrtausend v. Chr.',
+      ],
+      gaps: [
+        { id: 'gap-1', correctChipId: 'chip-toskana' },
+        { id: 'gap-2', correctChipId: 'chip-tausch' },
+      ],
+      chips: [
+        { id: 'chip-toskana', text: 'Toskana' },
+        { id: 'chip-tausch', text: 'Fernhandel' },
+        { id: 'chip-kreta', text: 'Kreta' },
+        { id: 'chip-bronze', text: 'Bronzeguss' },
+        { id: 'chip-normandie', text: 'Normandie' },
+      ],
+      explanation:
+        'Bleiisotopen-Analysen (Artioli u. a.) ordnen das Kupfer von Ötzis Beilklinge Erzlagerstätten in der südlichen Toskana zu. Es belegt überregionale Austausch- und Kontaktnetze lange vor dem Bau römischer Straßen.',
+      sourceIds: ['src-neo-artioli'],
+      xpReward: 20,
+    },
+    {
+      id: 'neo-q-9',
+      lessonId: 'neolithische-revolution',
+      type: 'two_bucket_sort',
+      prompt: 'Ordne jedes Merkmal der passenden Lebensweise zu.',
+      buckets: [
+        { id: 'jaeger', label: 'Jäger & Sammler' },
+        { id: 'bauern', label: 'Neolithische Bauern' },
+      ],
+      items: [
+        { id: 'nb-1', text: 'Mobile Kleingruppen', bucketId: 'jaeger' },
+        { id: 'nb-2', text: 'Nutzung wilder Pflanzen und Tiere', bucketId: 'jaeger' },
+        { id: 'nb-3', text: 'Dauerhafte Siedlungen mit Vorräten', bucketId: 'bauern' },
+        { id: 'nb-4', text: 'Höhere Karies- und Infektionsrate', bucketId: 'bauern' },
+        { id: 'nb-5', text: 'Enges Zusammenleben mit Nutztieren', bucketId: 'bauern' },
+      ],
+      explanation:
+        'Mit dem Übergang zu Ackerbau und Viehzucht entstanden feste Dörfer und Vorratshaltung. Zugleich nahmen getreidebedingte Zahnschäden und durch Tiere übertragene Krankheiten spürbar zu.',
+      sourceIds: ['src-neo-childe'],
+      xpReward: 20,
+    },
   ],
 };

@@ -308,6 +308,48 @@ describe('App Integration (Phase 2)', () => {
     const q7Correct = q7.options.find((opt) => opt.id === q7.correctOptionId)!;
     fireEvent.click(screen.getByRole('radio', { name: new RegExp(q7Correct.text.slice(0, 20), 'i') }));
     fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 8: Lückentext (cloze_chips) richtig
+    const q8Wordbank = screen.getByRole('group', { name: 'Wortbank' });
+    fireEvent.click(within(q8Wordbank).getByRole('button', { name: 'Bellum Civile' }));
+    fireEvent.click(within(q8Wordbank).getByRole('button', { name: 'Sueton' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 9: Zwei-Körbe-Sortierung (two_bucket_sort) richtig
+    const q9 = caesarLesson.questions[8];
+    if (q9.type !== 'two_bucket_sort') {
+      throw new Error('Erwartete two_bucket_sort-Frage als Frage 9.');
+    }
+    for (let i = 0; i < q9.items.length; i += 1) {
+      const cardText = screen.getByTestId('two-bucket-active-card').textContent;
+      const item = q9.items.find((entry) => entry.text === cardText)!;
+      const bucket = q9.buckets.find((b) => b.id === item.bucketId)!;
+      fireEvent.click(screen.getByRole('button', { name: bucket.label }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: `Prüfen (${q9.items.length}/${q9.items.length})` }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 10: Paare verbinden (pair_matching) fehlerfrei
+    const q10 = caesarLesson.questions[9];
+    if (q10.type !== 'pair_matching') {
+      throw new Error('Erwartete pair_matching-Frage als Frage 10.');
+    }
+    for (const pair of q10.pairs) {
+      fireEvent.click(screen.getByRole('button', { name: pair.left }));
+      fireEvent.click(screen.getByRole('button', { name: pair.right }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // In-Session-Retry von Frage 1 (ohne Extra-XP; Erstfehler bleibt für morgen vorgemerkt)
+    expect(screen.getByText(/Wiederholung · 1 von 1/i)).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('radio', {
+        name: /Er erwähnt weder den Namen des Flusses noch den Ausspruch/i,
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
     fireEvent.click(screen.getByRole('button', { name: 'Abschließen' }));
 
     fireEvent.click(
@@ -369,6 +411,34 @@ describe('App Integration (Phase 2)', () => {
           }
         }
         fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+      } else if (matched?.type === 'cloze_chips') {
+        const wordbank = screen.getByRole('group', { name: 'Wortbank' });
+        for (const gap of matched.gaps) {
+          const chip = matched.chips.find((c) => c.id === gap.correctChipId);
+          if (chip) {
+            fireEvent.click(within(wordbank).getByRole('button', { name: chip.text }));
+          }
+        }
+        fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+      } else if (matched?.type === 'two_bucket_sort') {
+        for (let i = 0; i < matched.items.length; i += 1) {
+          const cardText = screen.getByTestId('two-bucket-active-card').textContent;
+          const item = matched.items.find((entry) => entry.text === cardText);
+          const bucket = matched.buckets.find((b) => b.id === item?.bucketId);
+          if (bucket) {
+            fireEvent.click(screen.getByRole('button', { name: bucket.label }));
+          }
+        }
+        fireEvent.click(
+          screen.getByRole('button', {
+            name: `Prüfen (${matched.items.length}/${matched.items.length})`,
+          }),
+        );
+      } else if (matched?.type === 'pair_matching') {
+        for (const pair of matched.pairs) {
+          fireEvent.click(screen.getByRole('button', { name: pair.left }));
+          fireEvent.click(screen.getByRole('button', { name: pair.right }));
+        }
       }
     }
 
@@ -604,18 +674,50 @@ describe('App Integration (Phase 2)', () => {
     const q7Correct = q7.options.find((opt) => opt.id === q7.correctOptionId)!;
     fireEvent.click(screen.getByRole('radio', { name: new RegExp(q7Correct.text.slice(0, 20), 'i') }));
     fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 8: Lückentext (+20 XP)
+    const q8Wordbank = screen.getByRole('group', { name: 'Wortbank' });
+    fireEvent.click(within(q8Wordbank).getByRole('button', { name: 'Bellum Civile' }));
+    fireEvent.click(within(q8Wordbank).getByRole('button', { name: 'Sueton' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 9: Zwei-Körbe-Sortierung (+20 XP)
+    const q9 = caesarLesson.questions[8];
+    if (q9.type !== 'two_bucket_sort') {
+      throw new Error('Erwartete two_bucket_sort-Frage als Frage 9.');
+    }
+    for (let i = 0; i < q9.items.length; i += 1) {
+      const cardText = screen.getByTestId('two-bucket-active-card').textContent;
+      const item = q9.items.find((entry) => entry.text === cardText)!;
+      const bucket = q9.buckets.find((b) => b.id === item.bucketId)!;
+      fireEvent.click(screen.getByRole('button', { name: bucket.label }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: `Prüfen (${q9.items.length}/${q9.items.length})` }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 10: Paare verbinden (+25 XP)
+    const q10 = caesarLesson.questions[9];
+    if (q10.type !== 'pair_matching') {
+      throw new Error('Erwartete pair_matching-Frage als Frage 10.');
+    }
+    for (const pair of q10.pairs) {
+      fireEvent.click(screen.getByRole('button', { name: pair.left }));
+      fireEvent.click(screen.getByRole('button', { name: pair.right }));
+    }
     fireEvent.click(screen.getByRole('button', { name: 'Abschließen' }));
 
-    expect(screen.getByText('+155')).toBeInTheDocument();
+    expect(screen.getByText('+220')).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Zurück zur Übersicht' }),
     );
-    expect(screen.getByText('155 / 50 XP')).toBeInTheDocument();
+    expect(screen.getByText('220 / 50 XP')).toBeInTheDocument();
     expect(screen.getByText('Abgeschlossen')).toBeInTheDocument();
 
     const persisted = loadAppState();
-    expect(persisted.profiles[0].progress.totalXp).toBe(155);
+    expect(persisted.profiles[0].progress.totalXp).toBe(220);
     expect(
       persisted.profiles[0].progress.completedLessons['caesar-rubikon'],
     ).toBeDefined();

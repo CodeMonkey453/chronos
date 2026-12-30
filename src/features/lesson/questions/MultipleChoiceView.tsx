@@ -1,9 +1,10 @@
 import { Check, X } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type {
   MultipleChoiceQuestion,
   QuestionRendererProps,
 } from '../../../types/index.ts';
+import { getShuffledChoiceOptions } from '../deterministicOrder.ts';
 import { triggerHaptic } from '../haptics.ts';
 import { FEEDBACK_COLORS, LESSON_VARS } from '../themeTokens.ts';
 
@@ -15,6 +16,10 @@ function MultipleChoiceViewInner({
   hapticsEnabled = true,
   onAnswer,
 }: QuestionRendererProps<MultipleChoiceQuestion>) {
+  const orderedOptions = useMemo(
+    () => getShuffledChoiceOptions(question.options, question.id),
+    [question.id, question.options],
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
 
@@ -51,7 +56,7 @@ function MultipleChoiceViewInner({
         role="radiogroup"
         aria-label="Antwortmöglichkeiten"
       >
-        {question.options.map((option, index) => {
+        {orderedOptions.map((option, index) => {
           const isSelected = selectedId === option.id;
           const isCorrectOption = option.id === question.correctOptionId;
           const showAsCorrect = submittedId !== null && isCorrectOption;

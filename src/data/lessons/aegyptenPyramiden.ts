@@ -343,5 +343,76 @@ export const AEGYPTEN_PYRAMIDEN_LESSON: Lesson = {
       sourceIds: ['src-egypt-rosetta'],
       xpReward: 20,
     },
+    {
+      id: 'egypt-q-8',
+      lessonId: 'aegypten-pyramiden',
+      type: 'cloze_chips',
+      prompt: 'Ergänze den Lückentext zur Entzifferung der Hieroglyphen.',
+      segments: [
+        'Der Stein von Rosette trägt ein Priesterdekret von ',
+        ' in drei Schriften; mithilfe des Altgriechischen gelang ',
+        ' 1822 der Durchbruch bei der Entzifferung.',
+      ],
+      gaps: [
+        { id: 'gap-1', correctChipId: 'chip-196' },
+        { id: 'gap-2', correctChipId: 'chip-champollion' },
+      ],
+      chips: [
+        { id: 'chip-196', text: '196 v. Chr.' },
+        { id: 'chip-champollion', text: 'Jean-François Champollion' },
+        { id: 'chip-2560', text: '2560 v. Chr.' },
+        { id: 'chip-herodot', text: 'Herodot' },
+        { id: 'chip-schliemann', text: 'Heinrich Schliemann' },
+      ],
+      explanation:
+        'Die 1799 gefundene Stele aus dem Jahr 196 v. Chr. enthält dasselbe Dekret in Hieroglyphen, Demotisch und Altgriechisch. 1822 entschlüsselte Jean-François Champollion auf dieser Grundlage das Schriftsystem.',
+      sourceIds: ['src-egypt-rosetta'],
+      xpReward: 20,
+    },
+    {
+      id: 'egypt-q-9',
+      lessonId: 'aegypten-pyramiden',
+      type: 'two_bucket_sort',
+      prompt: 'Trenne gesicherte Befunde von Mythos oder Unsicherheit.',
+      buckets: [
+        { id: 'gesichert', label: 'Gesichert (Archäologie)' },
+        { id: 'unsicher', label: 'Mythos / Unsicher' },
+      ],
+      items: [
+        { id: 'eg-1', text: 'Arbeitersiedlung mit Versorgung in Gizeh', bucketId: 'gesichert' },
+        { id: 'eg-2', text: 'Drei Schriften auf dem Stein von Rosette', bucketId: 'gesichert' },
+        { id: 'eg-3', text: 'Nilkanäle für den Steintransport', bucketId: 'gesichert' },
+        { id: 'eg-4', text: 'Herodots Zahl: 100.000 Zwangsarbeiter', bucketId: 'unsicher' },
+        { id: 'eg-5', text: 'Exakte Bauform der Pyramidenrampen', bucketId: 'unsicher' },
+      ],
+      explanation:
+        'Grabungen in Heit el-Ghurab, der Stein von Rosette und Kanalspuren sind klar belegt. Herodots späte Zahl von 100.000 Zwangsarbeitern gilt als überhöht, und die genaue Rampengeometrie ist weiterhin umstritten.',
+      uncertainty: {
+        summary: 'Rampensystem und exakte Arbeiterzahl bleiben Näherungen.',
+        details:
+          'Die Ägyptologie rechnet meist mit ca. 20.000–30.000 zeitgleich tätigen Kräften; welche Kombination aus geraden, gewundenen oder internen Rampen eingesetzt wurde, ist nicht abschließend geklärt.',
+        sourceIds: ['src-egypt-herodot', 'src-egypt-lehner'],
+      },
+      sourceIds: ['src-egypt-herodot', 'src-egypt-lehner', 'src-egypt-rosetta'],
+      xpReward: 20,
+    },
+    {
+      id: 'egypt-q-10',
+      lessonId: 'aegypten-pyramiden',
+      type: 'pair_matching',
+      prompt: 'Verbinde jeden Ort oder Fund mit seiner Funktion.',
+      leftLabel: 'Ort / Objekt',
+      rightLabel: 'Bedeutung',
+      pairs: [
+        { id: 'pm-e-1', left: 'Heit el-Ghurab', right: 'Arbeitersiedlung in Gizeh' },
+        { id: 'pm-e-2', left: 'Tura', right: 'Weißer Kalkstein der Verkleidung' },
+        { id: 'pm-e-3', left: 'Assuan', right: 'Roter Granit für Innenkammern' },
+        { id: 'pm-e-4', left: 'Stein von Rosette', right: 'Dreischriftliches Dekret (196 v. Chr.)' },
+      ],
+      explanation:
+        'Die vier Zuordnungen zeigen das Logistiknetz aus Arbeitersiedlung und fernen Steinbrüchen sowie den späteren Schlüssel zur Entzifferung der Hieroglyphen.',
+      sourceIds: ['src-egypt-lehner', 'src-egypt-rosetta'],
+      xpReward: 25,
+    },
   ],
 };

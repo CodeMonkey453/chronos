@@ -369,5 +369,82 @@ export const CAESAR_RUBIKON_LESSON: Lesson = {
       sourceIds: ['src-caesar-sueton', 'src-caesar-crawford'],
       xpReward: 20,
     },
+    {
+      id: 'caesar-q-8',
+      lessonId: 'caesar-rubikon',
+      type: 'cloze_chips',
+      prompt: 'Ergänze den Lückentext zur Quellenlage rund um den Rubikon.',
+      segments: [
+        'In seinem eigenen Bericht ',
+        ' erwähnt Caesar weder den Rubikon noch das Zitat „Alea iacta est“; die bekannte Szene erscheint erst deutlich später unter anderem bei ',
+        '.',
+      ],
+      gaps: [
+        { id: 'gap-1', correctChipId: 'chip-bc' },
+        { id: 'gap-2', correctChipId: 'chip-sueton' },
+      ],
+      chips: [
+        { id: 'chip-bc', text: 'Bellum Civile' },
+        { id: 'chip-sueton', text: 'Sueton' },
+        { id: 'chip-einhard', text: 'Einhard' },
+        { id: 'chip-historien', text: 'Historien' },
+        { id: 'chip-herodot', text: 'Herodot' },
+      ],
+      explanation:
+        'In Bellum Civile 1,7–8 nennt Caesar nur den Einmarsch nach Ariminum ohne Flussnamen und ohne Ausspruch. Erst spätere Biografien wie Sueton (Divus Iulius 32, um 120 n. Chr.) und Plutarch formen die dramatische Uferszene.',
+      uncertainty: {
+        summary: 'Ob Caesar tatsächlich einen Ausspruch am Ufer tat, ist nicht zeitgenössisch belegt.',
+        details:
+          'Plutarch zitiert die Wendung auf Griechisch nach Menander, Sueton auf Latein — die Quellenkritik kann den genauen Wortlaut nicht abschließend sichern.',
+        sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+      },
+      sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+      xpReward: 20,
+    },
+    {
+      id: 'caesar-q-9',
+      lessonId: 'caesar-rubikon',
+      type: 'two_bucket_sort',
+      prompt: 'Unterscheide zeitgenössische Belege von späterer Überlieferung.',
+      buckets: [
+        { id: 'zeitgenoessisch', label: 'Zeitgenössisch belegt' },
+        { id: 'spaeter', label: 'Spätere Überlieferung' },
+      ],
+      items: [
+        { id: 'cs-1', text: 'Einmarsch Caesars nach Ariminum', bucketId: 'zeitgenoessisch' },
+        { id: 'cs-2', text: 'Notstandsbeschluss des Senats 49 v. Chr.', bucketId: 'zeitgenoessisch' },
+        { id: 'cs-3', text: 'Elefanten-Denar (RRC 443/1)', bucketId: 'zeitgenoessisch' },
+        { id: 'cs-4', text: 'Ausspruch „Alea iacta est“ bei Sueton', bucketId: 'spaeter' },
+        { id: 'cs-5', text: 'Zögernszene am Fluss bei Plutarch', bucketId: 'spaeter' },
+      ],
+      explanation:
+        'Ariminum, der Notstandsbeschluss und der Feldmünztyp RRC 443/1 sind zeitgenössisch belegt. Die berühmte Würfelszene und das Zögern am Ufer stammen erst aus Biografien des frühen 2. Jahrhunderts n. Chr.',
+      sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch', 'src-caesar-crawford'],
+      xpReward: 20,
+    },
+    {
+      id: 'caesar-q-10',
+      lessonId: 'caesar-rubikon',
+      type: 'pair_matching',
+      prompt: 'Ordne jede Quelle oder Ortsangabe richtig zu.',
+      leftLabel: 'Quelle / Begriff',
+      rightLabel: 'Einordnung',
+      pairs: [
+        { id: 'pm-c-1', left: 'Bellum Civile', right: 'Eigener Bericht ohne Rubikon-Zitat' },
+        { id: 'pm-c-2', left: 'Sueton (Divus Iulius)', right: 'Lateinische Fassung um 120 n. Chr.' },
+        { id: 'pm-c-3', left: 'Plutarch', right: 'Griechisches Zitat nach Menander' },
+        { id: 'pm-c-4', left: 'Fiumicino (1933)', right: 'Amtliche Umbenennung in Rubicone' },
+      ],
+      explanation:
+        'Gerade der Vergleich der drei antiken Texte mit der modernen Namensfestlegung von 1933 zeigt, wie vorsichtig man mit berühmten Schlüsselszenen umgehen sollte.',
+      uncertainty: {
+        summary: 'Der antike Flusslauf bleibt umstritten.',
+        details:
+          'Welcher heutige Bach exakt dem Rubikon von 49 v. Chr. entsprach, ist archäologisch bis heute nicht völlig gesichert.',
+        sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+      },
+      sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+      xpReward: 25,
+    },
   ],
 };

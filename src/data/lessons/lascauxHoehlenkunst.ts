@@ -366,5 +366,76 @@ export const LASCAUX_HOEHLENKUNST_LESSON: Lesson = {
       sourceIds: ['src-lascaux-weber', 'src-lascaux-antlweiser'],
       xpReward: 20,
     },
+    {
+      id: 'lascaux-q-8',
+      lessonId: 'lascaux-hoehlenkunst',
+      type: 'cloze_chips',
+      prompt: 'Ergänze den Lückentext zur Maltechnik und zum Schutz von Lascaux.',
+      segments: [
+        'Viele Tiere in Lascaux wurden mit anorganischen ',
+        ' gemalt; wegen Algenbefalls durch Besucher wurde die Originalhöhle ',
+        ' für die Öffentlichkeit geschlossen.',
+      ],
+      gaps: [
+        { id: 'gap-1', correctChipId: 'chip-pigmente' },
+        { id: 'gap-2', correctChipId: 'chip-1963' },
+      ],
+      chips: [
+        { id: 'chip-pigmente', text: 'Mineralpigmenten' },
+        { id: 'chip-1963', text: '1963' },
+        { id: 'chip-oelfarben', text: 'Ölfarben' },
+        { id: 'chip-1940', text: '1940' },
+        { id: 'chip-1983', text: '1983' },
+      ],
+      explanation:
+        'Eisen- und Manganoxide sind anorganische Mineralpigmente (deshalb meist nicht direkt per Radiokarbon datierbar). Nach der Öffnung 1948 gefährdeten Atemluft und Licht die Wände, sodass die Höhle 1963 geschlossen wurde.',
+      sourceIds: ['src-lascaux-aujoulat', 'src-lascaux-ministere'],
+      xpReward: 20,
+    },
+    {
+      id: 'lascaux-q-9',
+      lessonId: 'lascaux-hoehlenkunst',
+      type: 'two_bucket_sort',
+      prompt: 'Trenne gesicherte Befunde von offenen Deutungen.',
+      buckets: [
+        { id: 'befund', label: 'Gesicherter Befund' },
+        { id: 'deutung', label: 'Offene Deutung' },
+      ],
+      items: [
+        { id: 'ls-1', text: 'Schließung der Originalhöhle 1963', bucketId: 'befund' },
+        { id: 'ls-2', text: 'Eisen- und Manganoxide als Farbstoffe', bucketId: 'befund' },
+        { id: 'ls-3', text: 'Oolithischer Kalkstein der Venus-Figur', bucketId: 'befund' },
+        { id: 'ls-4', text: 'Bilder dienten der Jagdmagie', bucketId: 'deutung' },
+        { id: 'ls-5', text: 'Malereien als Zeugnis von Schamanismus', bucketId: 'deutung' },
+      ],
+      explanation:
+        'Schließungsdatum, Pigmentchemie und Gesteinsstruktur sind messbar belegt. Da aus dem Jungpaläolithikum keine Schriftquellen vorliegen, bleiben Jagdmagie und Schamanismus offene Forschungshypothesen.',
+      uncertainty: {
+        summary: 'Der ursprüngliche Zweck der Höhlenbilder lässt sich nicht abschließend klären.',
+        details:
+          'Wegen fehlender Schriftüberlieferung nebeneinander diskutierte Theorien (Jagdmagie, Schamanismus, Gedächtnis- oder Initiationsorte) lassen sich nicht sicher beweisen.',
+        sourceIds: ['src-lascaux-aujoulat', 'src-lascaux-ministere'],
+      },
+      sourceIds: ['src-lascaux-aujoulat', 'src-lascaux-ministere', 'src-lascaux-weber'],
+      xpReward: 20,
+    },
+    {
+      id: 'lascaux-q-10',
+      lessonId: 'lascaux-hoehlenkunst',
+      type: 'pair_matching',
+      prompt: 'Verbinde jeden Begriff mit seiner passenden Einordnung.',
+      leftLabel: 'Begriff',
+      rightLabel: 'Einordnung',
+      pairs: [
+        { id: 'pm-l-1', left: 'Höhle von Lascaux', right: '1940 entdeckt, 1963 geschlossen' },
+        { id: 'pm-l-2', left: 'Mineralpigmente', right: 'Eisen- und Manganoxide' },
+        { id: 'pm-l-3', left: 'Venus von Willendorf', right: 'vor ca. 29.500 Jahren' },
+        { id: 'pm-l-4', left: 'Oolith-Kalkstein', right: 'Hinweis auf weite Fernkontakte' },
+      ],
+      explanation:
+        'Die vier Paare verbinden Entdeckungs- und Schutzgeschichte von Lascaux, die Pigmentbasis sowie Datierung und Gesteinsbefund der Venus von Willendorf.',
+      sourceIds: ['src-lascaux-ministere', 'src-lascaux-aujoulat', 'src-lascaux-weber'],
+      xpReward: 25,
+    },
   ],
 };
