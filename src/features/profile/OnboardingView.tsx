@@ -107,13 +107,13 @@ export function OnboardingView({
                   </div>
                 </div>
                 <p className="mt-5 max-w-prose text-sm leading-relaxed text-paper/80 md:text-base">
-                  Chronos begleitet dich in ruhigen Lektionen von der
+                  Chronos begleitet dich in ruhigen Lektionen von der Ur- und
                   Frühgeschichte bis ins 20. Jahrhundert. Dein Fortschritt
                   bleibt vollständig auf diesem Gerät.
                 </p>
               </div>
 
-              <dl className="divide-y divide-hairline rounded-2xl border border-hairline bg-surface px-5 shadow-[0_4px_16px_rgba(18,24,38,0.05)]">
+              <dl className="divide-y divide-hairline border-t border-b border-hairline">
                 <div className="flex items-baseline justify-between gap-4 py-3.5">
                   <dt className="text-sm font-semibold text-ink">
                     Ohne Passwort

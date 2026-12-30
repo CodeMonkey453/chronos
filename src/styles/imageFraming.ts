@@ -1,0 +1,97 @@
+export type ImageFrameMode = 'cover' | 'cover-top' | 'contain';
+
+export interface ImageFrameSpec {
+  mode: ImageFrameMode;
+  /** Object-fit + Ausrichtungs-Klassen für `<img>`. */
+  imgClass: string;
+  /** Museums-/Archiv-Hintergrund für `contain`-Rahmen. */
+  backdropClass: string;
+  /** True, wenn das Foto den Rahmen randlos füllt (geeignet für Verlaufsschichten). */
+  isFullBleed: boolean;
+}
+
+const COVER_SPEC: ImageFrameSpec = {
+  mode: 'cover',
+  imgClass: 'h-full w-full object-cover object-center',
+  backdropClass: 'bg-[#121928]',
+  isFullBleed: true,
+};
+
+const COVER_TOP_SPEC: ImageFrameSpec = {
+  mode: 'cover-top',
+  imgClass: 'h-full w-full object-cover object-top',
+  backdropClass: 'bg-[#121928]',
+  isFullBleed: true,
+};
+
+const CONTAIN_DARK_SPEC: ImageFrameSpec = {
+  mode: 'contain',
+  imgClass: 'h-full w-full object-contain p-2.5 sm:p-3',
+  backdropClass: 'bg-[#121928]',
+  isFullBleed: false,
+};
+
+const CONTAIN_PARCHMENT_SPEC: ImageFrameSpec = {
+  mode: 'contain',
+  imgClass: 'h-full w-full object-contain p-2.5 sm:p-3',
+  backdropClass: 'bg-[#ECE5D7]',
+  isFullBleed: false,
+};
+
+const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
+  // Skizzen, Holzschnitte & helle Papiermotive → contain auf Pergament
+  'leonardo-vitruv.webp': CONTAIN_PARCHMENT_SPEC,
+  'leonardo-flugmaschine.webp': CONTAIN_PARCHMENT_SPEC,
+  'druckerpresse-holzschnitt.webp': CONTAIN_PARCHMENT_SPEC,
+  'watt-dampfmaschine.webp': CONTAIN_PARCHMENT_SPEC,
+
+  // Hochformate, Münzpaare & vollständige Exponate → contain auf Nachtschiefer
+  'venus-willendorf.webp': CONTAIN_DARK_SPEC,
+  'rosetta-stone.webp': CONTAIN_DARK_SPEC,
+  'ostrakon-athen.webp': CONTAIN_DARK_SPEC,
+  'apollo11-saturn-v.webp': CONTAIN_DARK_SPEC,
+  'caesar-elefanten-denar.webp': CONTAIN_DARK_SPEC,
+  'karl-silberdenar.webp': CONTAIN_DARK_SPEC,
+  'gutenberg-bibel.webp': CONTAIN_DARK_SPEC,
+
+  // Porträts, Personengruppen & hohe Bauwerke → cover-top
+  'caesar-tusculum.webp': COVER_TOP_SPEC,
+  'versailles-1919.webp': COVER_TOP_SPEC,
+  'apollo11-aldrin.webp': COVER_TOP_SPEC,
+  'chartres-kathedrale.webp': COVER_TOP_SPEC,
+  'aachen-pfalzkapelle.webp': COVER_TOP_SPEC,
+
+  // Querformat-Fotografien & Panoramen → cover
+  'lascaux-hoehle.webp': COVER_SPEC,
+  'stonehenge.webp': COVER_SPEC,
+  'oetzi-kupferbeil.webp': COVER_SPEC,
+  'gizeh-pyramiden.webp': COVER_SPEC,
+  'parthenon-athen.webp': COVER_SPEC,
+  'pompeji-vesuv.webp': COVER_SPEC,
+  'pompeji-mosaik.webp': COVER_SPEC,
+  'oseberg-wikingerschiff.webp': COVER_SPEC,
+  'jelling-runenstein.webp': COVER_SPEC,
+  'mittelalter-zunft-stadt.webp': COVER_SPEC,
+  'stephenson-rocket.webp': COVER_SPEC,
+  'wiener-kongress-1815.webp': COVER_SPEC,
+  'paulskirche-1848.webp': COVER_SPEC,
+  'ww1-schuetzengraben.webp': COVER_SPEC,
+};
+
+function extractFilename(imageSrc: string): string {
+  const withoutQuery = imageSrc.split(/[?#]/)[0] ?? imageSrc;
+  const parts = withoutQuery.split('/');
+  return parts[parts.length - 1]?.toLowerCase() ?? '';
+}
+
+/**
+ * Liefert die geprüfte Bildrahmung für alle 30 lokalen historischen `.webp`-Dateien,
+ * sodass Porträts nicht abgeschnitten werden und Hochformate/Münzpaare vollständig bleiben.
+ */
+export function getImageFrameSpec(imageSrc: string | undefined): ImageFrameSpec {
+  if (!imageSrc) {
+    return COVER_SPEC;
+  }
+  const filename = extractFilename(imageSrc);
+  return FRAME_SPEC_BY_FILENAME[filename] ?? COVER_SPEC;
+}

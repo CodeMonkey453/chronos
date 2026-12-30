@@ -152,10 +152,10 @@ export const HOCHMITTELALTER_KATHEDRALEN_LESSON: Lesson = {
       type: 'fact_or_myth',
       prompt: 'Prüfe die folgende Aussage zur Bezeichnung gotischer Architektur:',
       statement:
-        'Bereits im 12. Jahrhundert bezeichneten die französischen Dombaumeister ihren neuen Baustil selbst offiziell als „Gotik“.',
-      isFact: false,
+        'Der Begriff „Gotik“ stammt nicht von den mittelalterlichen Dombaumeistern selbst, sondern entstand erst Jahrhunderte später in der Renaissance als ursprünglich abwertende Fremdbezeichnung.',
+      isFact: true,
       explanation:
-        'Das stimmt nicht. Zeitgenossen wie Abt Suger sprachen vom „neuen Werk“ (opus modernum) oder „französischen Werk“ (opus francigenum). Der Begriff „Gotik“ kam erst Jahrhunderte später in der Renaissance auf und war ursprünglich abwertend gemeint.',
+        'Richtig. Zeitgenossen wie Abt Suger im 12. Jahrhundert sprachen vom „neuen Werk“ (opus modernum) oder „französischen Werk“ (opus francigenum). Erst Autoren der italienischen Renaissance prägten „gotisch“ als abwertende Gegenüberstellung zur Antike.',
       sourceIds: ['src-hochma-suger'],
       xpReward: 15,
     },

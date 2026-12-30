@@ -160,6 +160,8 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
     const lessonIds = new Set<string>();
     let totalQuestions = 0;
     let totalImageChoice = 0;
+    let factCount = 0;
+    let mythCount = 0;
 
     for (const lesson of LESSONS) {
       expect(lessonIds.has(lesson.id)).toBe(false);
@@ -217,6 +219,14 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
           const optionIds = new Set(question.options.map((opt) => opt.id));
           expect(optionIds.size).toBe(question.options.length);
           expect(optionIds.has(question.correctOptionId)).toBe(true);
+        }
+
+        if (question.type === 'fact_or_myth') {
+          if (question.isFact) {
+            factCount += 1;
+          } else {
+            mythCount += 1;
+          }
         }
 
         if (question.type === 'image_choice') {
@@ -286,6 +296,10 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
     expect(totalQuestions).toBeGreaterThanOrEqual(100);
     expect(totalQuestions).toBe(106);
     expect(totalImageChoice).toBe(30);
+    expect(factCount).toBeGreaterThanOrEqual(5);
+    expect(mythCount).toBeGreaterThanOrEqual(5);
+    expect(factCount).toBe(7);
+    expect(mythCount).toBe(8);
   });
 
   it('erfüllt alle Pflichtquellen, Slider-Grenzen und Unsicherheits-Vermerke für Caesar', () => {
@@ -374,6 +388,15 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 15 Lektionen, 12 Artefakte 
       }
       if (artifact.year !== undefined) {
         expect(() => assertValidHistoricalYear(artifact.year!)).not.toThrow();
+        const epoch = getEpochById(artifact.epochId)!;
+        expect(yearToAstronomical(artifact.year)).toBeGreaterThanOrEqual(
+          yearToAstronomical(epoch.startYear),
+        );
+        if (epoch.endYear !== undefined) {
+          expect(yearToAstronomical(artifact.year)).toBeLessThanOrEqual(
+            yearToAstronomical(epoch.endYear),
+          );
+        }
       }
       expect(artifact.imageSrc).toBeDefined();
       expect(artifact.imageAlt?.trim().length ?? 0).toBeGreaterThan(0);

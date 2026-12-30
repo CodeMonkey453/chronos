@@ -154,6 +154,9 @@ describe('TimelineView', () => {
     expect(caesarButton).toBeEnabled();
 
     expect(within(augustusButton).getByText('Gesperrt')).toBeInTheDocument();
+    expect(augustusButton.closest('li')).toHaveTextContent(
+      'Nach „Caesar und der Rubikon“',
+    );
     expect(augustusButton).toBeDisabled();
 
     expect(within(karlButton).getByText('Offen')).toBeInTheDocument();
@@ -161,6 +164,37 @@ describe('TimelineView', () => {
 
     fireEvent.click(augustusButton);
     expect(onOpenLesson).not.toHaveBeenCalled();
+  });
+
+  it('rendert eine HashRouter-sichere Epochen-Sprungleiste mit Buttons statt Hash-Ankern', () => {
+    render(
+      <TimelineView
+        epochs={EPOCHS}
+        civilizations={CIVILIZATIONS}
+        lessons={LESSONS}
+        completedLessons={{}}
+        onOpenLesson={vi.fn()}
+      />,
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Epochen-Navigation' });
+    expect(within(nav).queryAllByRole('link')).toHaveLength(0);
+    const buttons = within(nav).getAllByRole('button');
+    expect(buttons).toHaveLength(6);
+
+    const scrollMock = vi.fn();
+    const target = document.getElementById('epoch-section-fruehe_neuzeit');
+    expect(target).not.toBeNull();
+    Object.defineProperty(target!, 'scrollIntoView', {
+      configurable: true,
+      value: scrollMock,
+    });
+
+    fireEvent.click(within(nav).getByRole('button', { name: /Frühe Neuzeit/i }));
+    expect(scrollMock).toHaveBeenCalledWith({
+      behavior: 'smooth',
+      block: 'start',
+    });
   });
 });
 

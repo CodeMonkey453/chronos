@@ -156,10 +156,10 @@ export const INDUSTRIELLE_REVOLUTION_LESSON: Lesson = {
       type: 'fact_or_myth',
       prompt: 'Prüfe die folgende Aussage zur Energienutzung im 18. und 19. Jahrhundert:',
       statement:
-        'Bereits wenige Jahre nach James Watts Patent von 1769 verdrängte die Dampfkraft Wasserräder und Handarbeit nahezu vollständig in ganz Europa.',
-      isFact: false,
+        'Selbst Jahrzehnte nach James Watts Dampfmaschinen-Patent von 1769 blieb Wasserkraft in vielen europäischen Textil- und Gewerberegionen eine zentrale Energiequelle.',
+      isFact: true,
       explanation:
-        'Tatsächlich verlief die Ablösung älterer Energieformen schrittweise über viele Jahrzehnte. Wasserkraft blieb in vielen Textilregionen lange unverzichtbar, und auf dem europäischen Kontinent setzte die breite Dampfmaschinen- und Eisenbahnwelle erst zeitversetzt im 19. Jahrhundert ein.',
+        'Richtig. Die Ablösung älterer Energieformen verlief schrittweise über viele Jahrzehnte: Wasserräder blieben wegen lokaler Kosten- und Standortvorteile weit bis ins 19. Jahrhundert hinein unverzichtbar.',
       uncertainty: {
         summary: 'Anteilsschätzungen zur frühen Energienutzung variieren stark nach Region.',
         details:

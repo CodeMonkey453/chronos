@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  AudioCapsule,
   AudioNarrationBar,
   PLAYBACK_RATES,
   clampPlaybackRate,
@@ -690,5 +691,107 @@ describe('playUiSfx', () => {
     expect(() => playUiSfx('complete', true)).not.toThrow();
     await Promise.resolve();
     expect(playMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('AudioCapsule', () => {
+  const originalSpeechDescriptor = Object.getOwnPropertyDescriptor(
+    window,
+    'speechSynthesis',
+  );
+
+  afterEach(() => {
+    if (originalSpeechDescriptor) {
+      Object.defineProperty(
+        window,
+        'speechSynthesis',
+        originalSpeechDescriptor,
+      );
+    } else {
+      Reflect.deleteProperty(window, 'speechSynthesis');
+    }
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('spielt lokale MP3 kompakt ab, zeigt Dauer und wechselt Tempo per Klick', async () => {
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue(undefined);
+    const pauseSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => undefined);
+    const onRateChange = vi.fn();
+
+    const { container } = render(
+      <AudioCapsule
+        label="Intro"
+        text="Kurzer Einleitungstext."
+        audioSrc="/audio/epoch-antike.mp3"
+        playbackRate={1}
+        onPlaybackRateChange={onRateChange}
+      />,
+    );
+
+    const audio = container.querySelector('audio');
+    expect(audio).not.toBeNull();
+    Object.defineProperty(audio, 'duration', {
+      configurable: true,
+      value: 13,
+    });
+    fireEvent.loadedMetadata(audio!);
+    expect(screen.getByText('Intro · 0:13')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Intro anhören' }));
+    await waitFor(() => {
+      expect(playSpy).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByRole('button', { name: 'Intro pausieren' }),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Wiedergabetempo ändern/i }),
+    );
+    expect(onRateChange).toHaveBeenCalledWith(1.25);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Intro pausieren' }));
+    expect(pauseSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('fällt bei MP3-Fehler auf Web Speech zurück (ohne Fortschrittsstrich und ohne Pause-Button)', async () => {
+    const harness = createMockSynth([createVoice('de-DE', 'Deutsch DE')]);
+    installSpeechMock(harness);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(
+      () => undefined,
+    );
+
+    const { container } = render(
+      <AudioCapsule
+        label="Kurzführung"
+        text="Ein historisches Objekt aus Bronze."
+        audioSrc="/audio/fehlt.mp3"
+        playbackRate={1}
+      />,
+    );
+
+    expect(screen.getByRole('slider')).toBeInTheDocument();
+    const audio = container.querySelector('audio');
+    fireEvent.error(audio!);
+
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /pausieren/i }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Kurzführung vorlesen' }),
+    );
+    await waitFor(() => {
+      expect(harness.speak).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByRole('button', { name: 'Kurzführung stoppen' }),
+      ).toBeInTheDocument();
+    });
   });
 });

@@ -162,10 +162,10 @@ export const LASCAUX_HOEHLENKUNST_LESSON: Lesson = {
       type: 'fact_or_myth',
       prompt: 'Prüfe die folgende Aussage zur Höhlenkunst von Lascaux:',
       statement:
-        'Die gemalten Tiere in Lascaux spiegeln exakt die Häufigkeit der Tierarten wider, deren Knochen in den gleichzeitigen Siedlungen als Nahrungsreste gefunden wurden.',
-      isFact: false,
+        'Die Tierdarstellungen in der Höhle von Lascaux spiegeln nicht einfach die regionale Jagdbeute wider: Während an den Wänden vor allem Pferde, Auerochsen und Hirsche erscheinen, dominieren in gleichzeitigen Siedlungsfunden der Region häufig Rentierknochen.',
+      isFact: true,
       explanation:
-        'Tatsächlich klafft eine deutliche Lücke zwischen Bildbestand und Jagdbeute: In regionalen Knochenfunden dominieren häufig Rentiere, während an den Wänden von Lascaux vor allem Pferde, Auerochsen und Hirsche dargestellt sind.',
+        'Richtig. Archäozoologische Vergleiche zeigen eine deutliche Lücke zwischen Nahrungsresten und Bildprogramm: Rentiere waren eine Hauptjagdtierart der Eiszeit, kommen in Lascaux aber kaum vor, während Pferde, Auerochsen und Hirsche im Mittelpunkt stehen.',
       sourceIds: ['src-lascaux-aujoulat'],
       xpReward: 15,
     },

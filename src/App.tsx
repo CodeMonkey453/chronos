@@ -442,6 +442,7 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               }
               onStartReview={() => navigate('/wiederholen')}
               onOpenAi={() => navigate('/ki')}
+              onStartDailyChallenge={() => navigate('/daily-challenge')}
             />
           }
         />

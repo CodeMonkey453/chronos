@@ -347,7 +347,7 @@ export function ProfileView({
       {/* 2. Profile wechseln, anlegen, entfernen */}
       <section
         aria-labelledby="profiles-section-heading"
-        className="space-y-4 rounded-2xl border border-hairline bg-surface p-5 shadow-[0_4px_18px_rgba(18,24,38,0.06)]"
+        className="space-y-4 border-t border-hairline pt-6"
       >
         <div className="flex items-baseline justify-between gap-3">
           <h2
@@ -634,7 +634,7 @@ export function ProfileView({
       {/* 3. Einstellungen */}
       <section
         aria-labelledby="settings-section-heading"
-        className="space-y-6 rounded-2xl border border-hairline bg-surface p-5"
+        className="space-y-6 border-t border-hairline pt-6"
       >
         <h2
           id="settings-section-heading"
@@ -806,7 +806,7 @@ export function ProfileView({
       <div className="space-y-6">
       <section
         aria-labelledby="backup-section-heading"
-        className="space-y-4 rounded-2xl border border-hairline bg-surface p-5 shadow-[0_4px_18px_rgba(18,24,38,0.06)]"
+        className="space-y-4 border-t border-hairline pt-6"
       >
         <h2
           id="backup-section-heading"

@@ -141,10 +141,10 @@ export const ATHEN_DEMOKRATIE_LESSON: Lesson = {
       type: 'fact_or_myth',
       prompt: 'Prüfe die folgende Aussage zum athenischen Ostrakismos:',
       statement:
-        'Ein durch Ostrakismos verbannter Politiker wurde in Athen hingerichtet, und sein gesamtes Vermögen fiel dauerhaft an den Staat.',
-      isFact: false,
+        'Ein durch Ostrakismos verbannter athenischer Politiker musste die Stadt für zehn Jahre verlassen, behielt dabei aber in der Regel sein Eigentum und kehrte danach mit vollen Bürgerrechten zurück.',
+      isFact: true,
       explanation:
-        'Der Ostrakismos war eine befristete politische Ausweisung, keine Kapitalstrafe. Der Betroffene musste Athen für zehn Jahre verlassen, behielt dabei aber in der Regel sein Eigentum und kehrte danach mit vollen Rechten zurück.',
+        'Richtig. Der Ostrakismos war keine Kapitalstrafe und keine dauerhafte Enteignung, sondern eine befristete politische Ausweisung gegen übermächtige Einzelpersonen. Nach zehn Jahren (oder vorzeitiger Rückberufung) blieben Vermögen und Bürgerrecht erhalten.',
       uncertainty: {
         summary: 'Einzelheiten des Verfahrens variieren in den antiken Quellen.',
         details:

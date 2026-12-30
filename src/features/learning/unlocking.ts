@@ -6,6 +6,8 @@ export interface CivilizationLessonState {
   lesson: Lesson;
   status: LessonUnlockStatus;
   completion?: LessonCompletion;
+  /** Titel der direkten Vorgänger-Lektion, falls diese Lektion gesperrt ist. */
+  unlockingLessonTitle?: string;
 }
 
 /**
@@ -46,9 +48,13 @@ export function getCivilizationLessonStates(
       status = 'locked';
     }
 
-    return completion !== undefined
-      ? { lesson, status, completion }
-      : { lesson, status };
+    if (completion !== undefined) {
+      return { lesson, status, completion };
+    }
+    if (status === 'locked' && previousLesson !== undefined) {
+      return { lesson, status, unlockingLessonTitle: previousLesson.title };
+    }
+    return { lesson, status };
   });
 }
 

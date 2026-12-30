@@ -153,7 +153,7 @@ export function BriefingDeck({
               borderColor: LESSON_VARS.border,
               color: LESSON_VARS.ink,
             }}
-            className="space-y-5 rounded-2xl border p-6 shadow-[0_2px_12px_rgba(24,23,21,0.05)]"
+            className="space-y-5 rounded-2xl border p-6 shadow-[0_2px_12px_rgba(24,23,21,0.05)] sm:p-8"
           >
             <div className="space-y-2">
               {currentCard.yearLabel ? (
@@ -168,7 +168,7 @@ export function BriefingDeck({
                 </p>
               ) : null}
 
-              <h2 className="font-serif text-2xl font-semibold leading-snug tracking-tight sm:text-[26px]">
+              <h2 className="font-serif text-2xl font-semibold leading-snug tracking-tight sm:text-[28px]">
                 {currentCard.title}
               </h2>
             </div>

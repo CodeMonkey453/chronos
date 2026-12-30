@@ -2,6 +2,10 @@
  * Feature: 2-Stufen-Vorlesefunktion (lokale MP3 -> Web Speech de-DE).
  */
 export {
+  AudioCapsule,
+  type AudioCapsuleProps,
+} from './AudioCapsule.tsx';
+export {
   AudioNarrationBar,
   type AudioNarrationBarProps,
 } from './AudioNarrationBar.tsx';

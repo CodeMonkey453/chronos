@@ -147,10 +147,10 @@ export const POMPEJI_VESUV_LESSON: Lesson = {
       type: 'fact_or_myth',
       prompt: 'Prüfe die folgende Aussage zu den Briefen Plinius’ des Jüngeren:',
       statement:
-        'Plinius der Jüngere verfasste seine beiden Briefe noch während des Ausbruchs aus einem Keller im Zentrum Pompejis.',
-      isFact: false,
+        'Plinius der Jüngere erlebte den Vesuvausbruch 79 n. Chr. von Misenum aus über den Golf von Neapel hinweg und schrieb seine berühmten Briefe an Tacitus erst rund 25 Jahre später.',
+      isFact: true,
       explanation:
-        'Plinius beobachtete die Eruption als damals junger Mann auf der gegenüberliegenden Seite des Golfs in Misenum und schrieb seine beiden Briefe (Epistulae 6,16 und 6,20) erst rund 25 Jahre später auf Bitte des Historikers Tacitus.',
+        'Richtig. Plinius beobachtete die Eruption als junger Mann von Misenum aus (rund 30 Kilometer westlich des Vesuvs) und verfasste seine beiden Briefe (Epistulae 6,16 und 6,20) erst um 106/107 n. Chr. auf Bitte des Historikers Tacitus.',
       sourceIds: ['src-pompeji-plinius'],
       xpReward: 15,
     },

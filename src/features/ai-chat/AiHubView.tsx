@@ -59,11 +59,11 @@ function buildGeneralContext(
   return {
     isGeneralOverview: true,
     lessonTitle: 'Weltgeschichte im Überblick',
-    periodLabel: 'Frühgeschichte bis 20. Jahrhundert',
+    periodLabel: 'Ur- und Frühgeschichte bis 20. Jahrhundert',
     cardBody:
       overviewLines.length > 0 ? overviewLines.join('\n') : undefined,
     explanation:
-      'Allgemeiner Überblick über die Weltgeschichte entlang der sechs Chronos-Epochen (Frühgeschichte bis 20. Jahrhundert).',
+      'Allgemeiner Überblick über die Weltgeschichte entlang der sechs Chronos-Epochen (Ur- und Frühgeschichte bis 20. Jahrhundert).',
   };
 }
 
@@ -137,8 +137,8 @@ function getActiveProviderSummary(
 }
 
 /**
- * Eigenständige KI-Seite im Homescreen (/ki) mit Themenwahl,
- * „Erklär mir das“ und „Zeitzeugen-Chat“.
+ * Offene redaktionelle KI-Seite (/ki) ohne Box-in-Box-Optik:
+ * Dunkle Kopfleiste, schlichte linke Kontrollschiene und luftiger Lesesaal-Chat.
  */
 export function AiHubView({
   lessons,
@@ -347,23 +347,24 @@ export function AiHubView({
     epochs.find((epoch) => epoch.id === epochId)?.shortName ?? epochId;
 
   return (
-    <div className="w-full min-w-0 space-y-6">
-      <section className="overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_14px_36px_rgba(14,21,37,0.2)]">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="w-full min-w-0 space-y-8">
+      <section className="overflow-hidden rounded-3xl bg-navy-deep px-6 py-7 text-paper shadow-[0_14px_34px_rgba(14,21,37,0.2)] sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0 space-y-2">
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-bright">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">
               <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>KI-Begleiter</span>
             </p>
-            <h1 className="break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-paper">
+            <h1 className="break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-paper sm:text-4xl">
               Geschichte im Gespräch
             </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-paper/75">
-              Stelle Rückfragen zu Epochen, Quellen oder einzelnen Lektionen — oder wechsle in die klar markierte Zeitzeugen-Perspektive.
+            <p className="max-w-xl text-sm leading-relaxed text-paper/75 sm:text-[15px]">
+              Rückfragen zu Epochen, Quellen oder einzelnen Lektionen — oder
+              Wechsel in die klar markierte Zeitzeugen-Perspektive.
             </p>
           </div>
 
-          <div className="flex flex-col items-start gap-2.5 sm:items-end">
+          <div className="flex flex-col items-start gap-2 sm:items-end">
             <span
               className={[
                 'inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium',
@@ -381,7 +382,7 @@ export function AiHubView({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-gold/35 bg-white/8 px-4 text-xs font-medium text-gold-bright transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/35 bg-white/8 px-4 text-xs font-medium text-gold-bright transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>KI-Einstellungen</span>
@@ -390,22 +391,22 @@ export function AiHubView({
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside className="space-y-4">
-          <div className="rounded-2xl border border-hairline bg-surface p-4 shadow-[0_2px_10px_rgba(18,24,38,0.05)]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:items-start">
+        <aside className="space-y-6 lg:border-r lg:border-hairline lg:pr-6">
+          <div className="space-y-3 border-b border-hairline pb-5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-bronze">
               Modus
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
               <button
                 type="button"
                 aria-pressed={mode === 'explain'}
                 onClick={() => handleModeChange('explain')}
                 className={[
-                  'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors',
+                  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors lg:justify-start',
                   mode === 'explain'
                     ? 'border-navy bg-navy text-gold-bright'
-                    : 'border-hairline bg-paper text-ink hover:bg-stone-subtle',
+                    : 'border-hairline bg-transparent text-ink hover:bg-stone-subtle/60',
                 ].join(' ')}
               >
                 <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -416,10 +417,10 @@ export function AiHubView({
                 aria-pressed={mode === 'eyewitness'}
                 onClick={() => handleModeChange('eyewitness')}
                 className={[
-                  'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors',
+                  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors lg:justify-start',
                   mode === 'eyewitness'
                     ? 'border-navy bg-navy text-gold-bright'
-                    : 'border-hairline bg-paper text-ink hover:bg-stone-subtle',
+                    : 'border-hairline bg-transparent text-ink hover:bg-stone-subtle/60',
                 ].join(' ')}
               >
                 <History className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -428,10 +429,10 @@ export function AiHubView({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-hairline bg-surface p-4 shadow-[0_2px_10px_rgba(18,24,38,0.05)]">
+          <div className="space-y-3">
             <label
               htmlFor="ai-hub-topic"
-              className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze"
+              className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-bronze"
             >
               Gesprächsthema
             </label>
@@ -439,7 +440,7 @@ export function AiHubView({
               id="ai-hub-topic"
               value={selectedTopicId}
               onChange={(event) => handleSelectTopic(event.target.value)}
-              className="chronos-select mt-2.5 min-h-12 w-full rounded-xl border border-hairline bg-paper px-3.5 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="chronos-select min-h-12 w-full rounded-xl border border-hairline bg-surface px-3.5 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               <option value={GENERAL_TOPIC_ID}>
                 Allgemeine Weltgeschichte
@@ -451,11 +452,11 @@ export function AiHubView({
               ))}
             </select>
 
-            <div className="mt-3 rounded-xl border border-hairline/80 bg-paper p-3">
-              <p className="text-xs font-semibold text-ink">
+            <div className="border-l-2 border-gold/70 pl-3.5 pt-0.5">
+              <p className="font-serif text-base font-semibold leading-snug text-ink">
                 {context.lessonTitle}
               </p>
-              <p className="mt-0.5 text-xs text-ink-muted">
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                 {context.periodLabel}
                 {context.historicalFigure
                   ? ` · ${context.historicalFigure.name}`
@@ -467,11 +468,11 @@ export function AiHubView({
 
         <section
           aria-label="KI-Gespräch"
-          className="flex min-h-[28rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_4px_18px_rgba(18,24,38,0.06)]"
+          className="flex min-h-[28rem] min-w-0 flex-col border-t border-b border-hairline bg-surface/65"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-hairline bg-paper/70 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3.5 sm:px-5">
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-ink">
+              <p className="truncate font-serif text-lg font-semibold text-ink">
                 {mode === 'explain' ? 'Erklärung & Kontext' : 'Zeitzeugen-Chat'}
               </p>
               <p className="truncate text-xs text-ink-muted">
@@ -482,7 +483,7 @@ export function AiHubView({
               <button
                 type="button"
                 onClick={resetConversation}
-                className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
+                className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-paper px-3.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Neu</span>
@@ -493,7 +494,7 @@ export function AiHubView({
           {mode === 'eyewitness' ? (
             <div
               role="note"
-              className="flex items-start gap-2.5 border-b border-gold/40 bg-gold-soft px-4 py-2.5 text-xs font-medium text-[#5C3F12]"
+              className="flex items-start gap-2.5 border-b border-gold/40 bg-gold-soft/80 px-4 py-2.5 text-xs font-medium text-[#5C3F12] sm:px-5"
             >
               <AlertTriangle
                 className="mt-0.5 h-4 w-4 shrink-0 text-bronze"
@@ -503,27 +504,30 @@ export function AiHubView({
             </div>
           ) : null}
 
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+          <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-5">
             {!providerSummary.hasKey && messages.length === 0 ? (
-              <div className="rounded-xl border border-gold/40 bg-gold-soft/75 p-4 text-sm text-ink">
-                <p className="font-medium">Noch kein API-Key hinterlegt</p>
-                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                  {alternativeProvider ? (
-                    <>
-                      Für {providerSummary.providerLabel} ist noch kein API-Key
-                      hinterlegt – für{' '}
-                      <strong>{alternativeProviderLabel}</strong> ist jedoch
-                      bereits ein Key gespeichert.
-                    </>
-                  ) : (
-                    <>
-                      Trage deinen Google-Gemini- oder OpenRouter-Schlüssel
-                      lokal unter <strong>Profil → KI-Einstellungen</strong> ein.
-                      Keys bleiben ausschließlich auf diesem Gerät gespeichert.
-                    </>
-                  )}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
+              <div className="space-y-3 border-l-2 border-gold bg-gold-soft/55 px-4 py-3.5 text-sm text-ink">
+                <div>
+                  <p className="font-semibold">Noch kein API-Key hinterlegt</p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                    {alternativeProvider ? (
+                      <>
+                        Für {providerSummary.providerLabel} ist noch kein
+                        API-Key hinterlegt – für{' '}
+                        <strong>{alternativeProviderLabel}</strong> ist jedoch
+                        bereits ein Key gespeichert.
+                      </>
+                    ) : (
+                      <>
+                        Trage deinen Google-Gemini- oder OpenRouter-Schlüssel
+                        lokal unter <strong>Profil → KI-Einstellungen</strong>{' '}
+                        ein. Keys bleiben ausschließlich auf diesem Gerät
+                        gespeichert.
+                      </>
+                    )}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
                   {alternativeProvider && onChangeProvider ? (
                     <button
                       type="button"
@@ -531,7 +535,7 @@ export function AiHubView({
                         onChangeProvider(alternativeProvider);
                         setErrorState(null);
                       }}
-                      className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-4 text-xs font-semibold text-gold-bright transition-colors hover:bg-navy-soft"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-4 text-xs font-semibold text-gold-bright transition-colors hover:bg-navy-soft"
                     >
                       <span>Zu {alternativeProviderLabel} wechseln</span>
                     </button>
@@ -540,7 +544,7 @@ export function AiHubView({
                     type="button"
                     onClick={onOpenSettings}
                     className={[
-                      'inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors',
+                      'inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors',
                       alternativeProvider && onChangeProvider
                         ? 'border border-hairline bg-surface text-ink hover:bg-stone-subtle'
                         : 'bg-navy text-gold-bright hover:bg-navy-soft',
@@ -554,20 +558,20 @@ export function AiHubView({
             ) : null}
 
             {messages.length === 0 ? (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                   Vorgeschlagene Fragen
                 </p>
-                <div className="flex flex-col gap-2">
+                <div className="divide-y divide-hairline border-t border-b border-hairline">
                   {suggestedPrompts.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
                       disabled={isLoading}
                       onClick={() => void sendMessage(prompt)}
-                      className="min-h-12 rounded-xl border border-hairline bg-paper px-4 py-2.5 text-left text-sm leading-snug text-ink transition-colors hover:border-gold/60 hover:bg-gold-soft/40 disabled:opacity-50"
+                      className="flex min-h-12 w-full items-center justify-between gap-3 py-3.5 text-left text-sm leading-snug text-ink transition-colors hover:bg-gold-soft/35 disabled:opacity-50"
                     >
-                      {prompt}
+                      <span>{prompt}</span>
                     </button>
                   ))}
                 </div>
@@ -583,10 +587,10 @@ export function AiHubView({
                 >
                   <div
                     className={[
-                      'max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed',
+                      'max-w-[88%] whitespace-pre-wrap break-words px-4 py-3 text-sm leading-relaxed',
                       message.role === 'user'
-                        ? 'bg-navy text-paper'
-                        : 'border border-hairline bg-paper text-ink',
+                        ? 'rounded-2xl bg-navy text-paper'
+                        : 'border-l-2 border-gold/60 bg-paper/90 text-ink',
                     ].join(' ')}
                   >
                     {message.content}
@@ -597,7 +601,10 @@ export function AiHubView({
 
             {isLoading ? (
               <div className="flex items-center gap-2 text-xs text-ink-muted">
-                <Loader2 className="h-4 w-4 animate-spin text-bronze" aria-hidden="true" />
+                <Loader2
+                  className="h-4 w-4 animate-spin text-bronze"
+                  aria-hidden="true"
+                />
                 <span>Antwort wird erstellt …</span>
               </div>
             ) : null}
@@ -605,7 +612,7 @@ export function AiHubView({
             {errorState ? (
               <div
                 role="alert"
-                className="space-y-2.5 rounded-xl border border-[#C68E88] bg-[#FAEDEB] p-3.5 text-xs leading-relaxed text-[#6E1F1A]"
+                className="space-y-2.5 border-l-2 border-[#A84A42] bg-[#FAEDEB] p-3.5 text-xs leading-relaxed text-[#6E1F1A]"
               >
                 <p>{errorState.message}</p>
                 {errorState.apiDetail ? (
@@ -622,7 +629,7 @@ export function AiHubView({
                           onChangeProvider(alternativeProvider);
                           setErrorState(null);
                         }}
-                        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-3.5 text-xs font-semibold text-gold-bright transition-colors hover:bg-navy-soft"
+                        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-4 text-xs font-semibold text-gold-bright transition-colors hover:bg-navy-soft"
                       >
                         <span>Zu {alternativeProviderLabel} wechseln</span>
                       </button>
@@ -630,7 +637,7 @@ export function AiHubView({
                     <button
                       type="button"
                       onClick={onOpenSettings}
-                      className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#B5746E] bg-white px-3.5 text-xs font-semibold text-[#6E1F1A]"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#B5746E] bg-white px-4 text-xs font-semibold text-[#6E1F1A]"
                     >
                       <Settings className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Zu den KI-Einstellungen</span>
@@ -645,7 +652,7 @@ export function AiHubView({
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-hairline bg-paper/70 p-3"
+            className="flex items-center gap-2 border-t border-hairline bg-paper/70 p-3 sm:px-5"
           >
             <input
               type="text"
@@ -653,13 +660,13 @@ export function AiHubView({
               onChange={(event) => setDraft(event.target.value)}
               placeholder="Frage stellen …"
               aria-label="Nachricht an den KI-Begleiter"
-              className="min-h-12 min-w-0 flex-1 rounded-xl border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-ink-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="min-h-12 min-w-0 flex-1 rounded-full border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-ink-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             />
             <button
               type="submit"
               disabled={isLoading || draft.trim().length === 0}
               aria-label="Nachricht senden"
-              className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl bg-navy px-4 text-gold-bright transition-colors hover:bg-navy-soft disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full bg-navy px-4 text-gold-bright transition-colors hover:bg-navy-soft disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </button>

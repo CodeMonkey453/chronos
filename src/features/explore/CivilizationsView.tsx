@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { ArrowRight, Check, Lock, MapPin, Search, X } from 'lucide-react';
 import { EPOCH_VISUALS } from '../../styles/epochVisuals.ts';
+import { getImageFrameSpec } from '../../styles/imageFraming.ts';
 import type {
   Civilization,
   Epoch,
@@ -111,24 +112,25 @@ export function CivilizationsView({
   };
 
   return (
-    <div className="w-full min-w-0 space-y-6">
-      <header className="rounded-3xl border border-gold/25 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_12px_32px_rgba(14,21,37,0.18)]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-bright">
+    <div className="w-full min-w-0 space-y-8">
+      <header className="rounded-3xl bg-navy-deep px-6 py-7 text-paper shadow-[0_14px_34px_rgba(14,21,37,0.2)] sm:px-8">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">
           Völker &amp; Kulturen
         </p>
-        <h1 className="mt-1.5 break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-paper">
+        <h1 className="mt-1.5 break-words font-serif text-3xl font-semibold leading-tight tracking-tight text-paper sm:text-4xl">
           Völker entdecken
         </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/75">
-          Durchsuche Kulturen, Herrschaftsverbände, Regionen und zugehörige Lektionen nach Epoche.
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75 sm:text-[15px]">
+          Kulturen, Herrschaftsverbände, Regionen und zugehörige Lektionen —
+          offen gegliedert nach Epoche.
         </p>
       </header>
 
       <section
-        className="space-y-4 rounded-2xl border border-hairline bg-surface p-4 shadow-[0_2px_10px_rgba(18,24,38,0.05)]"
+        className="space-y-4 border-b border-hairline pb-6"
         aria-label="Suche und Filter"
       >
-        <div className="relative flex min-w-0 items-center">
+        <div className="relative flex min-w-0 max-w-xl items-center">
           <label htmlFor={searchInputId} className="sr-only">
             Völker und Lektionen durchsuchen
           </label>
@@ -144,7 +146,7 @@ export function CivilizationsView({
               setQuery(event.target.value);
             }}
             placeholder="Volk, Region, Zeitraum oder Lektion …"
-            className="min-h-12 w-full min-w-0 rounded-xl border border-hairline bg-paper py-2.5 pl-10 pr-12 text-sm text-ink placeholder:text-ink-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+            className="min-h-12 w-full min-w-0 rounded-full border border-hairline bg-surface py-2.5 pl-10 pr-12 text-sm text-ink placeholder:text-ink-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
           />
           {query.length > 0 ? (
             <button
@@ -153,7 +155,7 @@ export function CivilizationsView({
                 setQuery('');
               }}
               aria-label="Suche löschen"
-              className="absolute right-0 inline-flex min-h-12 min-w-12 items-center justify-center rounded-r-xl text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="absolute right-0 inline-flex min-h-12 min-w-12 items-center justify-center rounded-r-full text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               <X className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
@@ -174,8 +176,8 @@ export function CivilizationsView({
             className={[
               'inline-flex min-h-12 max-w-full items-center rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
               selectedEpochId === 'all'
-                ? 'border-navy bg-navy text-gold-bright shadow-xs'
-                : 'border-hairline bg-paper text-ink-muted hover:border-gold/60 hover:text-ink',
+                ? 'border-navy bg-navy text-gold-bright'
+                : 'border-hairline bg-transparent text-ink-muted hover:border-gold/60 hover:text-ink',
             ].join(' ')}
           >
             Alle
@@ -195,8 +197,8 @@ export function CivilizationsView({
                 className={[
                   'inline-flex min-h-12 max-w-full items-center rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
                   isSelected
-                    ? 'border-navy bg-navy text-gold-bright shadow-xs'
-                    : 'border-hairline bg-paper text-ink-muted hover:border-gold/60 hover:text-ink',
+                    ? 'border-navy bg-navy text-gold-bright'
+                    : 'border-hairline bg-transparent text-ink-muted hover:border-gold/60 hover:text-ink',
                 ].join(' ')}
               >
                 {epoch.shortName}
@@ -208,22 +210,20 @@ export function CivilizationsView({
 
       {filteredCivilizations.length === 0 ? (
         normalizedQuery.length > 0 ? (
-          <section
-            aria-live="polite"
-            className="space-y-4 rounded-2xl border border-hairline bg-surface p-5 shadow-[0_4px_14px_rgba(18,24,38,0.06)]"
-          >
+          <section aria-live="polite" className="space-y-4 py-6">
             <div className="space-y-1.5">
-              <h2 className="font-serif text-xl font-semibold leading-snug text-ink">
+              <h2 className="font-serif text-2xl font-semibold leading-snug text-ink">
                 Keine passenden Einträge gefunden
               </h2>
               <p className="text-sm leading-relaxed text-ink-muted">
-                Für die aktuelle Auswahl wurden keine Völker oder Lektionen gefunden.
+                Für die aktuelle Auswahl wurden keine Völker oder Lektionen
+                gefunden.
               </p>
             </div>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-gold-bright transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-navy px-5 py-2.5 text-sm font-medium text-gold-bright transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               Zurücksetzen
             </button>
@@ -231,50 +231,40 @@ export function CivilizationsView({
         ) : selectedEpoch ? (
           <section
             aria-live="polite"
-            className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_4px_14px_rgba(18,24,38,0.05)]"
+            className={`space-y-3 border-t-2 ${EPOCH_VISUALS[selectedEpoch.id].chapterRuleClass} pt-6`}
           >
-            <div
-              aria-hidden="true"
-              className={`h-1.5 w-full bg-gradient-to-r ${EPOCH_VISUALS[selectedEpoch.id].bandClass}`}
-            />
-            <div className="space-y-3 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] tabular-nums text-bronze">
-                  {selectedEpoch.periodLabel}
-                </p>
-                <span className="inline-flex items-center rounded-full border border-hairline bg-stone-subtle px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-                  Bald verfügbar
-                </span>
-              </div>
-              <h2 className="font-serif text-xl font-semibold leading-snug text-ink">
-                {selectedEpoch.name}
-              </h2>
-              <p className="text-sm leading-relaxed text-ink-muted">
-                {selectedEpoch.summary}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] tabular-nums text-bronze">
+                {selectedEpoch.periodLabel}
               </p>
+              <span className="inline-flex items-center rounded-full border border-hairline bg-stone-subtle px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                Bald verfügbar
+              </span>
             </div>
+            <h2 className="font-serif text-2xl font-semibold leading-snug text-ink">
+              {selectedEpoch.name}
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">
+              {selectedEpoch.summary}
+            </p>
           </section>
         ) : (
-          <section
-            aria-live="polite"
-            className="rounded-2xl border border-hairline bg-surface p-5"
-          >
+          <section aria-live="polite" className="py-6">
             <p className="text-sm leading-relaxed text-ink-muted">
               Aktuell sind noch keine Völker hinterlegt.
             </p>
           </section>
         )
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-2">
           <p className="text-xs font-medium text-ink-muted" aria-live="polite">
             {filteredCivilizations.length}{' '}
             {filteredCivilizations.length === 1 ? 'Volk' : 'Völker'}
           </p>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="divide-y divide-hairline">
             {filteredCivilizations.map((civilization) => {
               const visual = EPOCH_VISUALS[civilization.epochId];
-              const motifUrl = resolveAssetUrl(visual.motifPath);
               const headingId = `${headingPrefix}-${civilization.id}`;
               const epoch = epochById.get(civilization.epochId);
               const civLessons =
@@ -286,68 +276,74 @@ export function CivilizationsView({
               const completedCount = lessonStates.filter(
                 (entry) => entry.status === 'completed',
               ).length;
+              const leadPhoto = lessonStates[0]?.lesson.imageSrc;
+              const leadFrame = getImageFrameSpec(leadPhoto);
+              const coverUrl = leadPhoto
+                ? resolveAssetUrl(leadPhoto)
+                : resolveAssetUrl(visual.motifPath);
 
               return (
                 <article
                   key={civilization.id}
                   aria-labelledby={headingId}
-                  className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_6px_22px_rgba(18,24,38,0.07)]"
+                  className="grid min-w-0 grid-cols-1 gap-6 py-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.25fr)] lg:items-start lg:gap-10"
                 >
-                  <div
-                    aria-hidden="true"
-                    className={`h-1.5 w-full bg-gradient-to-r ${visual.bandClass}`}
-                  />
-                  <div className="flex flex-1 flex-col p-5">
-                    <header className="space-y-3 border-b border-hairline pb-4">
-                      <div className="flex items-start gap-4">
-                        <img
-                          src={motifUrl}
-                          alt=""
-                          aria-hidden="true"
-                          className="h-14 w-20 shrink-0 rounded-xl border border-hairline/70 object-cover shadow-xs"
-                        />
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] ${visual.badgeClass}`}
-                            >
-                              {epoch?.name ?? civilization.epochId}
-                            </span>
-                            <span className="text-xs font-medium tabular-nums text-ink-muted">
-                              {completedCount} / {lessonStates.length}
-                            </span>
-                          </div>
-                          <h2
-                            id={headingId}
-                            className="break-words font-serif text-xl font-semibold leading-snug text-ink"
-                          >
-                            {civilization.name}
-                          </h2>
-                          <p className="text-xs text-ink-muted">
-                            {civilization.periodLabel}
-                          </p>
-                        </div>
-                      </div>
+                  <div className="min-w-0 space-y-4">
+                    <div
+                      className={`aspect-[16/10] w-full overflow-hidden rounded-2xl ${leadFrame.backdropClass}`}
+                    >
+                      <img
+                        src={coverUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className={leadFrame.imgClass}
+                      />
+                    </div>
 
-                      <p className="text-sm font-medium leading-snug text-ink/85">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${visual.accentTextClass}`}
+                        >
+                          {epoch?.name ?? civilization.epochId}
+                        </span>
+                        <span className="text-xs font-medium tabular-nums text-ink-muted">
+                          {completedCount} / {lessonStates.length}
+                        </span>
+                      </div>
+                      <h2
+                        id={headingId}
+                        className="break-words font-serif text-2xl font-semibold leading-snug text-ink"
+                      >
+                        {civilization.name}
+                      </h2>
+                      <p className="text-xs font-medium tabular-nums text-ink-muted">
+                        {civilization.periodLabel}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="min-w-0 space-y-5">
+                    <div className="space-y-2">
+                      <p className="font-serif text-lg font-medium leading-snug text-ink/90">
                         {civilization.subtitle}
                       </p>
-
-                      <p className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                      <p className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                         <MapPin
                           className="h-3.5 w-3.5 shrink-0 text-bronze"
                           aria-hidden="true"
                         />
-                        <span className="break-words">{civilization.region}</span>
+                        <span className="break-words">
+                          {civilization.region}
+                        </span>
                       </p>
-
-                      <p className="text-sm leading-relaxed text-ink-muted">
+                      <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">
                         {civilization.summary}
                       </p>
-                    </header>
+                    </div>
 
                     {lessonStates.length === 0 ? (
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-4">
                         <p className="text-sm text-ink-muted">
                           Lektionen für dieses Volk folgen.
                         </p>
@@ -356,85 +352,90 @@ export function CivilizationsView({
                         </span>
                       </div>
                     ) : (
-                      <div className="space-y-2.5 pt-4">
+                      <div className="space-y-2">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                           Lektionen
                         </p>
-                        <ul className="space-y-2">
-                          {lessonStates.map(({ lesson, status }) => {
-                            const isLocked = status === 'locked';
-                            const isCompleted = status === 'completed';
+                        <ul className="divide-y divide-hairline border-t border-b border-hairline">
+                          {lessonStates.map(
+                            ({ lesson, status, unlockingLessonTitle }) => {
+                              const isLocked = status === 'locked';
+                              const isCompleted = status === 'completed';
 
-                            return (
-                              <li key={lesson.id} className="min-w-0">
-                                <button
-                                  type="button"
-                                  disabled={isLocked}
-                                  onClick={() => {
-                                    onOpenLesson(lesson.id);
-                                  }}
-                                  className={[
-                                    'flex min-h-12 w-full min-w-0 flex-col gap-1.5 rounded-xl border px-3.5 py-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-                                    isLocked
-                                      ? 'cursor-not-allowed border-hairline/70 bg-stone-subtle/50 text-ink-muted'
-                                      : isCompleted
-                                        ? 'border-gold/35 bg-gold-soft/40 text-ink hover:bg-gold-soft/65'
-                                        : 'border-hairline bg-paper text-ink hover:border-navy/40 hover:bg-surface',
-                                  ].join(' ')}
-                                >
-                                  <span className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                                    <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
-                                      {lesson.periodLabel} ·{' '}
-                                      {lesson.estimatedMinutes} Min.
-                                    </span>
-                                    <span
-                                      className={[
-                                        'inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em]',
-                                        isCompleted
-                                          ? 'text-bronze'
-                                          : isLocked
-                                            ? 'text-ink-muted'
-                                            : 'text-navy',
-                                      ].join(' ')}
-                                    >
-                                      {isCompleted ? (
-                                        <Check
-                                          className="h-3 w-3 shrink-0"
-                                          aria-hidden="true"
-                                        />
-                                      ) : isLocked ? (
-                                        <Lock
-                                          className="h-3 w-3 shrink-0"
-                                          aria-hidden="true"
-                                        />
-                                      ) : null}
-                                      {STATUS_LABELS[status]}
-                                    </span>
-                                  </span>
+                              const hintId =
+                                isLocked && unlockingLessonTitle
+                                  ? `civ-unlock-hint-${lesson.id}`
+                                  : undefined;
 
-                                  <span className="flex w-full min-w-0 items-center justify-between gap-3">
-                                    {lesson.imageSrc ? (
-                                      <img
-                                        src={resolveAssetUrl(lesson.imageSrc)}
-                                        alt=""
-                                        aria-hidden="true"
-                                        className="h-10 w-12 shrink-0 rounded-lg border border-hairline/70 object-cover"
-                                      />
-                                    ) : null}
-                                    <span className="min-w-0 flex-1 break-words text-sm font-semibold leading-snug">
-                                      {lesson.title}
+                              return (
+                                <li key={lesson.id} className="min-w-0 py-4">
+                                  <button
+                                    type="button"
+                                    disabled={isLocked}
+                                    aria-describedby={hintId}
+                                    onClick={() => onOpenLesson(lesson.id)}
+                                    className={[
+                                      'group flex min-h-12 w-full min-w-0 items-start justify-between gap-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                                      isLocked
+                                        ? 'cursor-not-allowed text-ink-muted opacity-80'
+                                        : 'text-ink hover:bg-stone-subtle/35',
+                                    ].join(' ')}
+                                  >
+                                    <span className="min-w-0 flex-1 space-y-1">
+                                      <span className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                                        <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
+                                          {lesson.periodLabel} ·{' '}
+                                          {lesson.estimatedMinutes} Min.
+                                        </span>
+                                        <span
+                                          className={[
+                                            'inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em]',
+                                            isCompleted
+                                              ? 'text-bronze'
+                                              : isLocked
+                                                ? 'text-ink-muted'
+                                                : visual.accentTextClass,
+                                          ].join(' ')}
+                                        >
+                                          {isCompleted ? (
+                                            <Check
+                                              className="h-3 w-3 shrink-0"
+                                              aria-hidden="true"
+                                            />
+                                          ) : isLocked ? (
+                                            <Lock
+                                              className="h-3 w-3 shrink-0"
+                                              aria-hidden="true"
+                                            />
+                                          ) : null}
+                                          {STATUS_LABELS[status]}
+                                        </span>
+                                      </span>
+
+                                      <span className="block break-words font-serif text-lg font-semibold leading-snug text-ink">
+                                        {lesson.title}
+                                      </span>
                                     </span>
+
                                     {!isLocked ? (
                                       <ArrowRight
-                                        className="h-3.5 w-3.5 shrink-0 text-bronze"
+                                        className="mt-1.5 h-4 w-4 shrink-0 text-bronze transition-transform motion-safe:group-hover:translate-x-0.5"
                                         aria-hidden="true"
                                       />
                                     ) : null}
-                                  </span>
-                                </button>
-                              </li>
-                            );
-                          })}
+                                  </button>
+                                  {hintId && unlockingLessonTitle ? (
+                                    <p
+                                      id={hintId}
+                                      className="mt-0.5 text-xs font-medium text-ink-muted"
+                                    >
+                                      Nach „{unlockingLessonTitle}“
+                                    </p>
+                                  ) : null}
+                                </li>
+                              );
+                            },
+                          )}
                         </ul>
                       </div>
                     )}

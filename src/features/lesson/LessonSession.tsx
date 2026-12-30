@@ -288,11 +288,8 @@ export function LessonSession({
 
               <section
                 aria-label="Lektionsergebnis"
-                className="grid grid-cols-3 gap-3 rounded-2xl border p-4 text-center"
-                style={{
-                  backgroundColor: LESSON_VARS.surface,
-                  borderColor: LESSON_VARS.border,
-                }}
+                className="grid grid-cols-3 divide-x border-t border-b py-5 text-center"
+                style={{ borderColor: LESSON_VARS.border }}
               >
                 <div className="space-y-1">
                   <p

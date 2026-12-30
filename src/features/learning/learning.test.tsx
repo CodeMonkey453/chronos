@@ -851,4 +851,32 @@ describe('StartDashboard', () => {
       screen.getByText('Nächste Wiederholung: in 3 Tagen (2)'),
     ).toBeInTheDocument();
   });
+
+  it('liefert bei gesperrten Lektionen den Titel der freischaltenden Vorgänger-Lektion', () => {
+    const progress = createProgress();
+    render(
+      <StartDashboard
+        profile={createProfile(progress)}
+        civilizations={sampleCivilizations}
+        lessons={sampleLessons}
+        today="2026-04-01"
+        onOpenLesson={vi.fn()}
+        onStartReview={vi.fn()}
+      />,
+    );
+
+    const rom2Button = screen.getByRole('button', {
+      name: /Der Rubikon 49 v\. Chr\./i,
+    });
+    expect(rom2Button).toBeDisabled();
+    expect(rom2Button).toHaveTextContent('Gesperrt');
+    expect(rom2Button.closest('li')).toHaveTextContent(
+      'Nach „Ständekämpfe und Senat“',
+    );
+
+    const rom1Button = screen.getByRole('button', {
+      name: /Ständekämpfe und Senat/i,
+    });
+    expect(rom1Button.closest('li')).not.toHaveTextContent('Nach „');
+  });
 });

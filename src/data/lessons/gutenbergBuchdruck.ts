@@ -152,10 +152,10 @@ export const GUTENBERG_BUCHDRUCK_LESSON: Lesson = {
       type: 'fact_or_myth',
       prompt: 'Prüfe die folgende Aussage zur Technikgeschichte des Druckens:',
       statement:
-        'Johannes Gutenberg war weltweit der allererste Mensch, der bewegliche Lettern zum Drucken verwendete.',
-      isFact: false,
+        'In Ostasien wurden bewegliche Lettern — zunächst aus Keramik in China (11. Jh.) und später aus Metall in Korea (13. Jh.) — bereits Jahrhunderte vor Johannes Gutenberg verwendet.',
+      isFact: true,
       explanation:
-        'Diese Aussage ist falsch. In Ostasien waren bewegliche Lettern schon Jahrhunderte früher bekannt (z. B. Keramiklettern im 11. Jh. in China und Metalllettern im 13. Jh. in Korea). Gutenbergs bahnbrechende Leistung war das für die lateinische Alphabetschrift optimierte Gesamtsystem aus Handgießinstrument, Legierung, Ölfarbe und Spindelpresse in Europa.',
+        'Richtig. Bewegliche Lettern waren keine erstmalige Erfindung des 15. Jahrhunderts in Europa. Gutenbergs bahnbrechende Leistung war das für die lateinische Alphabetschrift optimierte Gesamtsystem aus Handgießinstrument, Legierung, Ölfarbe und Spindelpresse.',
       sourceIds: ['src-gutenberg-helmasperger'],
       xpReward: 15,
     },

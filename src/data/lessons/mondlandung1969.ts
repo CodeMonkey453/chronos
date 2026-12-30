@@ -155,10 +155,10 @@ export const MONDLANDUNG_1969_LESSON: Lesson = {
       type: 'fact_or_myth',
       prompt: 'Prüfe die folgende Aussage zur Überlieferung von Apollo 11:',
       statement:
-        'Auf der Original-Funkaufnahme von Neil Armstrongs erstem Schritt auf dem Mond ist das unbestimmte „a“ in „one small step for [a] man“ für alle Zuhörenden klar und unstrittig zu verstehen.',
-      isFact: false,
+        'Auf der Original-Funkaufnahme von Neil Armstrongs erstem Schritt auf dem Mond ist akustisch bis heute umstritten, ob das Wort „a“ in „one small step for [a] man“ tatsächlich zu hören ist.',
+      isFact: true,
       explanation:
-        'Tatsächlich ist genau dieses kleine Wort akustisch seit 1969 umstritten: Auf den Tonbändern klingt der Satz für viele Hörer wie „for man“. Armstrong war überzeugt, das „a“ gesagt zu haben; Fachanalysen diskutieren, ob es durch Übertragungsartefakte oder rasches Sprechen unterging.',
+        'Richtig. Auf den Tonbändern klingt der Satz für viele Hörer wie „for man“. Armstrong war überzeugt, das „a“ gesagt zu haben; Fachanalysen diskutieren bis heute, ob Übertragungsartefakte oder rasches Sprechen die Silbe verschluckten.',
       uncertainty: {
         summary: 'Ein klassischer Fall akustischer Überlieferungsunsicherheit.',
         details:
