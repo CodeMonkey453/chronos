@@ -9,6 +9,10 @@ export {
   AudioNarrationBar,
   type AudioNarrationBarProps,
 } from './AudioNarrationBar.tsx';
+export {
+  TopicMediaPlayer,
+  type TopicMediaPlayerProps,
+} from './TopicMediaPlayer.tsx';
 export { splitGermanSentences } from './sentenceSplitter.ts';
 export {
   playUiSfx,

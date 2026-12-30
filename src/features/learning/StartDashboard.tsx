@@ -6,9 +6,12 @@ import type {
   EpochId,
   Lesson,
   LocalDateString,
+  TopicMediaPack,
+  TopicPath,
   UserProfile,
 } from '../../types/index.ts';
 import { resolveAssetUrl } from '../../utils/assetUrl.ts';
+import { TopicPathsSection } from '../paths/TopicPathsSection.tsx';
 import { getDailyGoalStatus } from './engine.ts';
 import {
   getDueReviewItems,
@@ -30,6 +33,11 @@ export interface StartDashboardProps {
   onStartReview: () => void;
   onOpenAi?: () => void;
   onStartDailyChallenge?: () => void;
+  paths?: readonly TopicPath[];
+  overviewMedia?: TopicMediaPack;
+  onOpenPath?: (pathId: string) => void;
+  onOpenPathBossMix?: (pathId: string) => void;
+  onOpenTimeline?: () => void;
 }
 
 const STATUS_LABELS: Record<LessonUnlockStatus, string> = {
@@ -77,6 +85,11 @@ export function StartDashboard({
   onStartReview,
   onOpenAi,
   onStartDailyChallenge,
+  paths,
+  overviewMedia,
+  onOpenPath,
+  onOpenPathBossMix,
+  onOpenTimeline,
 }: StartDashboardProps) {
   const reduceMotion = prefersReducedMotion();
   const dailyGoal = getDailyGoalStatus(profile.progress, today);
@@ -402,6 +415,19 @@ export function StartDashboard({
           ) : null}
         </div>
       </section>
+
+      {/* Universelle Themen-Pfade (Duolingo-Schach-Modus für alle Themen) */}
+      {paths && paths.length > 0 && onOpenPath && onOpenPathBossMix && onOpenTimeline ? (
+        <TopicPathsSection
+          paths={paths}
+          completedLessons={profile.progress.completedLessons}
+          completedPathBossMixes={profile.progress.completedPathBossMixes}
+          overviewMedia={overviewMedia}
+          onOpenPath={onOpenPath}
+          onOpenPathBossMix={onOpenPathBossMix}
+          onOpenTimeline={onOpenTimeline}
+        />
+      ) : null}
 
       {/* Offene Lektionspfade ohne Karton-in-Karton */}
       <section className="space-y-6 border-t border-hairline pt-8" aria-label="Lektionspfade">

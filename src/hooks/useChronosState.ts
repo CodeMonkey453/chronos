@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   applyDailyChallengeResult,
   applyLessonResult,
+  applyPathBossMixResult,
+  applyPathDilemmaCompletion,
   applyReviewResult,
 } from '../features/learning/index.ts';
 import {
@@ -34,6 +36,7 @@ import type {
   GeminiConfig,
   LessonResult,
   OpenRouterConfig,
+  PathBossMixResult,
   PersistedAppState,
   ReviewResult,
   StorageWriteResult,
@@ -81,6 +84,8 @@ export interface UseChronosStateResult {
     profileId: string,
     result: DailyChallengeResult,
   ) => void;
+  completePathDilemma: (profileId: string, dilemmaId: string) => void;
+  completePathBossMix: (profileId: string, result: PathBossMixResult) => void;
   switchProfile: (profileId: string) => void;
   createProfile: (input: CreateProfileInput) => void;
   updateProfile: (patch: UpdateProfilePatch) => void;
@@ -217,6 +222,37 @@ export function useChronosState(): UseChronosStateResult {
           return prev;
         }
         const nextProgress = applyDailyChallengeResult(target.progress, result);
+        return updateProfileProgress(prev, profileId, nextProgress);
+      });
+    },
+    [commitState],
+  );
+
+  const completePathDilemma = useCallback(
+    (profileId: string, dilemmaId: string) => {
+      commitState((prev) => {
+        const target = prev.profiles.find((profile) => profile.id === profileId);
+        if (!target) {
+          return prev;
+        }
+        const nextProgress = applyPathDilemmaCompletion(
+          target.progress,
+          dilemmaId,
+        );
+        return updateProfileProgress(prev, profileId, nextProgress);
+      });
+    },
+    [commitState],
+  );
+
+  const completePathBossMix = useCallback(
+    (profileId: string, result: PathBossMixResult) => {
+      commitState((prev) => {
+        const target = prev.profiles.find((profile) => profile.id === profileId);
+        if (!target) {
+          return prev;
+        }
+        const nextProgress = applyPathBossMixResult(target.progress, result);
         return updateProfileProgress(prev, profileId, nextProgress);
       });
     },
@@ -397,6 +433,8 @@ export function useChronosState(): UseChronosStateResult {
     completeLesson,
     completeReview,
     completeDailyChallenge,
+    completePathDilemma,
+    completePathBossMix,
     switchProfile,
     createProfile,
     updateProfile,

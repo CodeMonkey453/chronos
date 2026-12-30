@@ -29,11 +29,35 @@ import { NEOLITHISCHE_REVOLUTION_LESSON } from './lessons/neolithischeRevolution
 import { PEST_SPAETMITTELALTER_LESSON } from './lessons/pestSpaetmittelalter.ts';
 import { POMPEJI_VESUV_LESSON } from './lessons/pompejiVesuv.ts';
 import { REFORMATION_1517_LESSON } from './lessons/reformation1517.ts';
+import { ROM_AUGUSTUS_KAISERZEIT_LESSON } from './lessons/romAugustusKaiserzeit.ts';
+import { ROM_GRUENDUNG_REPUBLIK_LESSON } from './lessons/romGruendungRepublik.ts';
+import { ROM_HANNIBAL_PUNISCHE_KRIEGE_LESSON } from './lessons/romHannibalPunischeKriege.ts';
+import { ROM_LIMES_ENDE_WESTREICH_LESSON } from './lessons/romLimesEndeWestreich.ts';
 import { WEIMARER_REPUBLIK_KRISE_LESSON } from './lessons/weimarerRepublikKrise.ts';
 import { WIENER_KONGRESS_1848_LESSON } from './lessons/wienerKongress1848.ts';
 import { WIKINGER_SEEFAHRT_LESSON } from './lessons/wikingerSeefahrt.ts';
+import {
+  ALL_OVERVIEW_MEDIA_PACKS,
+  ANTIKE_OVERVIEW_MEDIA,
+  ROEMER_MEDIA_PACK,
+  TOPIC_PATHS,
+  getOverviewMediaById,
+  getTopicPathById,
+  getTopicPathsForLesson,
+} from './paths/index.ts';
 
-export { ARTIFACTS, CIVILIZATIONS, EPOCHS };
+export {
+  ALL_OVERVIEW_MEDIA_PACKS,
+  ANTIKE_OVERVIEW_MEDIA,
+  ARTIFACTS,
+  CIVILIZATIONS,
+  EPOCHS,
+  ROEMER_MEDIA_PACK,
+  TOPIC_PATHS,
+  getOverviewMediaById,
+  getTopicPathById,
+  getTopicPathsForLesson,
+};
 
 export const LESSONS: readonly Lesson[] = [
   LASCAUX_HOEHLENKUNST_LESSON,
@@ -41,8 +65,12 @@ export const LESSONS: readonly Lesson[] = [
   GOEBEKLI_TEPE_LESSON,
   AEGYPTEN_PYRAMIDEN_LESSON,
   ATHEN_DEMOKRATIE_LESSON,
+  ROM_GRUENDUNG_REPUBLIK_LESSON,
+  ROM_HANNIBAL_PUNISCHE_KRIEGE_LESSON,
   CAESAR_RUBIKON_LESSON,
+  ROM_AUGUSTUS_KAISERZEIT_LESSON,
   POMPEJI_VESUV_LESSON,
+  ROM_LIMES_ENDE_WESTREICH_LESSON,
   KARL_DER_GROSSE_LESSON,
   WIKINGER_SEEFAHRT_LESSON,
   HOCHMITTELALTER_KATHEDRALEN_LESSON,

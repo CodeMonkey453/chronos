@@ -105,6 +105,16 @@ const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
   'menschenrechte-1789.webp': CONTAIN_DARK_SPEC,
   'berliner-mauer-bau-1961.webp': COVER_SPEC,
   'berliner-mauer-fall-1989.webp': COVER_TOP_SPEC,
+
+  // Themen-Pfad „Das Römische Reich“ (4 neue Stationen + 2 Artefakte)
+  'rom-lupa-capitolina.webp': CONTAIN_PARCHMENT_SPEC,
+  'rom-forum-romanum.webp': COVER_SPEC,
+  'rom-karthago-hafen.webp': COVER_SPEC,
+  'rom-punische-muenze.webp': CONTAIN_DARK_SPEC,
+  'rom-augustus-prima-porta.webp': CONTAIN_DARK_SPEC,
+  'rom-ostia-thermopolium.webp': COVER_SPEC,
+  'rom-limes-wachturm.webp': COVER_SPEC,
+  'rom-porta-nigra.webp': COVER_TOP_SPEC,
 };
 
 function extractFilename(imageSrc: string): string {

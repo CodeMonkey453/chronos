@@ -310,6 +310,26 @@ function parseUserProgress(value: unknown): UserProgress | null {
     isValidLocalDate,
   );
 
+  const completedPathBossMixes = Array.isArray(value.completedPathBossMixes)
+    ? Array.from(
+        new Set(
+          value.completedPathBossMixes.filter(
+            (id): id is string => typeof id === 'string' && id.trim().length > 0,
+          ),
+        ),
+      )
+    : [];
+
+  const completedDilemmaIds = Array.isArray(value.completedDilemmaIds)
+    ? Array.from(
+        new Set(
+          value.completedDilemmaIds.filter(
+            (id): id is string => typeof id === 'string' && id.trim().length > 0,
+          ),
+        ),
+      )
+    : [];
+
   return {
     totalXp: value.totalXp,
     dailyGoalXp: value.dailyGoalXp,
@@ -320,6 +340,8 @@ function parseUserProgress(value: unknown): UserProgress | null {
     completedLessons,
     reviewQueue,
     completedDailyChallenges,
+    ...(completedPathBossMixes.length > 0 ? { completedPathBossMixes } : {}),
+    ...(completedDilemmaIds.length > 0 ? { completedDilemmaIds } : {}),
   };
 }
 
@@ -441,6 +463,20 @@ function sanitizeProfileForExport(profile: UserProfile): UserProfile {
         lapseCount: item.lapseCount,
       })),
       completedDailyChallenges: [...profile.progress.completedDailyChallenges],
+      ...(profile.progress.completedPathBossMixes &&
+      profile.progress.completedPathBossMixes.length > 0
+        ? {
+            completedPathBossMixes: [
+              ...profile.progress.completedPathBossMixes,
+            ],
+          }
+        : {}),
+      ...(profile.progress.completedDilemmaIds &&
+      profile.progress.completedDilemmaIds.length > 0
+        ? {
+            completedDilemmaIds: [...profile.progress.completedDilemmaIds],
+          }
+        : {}),
     },
   };
 }

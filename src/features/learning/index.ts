@@ -21,6 +21,8 @@ export type {
 export {
   applyDailyChallengeResult,
   applyLessonResult,
+  applyPathBossMixResult,
+  applyPathDilemmaCompletion,
   applyReviewResult,
   getDailyGoalStatus,
 } from './engine.ts';

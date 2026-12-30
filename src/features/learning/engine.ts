@@ -3,6 +3,7 @@ import type {
   LessonCompletion,
   LessonResult,
   LocalDateString,
+  PathBossMixResult,
   ReviewResult,
   UserProgress,
 } from '../../types/index.ts';
@@ -68,6 +69,21 @@ function cloneCompletedLessons(
   return next;
 }
 
+function copyOptionalPathFields(progress: UserProgress): {
+  completedPathBossMixes?: string[];
+  completedDilemmaIds?: string[];
+} {
+  return {
+    ...(progress.completedPathBossMixes &&
+    progress.completedPathBossMixes.length > 0
+      ? { completedPathBossMixes: [...progress.completedPathBossMixes] }
+      : {}),
+    ...(progress.completedDilemmaIds && progress.completedDilemmaIds.length > 0
+      ? { completedDilemmaIds: [...progress.completedDilemmaIds] }
+      : {}),
+  };
+}
+
 /**
  * Verarbeitet eine abgeschlossene Lektion (XP, Tages-XP, Streak, Abschlussstatus, 1/3/7-Queue).
  */
@@ -118,6 +134,7 @@ export function applyLessonResult(
       result.completedDate,
     ),
     completedDailyChallenges: [...progress.completedDailyChallenges],
+    ...copyOptionalPathFields(progress),
   };
 }
 
@@ -142,6 +159,7 @@ export function applyReviewResult(
     completedLessons: cloneCompletedLessons(progress.completedLessons),
     reviewQueue: applyReviewResultToQueue(progress.reviewQueue, result),
     completedDailyChallenges: [...progress.completedDailyChallenges],
+    ...copyOptionalPathFields(progress),
   };
 }
 
@@ -171,6 +189,95 @@ export function applyDailyChallengeResult(
     completedLessons: cloneCompletedLessons(progress.completedLessons),
     reviewQueue: progress.reviewQueue.map((item) => ({ ...item })),
     completedDailyChallenges,
+    ...copyOptionalPathFields(progress),
+  };
+}
+
+/**
+ * Merkt eine durchgespielte Entscheidungsszene („Was hättest du getan?“) idempotent ohne XP-Wertung.
+ */
+export function applyPathDilemmaCompletion(
+  progress: UserProgress,
+  dilemmaId: string,
+): UserProgress {
+  const trimmed = dilemmaId.trim();
+  if (!trimmed) {
+    return progress;
+  }
+  const existing = progress.completedDilemmaIds ?? [];
+  if (existing.includes(trimmed)) {
+    return progress;
+  }
+  return {
+    ...progress,
+    dailyXpByDate: { ...progress.dailyXpByDate },
+    completedLessons: cloneCompletedLessons(progress.completedLessons),
+    reviewQueue: progress.reviewQueue.map((item) => ({ ...item })),
+    completedDailyChallenges: [...progress.completedDailyChallenges],
+    ...copyOptionalPathFields(progress),
+    completedDilemmaIds: [...existing, trimmed],
+  };
+}
+
+/**
+ * Verarbeitet einen abgeschlossenen Kapitel-Boss-Mix (XP, Streak, 1/3/7-Queue pro Lektion).
+ */
+export function applyPathBossMixResult(
+  progress: UserProgress,
+  result: PathBossMixResult,
+): UserProgress {
+  const streak = updateStreak(progress, result.completedDate);
+
+  // Bereits in der Queue liegende richtige Antworten weiterrücken, falsche zurücksetzen.
+  let nextQueue = applyReviewResultToQueue(progress.reviewQueue, {
+    results: result.results.map(({ questionId, isCorrect }) => ({
+      questionId,
+      isCorrect,
+    })),
+    earnedXp: result.earnedXp,
+    completedAt: result.completedAt,
+    completedDate: result.completedDate,
+  });
+
+  // Neu falsch beantwortete Fragen je zugehöriger Lektion in die 1/3/7-Queue aufnehmen.
+  const wrongByLesson = new Map<string, string[]>();
+  const existingQuestionIds = new Set(nextQueue.map((item) => item.questionId));
+  for (const entry of result.results) {
+    if (!entry.isCorrect && !existingQuestionIds.has(entry.questionId)) {
+      const list = wrongByLesson.get(entry.lessonId) ?? [];
+      list.push(entry.questionId);
+      wrongByLesson.set(entry.lessonId, list);
+      existingQuestionIds.add(entry.questionId);
+    }
+  }
+  for (const [lessonId, questionIds] of wrongByLesson.entries()) {
+    nextQueue = enqueueWrongQuestions(
+      nextQueue,
+      lessonId,
+      questionIds,
+      result.completedDate,
+    );
+  }
+
+  const existingMixes = progress.completedPathBossMixes ?? [];
+  const completedPathBossMixes = existingMixes.includes(result.pathId)
+    ? [...existingMixes]
+    : [...existingMixes, result.pathId];
+
+  return {
+    totalXp: progress.totalXp + result.earnedXp,
+    dailyGoalXp: progress.dailyGoalXp,
+    dailyXpByDate: addDailyXp(
+      progress.dailyXpByDate,
+      result.completedDate,
+      result.earnedXp,
+    ),
+    ...streak,
+    completedLessons: cloneCompletedLessons(progress.completedLessons),
+    reviewQueue: nextQueue,
+    completedDailyChallenges: [...progress.completedDailyChallenges],
+    ...copyOptionalPathFields(progress),
+    completedPathBossMixes,
   };
 }
 

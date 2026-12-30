@@ -209,4 +209,59 @@ describe('chronosStorage', () => {
       ).ok,
     ).toBe(false);
   });
+
+  it('erhält Abwärtskompatibilität für Profile mit und ohne Pfad-Fortschritt', () => {
+    const storage = createMemoryStorage();
+    const legacyProfile = createDefaultProfile({
+      id: 'prof_legacy',
+      name: 'Vater',
+      isGuest: false,
+      interests: ['antike'],
+      onboardingCompleted: true,
+    });
+    saveAppState(
+      {
+        schemaVersion: STORAGE_SCHEMA_VERSION,
+        activeProfileId: legacyProfile.id,
+        profiles: [legacyProfile],
+      },
+      storage,
+    );
+    const loadedLegacy = loadAppState(storage).profiles[0]!;
+    expect(loadedLegacy.progress.completedPathBossMixes).toBeUndefined();
+    expect(loadedLegacy.progress.completedDilemmaIds).toBeUndefined();
+
+    const updatedProfile = {
+      ...legacyProfile,
+      progress: {
+        ...legacyProfile.progress,
+        completedPathBossMixes: ['roemisches-reich', 'roemisches-reich'],
+        completedDilemmaIds: ['dil-rom-staende'],
+      },
+    };
+    const exported = exportProfileToJson(updatedProfile);
+    const reimported = parseProfileExportJson(exported);
+    expect(reimported.ok).toBe(true);
+    if (reimported.ok) {
+      expect(reimported.payload.profile.progress.completedPathBossMixes).toEqual([
+        'roemisches-reich',
+      ]);
+      expect(reimported.payload.profile.progress.completedDilemmaIds).toEqual([
+        'dil-rom-staende',
+      ]);
+    }
+    saveAppState(
+      {
+        schemaVersion: STORAGE_SCHEMA_VERSION,
+        activeProfileId: updatedProfile.id,
+        profiles: [updatedProfile],
+      },
+      storage,
+    );
+    const reloaded = loadAppState(storage).profiles[0]!;
+    expect(reloaded.progress.completedPathBossMixes).toEqual([
+      'roemisches-reich',
+    ]);
+    expect(reloaded.progress.completedDilemmaIds).toEqual(['dil-rom-staende']);
+  });
 });

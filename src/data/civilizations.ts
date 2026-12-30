@@ -56,6 +56,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     lessonIds: ['athen-demokratie'],
   },
   {
+    id: 'rom_fruehzeit_republik',
+    epochId: 'antike',
+    themeId: 'rom',
+    name: 'Frühes Rom & Aufstieg der Republik',
+    subtitle: 'Gründungsmythos, Ständekämpfe und Punische Kriege',
+    periodLabel: 'ca. 753–146 v. Chr.',
+    region: 'Latium, Italien und westliches Mittelmeer',
+    summary:
+      'Aus eisenzeitlichen Hügelsiedlungen am Tiber erwuchs eine ständisch gegliederte Republik mit Senat, Konsuln und Volksversammlungen. In drei Kriegen gegen Karthago stieg Rom zur führenden Macht im Mittelmeerraum auf.',
+    lessonIds: ['rom-gruendung-republik', 'rom-hannibal-punische-kriege'],
+  },
+  {
     id: 'rom_republik',
     audioSrc: 'audio/civ-rom-republik.mp3',
     epochId: 'antike',
@@ -67,6 +79,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     summary:
       'Ständisch gegliederte Senatsherrschaft mit jährlich wechselnden Ämtern. Die militärische Expansion im 2. und 1. Jahrhundert v. Chr. verschärfte innere Machtkämpfe und führte in Bürgerkriege, an deren Ende die Alleinherrschaft stand.',
     lessonIds: ['caesar-rubikon', 'pompeji-vesuv'],
+  },
+  {
+    id: 'rom_kaiserzeit',
+    epochId: 'antike',
+    themeId: 'rom',
+    name: 'Römische Kaiserzeit & Spätantike',
+    subtitle: 'Principat, urbaner Alltag, Limes und Wandel bis 476',
+    periodLabel: '27 v. Chr. – 476 n. Chr.',
+    region: 'Mittelmeerraum, Gallien, Germanien und Ostrom',
+    summary:
+      'Mit Augustus begann die Umwandlung der Republik in das Principat. Großstädte mit Mietskasernen und Garküchen, befestigte Grenzräume wie der Limes und die Teilung in West- und Ostrom prägten die folgenden Jahrhunderte.',
+    lessonIds: ['rom-augustus-kaiserzeit', 'rom-limes-ende-westreich'],
   },
   {
     id: 'frankenreich',

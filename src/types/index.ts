@@ -59,5 +59,17 @@ export type {
   UserProfile,
 } from './profile.ts';
 
+export type {
+  PathBossMixResult,
+  PathDilemmaOption,
+  PathDilemmaScene,
+  PathEverydayFact,
+  PathMediaStatus,
+  PathStation,
+  TopicMediaAsset,
+  TopicMediaPack,
+  TopicPath,
+} from './paths.ts';
+
 export { STORAGE_SCHEMA_VERSION } from './storage.ts';
 export type { PersistedAppState, StorageWriteResult } from './storage.ts';

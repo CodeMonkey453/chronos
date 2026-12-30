@@ -85,4 +85,6 @@ export interface UserProgress {
   completedLessons: Record<string, LessonCompletion>;
   reviewQueue: ReviewQueueItem[];
   completedDailyChallenges: LocalDateString[];
+  completedPathBossMixes?: string[];
+  completedDilemmaIds?: string[];
 }

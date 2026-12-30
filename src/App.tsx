@@ -12,14 +12,18 @@ import {
 import { AppShell } from './components/AppShell.tsx';
 import { PwaUpdateBanner } from './components/PwaUpdateBanner.tsx';
 import {
+  ANTIKE_OVERVIEW_MEDIA,
   ARTIFACTS,
   CIVILIZATIONS,
   collectImageCredits,
   EPOCHS,
   getAllQuestions,
   getLessonById,
+  getOverviewMediaById,
   getQuestionById,
+  getTopicPathById,
   LESSONS,
+  TOPIC_PATHS,
 } from './data/index.ts';
 import {
   AiChatDrawer,
@@ -44,6 +48,12 @@ import {
   type DailyChallengePoolItem,
 } from './features/museum/index.ts';
 import {
+  GuidedLessonSession,
+  PathBossMixSession,
+  selectBossMixQuestions,
+  TopicPathView,
+} from './features/paths/index.ts';
+import {
   ImageCreditsSection,
   OnboardingView,
   ProfileView,
@@ -54,12 +64,14 @@ import {
 } from './hooks/useChronosState.ts';
 import type {
   AiSettings,
+  Artifact,
   BriefingCard,
   EpochId,
   HistoricalUncertainty,
   Lesson,
   LessonResult,
   LocalDateString,
+  PathBossMixResult,
   ProfileIconId,
   Question,
   ReviewQueueItem,
@@ -75,6 +87,14 @@ const DAILY_CHALLENGE_POOL: readonly DailyChallengePoolItem[] =
     lessonTitle: lesson.title,
     sources: lesson.sources,
   }));
+
+const LESSONS_BY_ID = new Map<string, Lesson>(
+  LESSONS.map((lesson) => [lesson.id, lesson]),
+);
+
+const ARTIFACTS_BY_ID = new Map<string, Artifact>(
+  ARTIFACTS.map((artifact) => [artifact.id, artifact]),
+);
 
 function formatSourcesSummary(
   sourceIds: readonly string[],
@@ -393,6 +413,223 @@ function ReviewRoute({
   );
 }
 
+interface TopicPathRouteProps {
+  chronos: UseChronosStateResult;
+}
+
+function TopicPathRoute({ chronos }: TopicPathRouteProps) {
+  const { pathId } = useParams();
+  const navigate = useNavigate();
+  const path = pathId ? getTopicPathById(pathId) : undefined;
+
+  if (!path) {
+    return (
+      <EditorialNoticeScreen
+        kicker="Themen-Pfad"
+        title="Themen-Pfad nicht gefunden"
+        description="Der gewählte Themen-Pfad konnte nicht geöffnet werden."
+        onBack={() => navigate('/')}
+      />
+    );
+  }
+
+  const linkedOverviewMedia = path.linkedOverviewMediaId
+    ? getOverviewMediaById(path.linkedOverviewMediaId)
+    : undefined;
+
+  return (
+    <TopicPathView
+      path={path}
+      lessonsById={LESSONS_BY_ID}
+      artifactsById={ARTIFACTS_BY_ID}
+      completedLessons={chronos.activeProfile.progress.completedLessons}
+      completedDilemmaIds={chronos.activeProfile.progress.completedDilemmaIds}
+      bossMixCompleted={
+        chronos.activeProfile.progress.completedPathBossMixes?.includes(
+          path.id,
+        ) ?? false
+      }
+      linkedOverviewMedia={linkedOverviewMedia}
+      onBack={() => navigate('/')}
+      onStartStation={(lessonId) =>
+        navigate(
+          `/pfad/${encodeURIComponent(path.id)}/station/${encodeURIComponent(lessonId)}`,
+        )
+      }
+      onOpenCompactLesson={(lessonId) =>
+        navigate(`/lektion/${encodeURIComponent(lessonId)}`)
+      }
+      onStartBossMix={(targetPathId) =>
+        navigate(`/pfad/${encodeURIComponent(targetPathId)}/boss-mix`)
+      }
+      onOpenMuseum={() => navigate('/museum')}
+    />
+  );
+}
+
+interface GuidedStationRouteProps {
+  profileId: string;
+  hapticsEnabled: boolean;
+  audioPlaybackRate: number;
+  aiSettings: AiSettings;
+  onChangeAiProvider: (provider: AiSettings['activeProvider']) => void;
+  onPlaybackRateChange: (rate: number) => void;
+  onCompleteLesson: (profileId: string, result: LessonResult) => void;
+  onCompleteDilemma: (profileId: string, dilemmaId: string) => void;
+}
+
+function GuidedStationRoute({
+  profileId,
+  hapticsEnabled,
+  audioPlaybackRate,
+  aiSettings,
+  onChangeAiProvider,
+  onPlaybackRateChange,
+  onCompleteLesson,
+  onCompleteDilemma,
+}: GuidedStationRouteProps) {
+  const { pathId, lessonId } = useParams();
+  const navigate = useNavigate();
+  const [chatContext, setChatContext] = useState<AiChatContext | null>(null);
+  const path = pathId ? getTopicPathById(pathId) : undefined;
+  const lesson = lessonId ? getLessonById(lessonId) : undefined;
+  const stationIdx = path
+    ? path.stations.findIndex((st) => st.lessonId === lessonId)
+    : -1;
+  const station = path && stationIdx >= 0 ? path.stations[stationIdx] : undefined;
+
+  if (!path || !lesson || !station) {
+    return (
+      <EditorialNoticeScreen
+        kicker="Station"
+        title="Station nicht gefunden"
+        description="Diese Etappe konnte im gewählten Themen-Pfad nicht gefunden werden."
+        onBack={() => navigate(path ? `/pfad/${encodeURIComponent(path.id)}` : '/')}
+      />
+    );
+  }
+
+  const rewardArtifacts = station.rewardArtifactIds
+    .map((id) => ARTIFACTS_BY_ID.get(id))
+    .filter((item): item is Artifact => item !== undefined);
+  const nextStation = path.stations[stationIdx + 1];
+  const nextLesson = nextStation ? LESSONS_BY_ID.get(nextStation.lessonId) : undefined;
+
+  return (
+    <>
+      <GuidedLessonSession
+        key={`${profileId}:${path.id}:${lesson.id}`}
+        path={path}
+        station={station}
+        stationNumber={stationIdx + 1}
+        lesson={lesson}
+        rewardArtifacts={rewardArtifacts}
+        nextStationLesson={
+          nextStation && nextLesson
+            ? {
+                lessonId: nextStation.lessonId,
+                title: nextStation.stationTitle ?? nextLesson.title,
+              }
+            : undefined
+        }
+        hapticsEnabled={hapticsEnabled}
+        onCompleteLesson={(result) => onCompleteLesson(profileId, result)}
+        onCompleteDilemma={(dilemmaId) => onCompleteDilemma(profileId, dilemmaId)}
+        onExitToPath={() => navigate(`/pfad/${encodeURIComponent(path.id)}`)}
+        onOpenNextStation={(nextLessonId) =>
+          navigate(
+            `/pfad/${encodeURIComponent(path.id)}/station/${encodeURIComponent(nextLessonId)}`,
+          )
+        }
+        onOpenBossMix={() =>
+          navigate(`/pfad/${encodeURIComponent(path.id)}/boss-mix`)
+        }
+        onOpenCompactOverview={(targetLessonId) =>
+          navigate(`/lektion/${encodeURIComponent(targetLessonId)}`)
+        }
+        onOpenMuseum={() => navigate('/museum')}
+        renderImpulseAudio={(card) => (
+          <AudioNarrationBar
+            text={`${card.title}. ${card.body}${card.keyTakeaway ? ` ${card.keyTakeaway}` : ''}`}
+            audioSrc={card.audioSrc ? resolveAssetUrl(card.audioSrc) : undefined}
+            playbackRate={audioPlaybackRate}
+            onPlaybackRateChange={onPlaybackRateChange}
+          />
+        )}
+        renderImpulseActions={(card) => (
+          <AskAiButton
+            onClick={() => setChatContext(buildCardAiContext(lesson, card))}
+          />
+        )}
+        renderQuestionActions={(question) => (
+          <AskAiButton
+            onClick={() =>
+              setChatContext(buildQuestionAiContext(lesson, question))
+            }
+          />
+        )}
+      />
+
+      <AiChatDrawer
+        open={chatContext !== null}
+        onClose={() => setChatContext(null)}
+        context={
+          chatContext ?? {
+            lessonTitle: lesson.title,
+            periodLabel: lesson.periodLabel,
+            historicalFigure: lesson.historicalFigure,
+          }
+        }
+        aiSettings={aiSettings}
+        onChangeProvider={onChangeAiProvider}
+        onOpenSettings={() => {
+          setChatContext(null);
+          navigate('/profil');
+        }}
+      />
+    </>
+  );
+}
+
+interface PathBossMixRouteProps {
+  profileId: string;
+  hapticsEnabled: boolean;
+  onCompleteBossMix: (profileId: string, result: PathBossMixResult) => void;
+}
+
+function PathBossMixRoute({
+  profileId,
+  hapticsEnabled,
+  onCompleteBossMix,
+}: PathBossMixRouteProps) {
+  const { pathId } = useParams();
+  const navigate = useNavigate();
+  const path = pathId ? getTopicPathById(pathId) : undefined;
+  const items = path ? selectBossMixQuestions(path, LESSONS_BY_ID) : [];
+
+  if (!path || items.length === 0) {
+    return (
+      <EditorialNoticeScreen
+        kicker="Boss-Mix"
+        title="Boss-Mix nicht verfügbar"
+        description="Für diesen Themen-Pfad konnten keine Aufgaben geladen werden."
+        onBack={() => navigate('/')}
+      />
+    );
+  }
+
+  return (
+    <PathBossMixSession
+      key={`${profileId}:${path.id}`}
+      path={path}
+      items={items}
+      hapticsEnabled={hapticsEnabled}
+      onComplete={(result) => onCompleteBossMix(profileId, result)}
+      onExit={() => navigate(`/pfad/${encodeURIComponent(path.id)}`)}
+    />
+  );
+}
+
 interface ChronosRoutesProps {
   chronos: UseChronosStateResult;
 }
@@ -438,6 +675,15 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               civilizations={CIVILIZATIONS}
               lessons={LESSONS}
               today={today}
+              paths={TOPIC_PATHS}
+              overviewMedia={ANTIKE_OVERVIEW_MEDIA}
+              onOpenPath={(pathId) =>
+                navigate(`/pfad/${encodeURIComponent(pathId)}`)
+              }
+              onOpenPathBossMix={(pathId) =>
+                navigate(`/pfad/${encodeURIComponent(pathId)}/boss-mix`)
+              }
+              onOpenTimeline={() => navigate('/timeline')}
               onOpenLesson={(lessonId) =>
                 navigate(`/lektion/${encodeURIComponent(lessonId)}`)
               }
@@ -446,6 +692,10 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               onStartDailyChallenge={() => navigate('/daily-challenge')}
             />
           }
+        />
+        <Route
+          path="/pfad/:pathId"
+          element={<TopicPathRoute chronos={chronos} />}
         />
         <Route
           path="/timeline"
@@ -567,6 +817,35 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               chronos.completeDailyChallenge(activeProfile.id, result)
             }
             onExit={() => navigate('/museum')}
+          />
+        }
+      />
+      <Route
+        path="/pfad/:pathId/station/:lessonId"
+        element={
+          <GuidedStationRoute
+            profileId={activeProfile.id}
+            hapticsEnabled={activeProfile.preferences.hapticsEnabled}
+            audioPlaybackRate={activeProfile.preferences.audioPlaybackRate}
+            aiSettings={chronos.aiSettings}
+            onChangeAiProvider={chronos.setAiProvider}
+            onPlaybackRateChange={(rate) =>
+              chronos.updateProfile({
+                preferences: { audioPlaybackRate: rate },
+              })
+            }
+            onCompleteLesson={chronos.completeLesson}
+            onCompleteDilemma={chronos.completePathDilemma}
+          />
+        }
+      />
+      <Route
+        path="/pfad/:pathId/boss-mix"
+        element={
+          <PathBossMixRoute
+            profileId={activeProfile.id}
+            hapticsEnabled={activeProfile.preferences.hapticsEnabled}
+            onCompleteBossMix={chronos.completePathBossMix}
           />
         }
       />

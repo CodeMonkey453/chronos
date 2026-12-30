@@ -15,10 +15,13 @@ import {
   yearToAstronomical,
 } from '../utils/yearMath.ts';
 import {
+  ALL_OVERVIEW_MEDIA_PACKS,
+  ANTIKE_OVERVIEW_MEDIA,
   ARTIFACTS,
   CIVILIZATIONS,
   EPOCHS,
   LESSONS,
+  TOPIC_PATHS,
   collectImageCredits,
   getAllQuestions,
   getCivilizationById,
@@ -26,6 +29,7 @@ import {
   getLessonById,
   getLessonsForCivilization,
   getQuestionById,
+  getTopicPathById,
 } from './index.ts';
 import { CAESAR_RUBIKON_LESSON } from './lessons/caesarRubikon.ts';
 import { KARL_DER_GROSSE_LESSON } from './lessons/karlDerGrosse.ts';
@@ -173,8 +177,8 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     }
   });
 
-  it('enthält 20 Völker über alle 6 Epochen mit konsistenten Lektionsverknüpfungen', () => {
-    expect(CIVILIZATIONS).toHaveLength(20);
+  it('enthält 22 Völker über alle 6 Epochen mit konsistenten Lektionsverknüpfungen', () => {
+    expect(CIVILIZATIONS).toHaveLength(22);
     const seenCivIds = new Set<string>();
     const coveredEpochs = new Set<EpochId>();
 
@@ -199,7 +203,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
 
   it('deckt alle 6 Epochen, alle 5 Themes, >= 12 Lektionen, >= 100 Fragen und >= 20 Bildfragen ab', () => {
     expect(LESSONS.length).toBeGreaterThanOrEqual(12);
-    expect(LESSONS).toHaveLength(23);
+    expect(LESSONS).toHaveLength(27);
 
     const epochsSeen = new Set<EpochId>();
     const themesSeen = new Set<ThemeId>();
@@ -460,21 +464,21 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     }
 
     const allQuestions = getAllQuestions().map((entry) => entry.question);
-    expect(allQuestions.filter((q) => q.type === 'cloze_chips')).toHaveLength(13);
-    expect(allQuestions.filter((q) => q.type === 'two_bucket_sort')).toHaveLength(13);
-    expect(allQuestions.filter((q) => q.type === 'pair_matching')).toHaveLength(13);
-    expect(allQuestions.filter((q) => q.type === 'odd_one_out')).toHaveLength(6);
-    expect(allQuestions.filter((q) => q.type === 'quote_detective')).toHaveLength(6);
+    expect(allQuestions.filter((q) => q.type === 'cloze_chips')).toHaveLength(16);
+    expect(allQuestions.filter((q) => q.type === 'two_bucket_sort')).toHaveLength(16);
+    expect(allQuestions.filter((q) => q.type === 'pair_matching')).toHaveLength(15);
+    expect(allQuestions.filter((q) => q.type === 'odd_one_out')).toHaveLength(8);
+    expect(allQuestions.filter((q) => q.type === 'quote_detective')).toHaveLength(8);
 
     expect([...epochsSeen].sort()).toEqual([...ALL_EPOCH_IDS].sort());
     expect([...themesSeen].sort()).toEqual([...ALL_THEME_IDS].sort());
     expect(totalQuestions).toBeGreaterThanOrEqual(100);
-    expect(totalQuestions).toBe(205);
-    expect(totalImageChoice).toBe(38);
+    expect(totalQuestions).toBe(241);
+    expect(totalImageChoice).toBe(42);
     expect(factCount).toBeGreaterThanOrEqual(5);
     expect(mythCount).toBeGreaterThanOrEqual(5);
-    expect(factCount).toBe(11);
-    expect(mythCount).toBe(12);
+    expect(factCount).toBe(13);
+    expect(mythCount).toBe(14);
   });
 
   it('verteilt korrekte Antwortpositionen nach deterministischem Mischen ausgewogen (<= 40 %)', () => {
@@ -505,7 +509,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
       total += 1;
     }
 
-    expect(total).toBe(74);
+    expect(total).toBe(86);
     expect(counts.size).toBeGreaterThanOrEqual(3);
     for (const [position, count] of counts.entries()) {
       const ratio = count / total;
@@ -648,8 +652,8 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(uncertaintyText).toContain('4.500');
   });
 
-  it('validiert alle 18 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
-    expect(ARTIFACTS).toHaveLength(18);
+  it('validiert alle 20 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
+    expect(ARTIFACTS).toHaveLength(20);
     const coveredEpochs = new Set<EpochId>();
 
     for (const artifact of ARTIFACTS) {
@@ -716,7 +720,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     ).toBe(true);
   });
 
-  it('liefert konsistente Helper-Ergebnisse und sammelt alle 46 Bildnachweise ohne Duplikate', () => {
+  it('liefert konsistente Helper-Ergebnisse und sammelt alle 54 Bildnachweise ohne Duplikate', () => {
     expect(getEpochById('antike')?.name).toBe('Antike');
     expect(getCivilizationById('rom_republik')?.name).toBe('Römische Republik');
     expect(getCivilizationById('unbekannt')).toBeUndefined();
@@ -733,7 +737,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     ]);
     expect(getLessonsForCivilization('unbekannt')).toEqual([]);
 
-    expect(getAllQuestions()).toHaveLength(205);
+    expect(getAllQuestions()).toHaveLength(241);
 
     const caesarSlider = getQuestionById('caesar-q-4');
     expect(caesarSlider?.lesson).toBe(CAESAR_RUBIKON_LESSON);
@@ -746,7 +750,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(getQuestionById('gibt-es-nicht')).toBeUndefined();
 
     const credits = collectImageCredits(LESSONS, ARTIFACTS);
-    expect(credits).toHaveLength(46);
+    expect(credits).toHaveLength(54);
     for (const entry of credits) {
       expect(entry.credit.trim().length).toBeGreaterThan(0);
       expect(entry.license.trim().length).toBeGreaterThan(0);
@@ -825,5 +829,82 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
       150_000,
       '.webp',
     );
+  });
+
+  it('validiert alle 8 Themen-Pfade, deckt alle 27 Lektionen ab und beschränkt Medien auf Pfad-/Überblicks-Ebene', () => {
+    expect(TOPIC_PATHS).toHaveLength(8);
+    const seenPathIds = new Set<string>();
+    const coveredLessonIds = new Set<string>();
+    const artifactIds = new Set(ARTIFACTS.map((a) => a.id));
+
+    for (const path of TOPIC_PATHS) {
+      expect(seenPathIds.has(path.id)).toBe(false);
+      seenPathIds.add(path.id);
+      expect(path.stations.length).toBeGreaterThanOrEqual(2);
+      expect(path.bossMixQuestionCount).toBeGreaterThanOrEqual(4);
+      assertLocalImageExists(path.coverImageSrc);
+
+      const seenStationLessons = new Set<string>();
+      for (const station of path.stations) {
+        expect(seenStationLessons.has(station.lessonId)).toBe(false);
+        seenStationLessons.add(station.lessonId);
+        expect(getLessonById(station.lessonId)).toBeDefined();
+        coveredLessonIds.add(station.lessonId);
+        expect('media' in station).toBe(false);
+
+        for (const artifactId of station.rewardArtifactIds) {
+          expect(artifactIds.has(artifactId)).toBe(true);
+        }
+
+        if (station.everydayFact) {
+          expect(station.everydayFact.title.trim().length).toBeGreaterThan(0);
+          expect(station.everydayFact.body.trim().length).toBeGreaterThan(0);
+          expect(station.everydayFact.source.author.trim().length).toBeGreaterThan(0);
+          expect(station.everydayFact.source.title.trim().length).toBeGreaterThan(0);
+        }
+
+        if (station.dilemma) {
+          expect(station.dilemma.stationLessonId).toBe(station.lessonId);
+          expect(station.dilemma.options.length).toBeGreaterThanOrEqual(2);
+          expect(station.dilemma.options.length).toBeLessThanOrEqual(3);
+          expect(station.dilemma.sources.length).toBeGreaterThanOrEqual(1);
+          for (const option of station.dilemma.options) {
+            expect('isCorrect' in option).toBe(false);
+          }
+        }
+      }
+    }
+
+    for (const lesson of LESSONS) {
+      expect(coveredLessonIds.has(lesson.id)).toBe(true);
+      expect('media' in lesson).toBe(false);
+    }
+
+    const rome = getTopicPathById('roemisches-reich');
+    expect(rome).toBeDefined();
+    expect(rome?.stations).toHaveLength(6);
+    expect(rome?.stations.every((s) => Boolean(s.dilemma))).toBe(true);
+    expect(rome?.stations.every((s) => Boolean(s.everydayFact))).toBe(true);
+
+    for (const pack of [
+      ...ALL_OVERVIEW_MEDIA_PACKS,
+      ...(TOPIC_PATHS.map((p) => p.media).filter(Boolean)),
+    ]) {
+      expect(pack!.aiDisclosure).toContain('KI-produziert auf Basis der Chronos-Quellen');
+      expect(getTopicPathById(pack!.quizPathId)).toBeDefined();
+      if (pack!.status === 'available') {
+        if (pack!.audio) {
+          assertLocalMediaExists(pack!.audio.src, 15_000_000, '.mp3');
+        }
+        if (pack!.video) {
+          assertLocalMediaExists(pack!.video.src, 35_000_000, '.mp4');
+          if (pack!.video.posterSrc) {
+            assertLocalImageExists(pack!.video.posterSrc);
+          }
+        }
+      }
+    }
+
+    expect(ANTIKE_OVERVIEW_MEDIA.id).toBe('media-antike-ueberblick');
   });
 });

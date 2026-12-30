@@ -910,4 +910,104 @@ export const ARTIFACTS: readonly Artifact[] = [
       },
     ],
   },
+  {
+    id: 'art-augustus-prima-porta',
+    title: 'Augustus von Prima Porta',
+    subtitle: 'Marmorne Panzerstatue als politisches Programm des Principats',
+    epochId: 'antike',
+    civilizationId: 'rom_kaiserzeit',
+    lessonId: 'rom-augustus-kaiserzeit',
+    dateLabel: 'um/nach 14 n. Chr. (nach älterem Original ca. 20 v. Chr.)',
+    year: 14,
+    material: 'Marmor (ursprünglich farbig gefasst)',
+    catalogRef: 'Vatikanische Museen, Braccio Nuovo, Inv. 2290',
+    origin: 'Villa der Livia bei Prima Porta (nördlich von Rom), gefunden 1863',
+    imageSrc: 'images/rom-augustus-prima-porta.webp',
+    imageAlt:
+      'Ganzfigurige Marmorstatue des römischen Kaisers Augustus im Muskelpanzer mit erhobenem rechtem Arm, barfuß, neben einem kleinen Eros auf einem Delphin',
+    imageAttribution: {
+      credit: 'Justin Benttinen',
+      license: 'CC BY-SA 4.0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Augustus_of_Prima_Porta.jpg',
+    },
+    description:
+      'Die gut zwei Meter hohe Statue zeigt den ersten römischen Kaiser im Feldherrnpanzer mit dem Gestus der Rede. Das Brustrelief stellt die diplomatische Rückgabe verlorener römischer Feldzeichen durch die Parther (20 v. Chr.) in kosmischem Rahmen dar. Farbspuren belegen, dass der weiße Marmor einst kräftig bemalt war.',
+    historicalSignificance:
+      'Die Statue bündelt die politische Bildsprache des Principats: Augustus tritt als jugendlicher Friedensstifter, Feldherr und Nachfahre mythischer Ahnen (Venus/Aeneas) auf, ohne sich offen als König zu bezeichnen.',
+    uncertainty: {
+      summary: 'Datierung der Marmorkopie und ursprüngliche Farbigkeit sind Gegenstand der Forschung.',
+      details:
+        'Viele Archäologen datieren die erhaltene Marmorstatue in die Zeit nach dem Tod des Augustus (14 n. Chr.), als Kopie einer verlorenen Bronzestatue von ca. 20 v. Chr. Auch die genaue Rekonstruktion der einstigen Bemalung (Polychromie) beruht auf mikroskopischen Pigmentresten und bleibt teilweise hypothetisch.',
+      sourceIds: ['src-art-aug-vatican', 'src-art-aug-resgestae'],
+    },
+    sources: [
+      {
+        id: 'src-art-aug-vatican',
+        author: 'Vatikanische Museen (Braccio Nuovo)',
+        title: 'Sammlungskatalog: Augustus von Prima Porta (Inv. 2290)',
+        passage: 'Archäologische Beschreibung & Befundbericht zur Polychromie',
+        yearOrPeriod: 'aktuelle Katalogdokumentation',
+        note: 'Dokumentiert Fundort (Villa der Livia, 1863), Reliefprogramm und nachgewiesene Farbpigmente.',
+      },
+      {
+        id: 'src-art-aug-resgestae',
+        author: 'Augustus',
+        title: 'Res Gestae Divi Augusti (Tatenbericht)',
+        passage: 'Kap. 29 und 34',
+        yearOrPeriod: '14 n. Chr.',
+        note: 'Eigendarstellung des ersten Princeps, u. a. zur Rückgabe der parthischen Feldzeichen und zum Prinzip der auctoritas.',
+      },
+    ],
+  },
+  {
+    id: 'art-limes-wachturm',
+    title: 'Wachturm am Obergermanisch-Raetischen Limes',
+    subtitle: 'Rekonstruierter Grenzposten der römischen Provinzen',
+    epochId: 'antike',
+    civilizationId: 'rom_kaiserzeit',
+    lessonId: 'rom-limes-ende-westreich',
+    dateLabel: 'ca. 2. Jh. n. Chr. (Rekonstruktion neuzeitlich)',
+    year: 160,
+    material: 'Kalkstein-Mauerwerk, Holzumgang und Schindeldach (Befund/Rekonstruktion)',
+    catalogRef: 'UNESCO-Welterbe Grenzen des Römischen Reichs (Wp 9/83, Großerlach-Grab)',
+    origin: 'Obergermanisch-Raetischer Limes, heutiges Baden-Württemberg',
+    imageSrc: 'images/rom-limes-wachturm.webp',
+    imageAlt:
+      'Rekonstruierter steinerner römischer Wachturm mit hölzernem Umlaufbalkon und pyramidenförmigem Dach vor grünem Wald am Limes',
+    imageAttribution: {
+      credit: '19scorpio',
+      license: 'CC BY-SA 3.0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Wachturm_am_Limes_bei_Gro%C3%9Ferlach-Grab.jpg',
+    },
+    description:
+      'Entlang des rund 550 Kilometer langen Obergermanisch-Raetischen Limes standen Hunderte solcher Wachtürme in Sichtweite zueinander. Sie kontrollierten Grenzübergänge, überwachten Handelswege und gaben im Bedarfsfall Signale an nahegelegene Kastelle weiter.',
+    historicalSignificance:
+      'Der Limes war keine undurchdringliche Festungsmauer wie eine moderne Grenze, sondern eine überwachte Zoll-, Kontroll- und Begegnungszone zwischen dem Römischen Reich und germanischen Gesellschaften.',
+    uncertainty: {
+      summary: 'Obergeschosse und Dachformen der Türme sind nicht vollständig im Original erhalten.',
+      details:
+        'Archäologisch gesichert sind meist nur Steinfundamente oder Pfostenlöcher. Details wie Fensteröffnungen, hölzerne Umläufe und Dachneigungen moderner Rekonstruktionen stützen sich auf vergleichende Indizien, etwa Darstellungen auf der Trajanssäule und der Mark-Aurel-Säule in Rom.',
+      sourceIds: ['src-art-limes-dlk', 'src-art-limes-unesco'],
+    },
+    sources: [
+      {
+        id: 'src-art-limes-dlk',
+        author: 'Deutsche Limeskommission',
+        title: 'Der Obergermanisch-Raetische Limes',
+        passage: 'Überblick zu Funktion, Kastellen und Wachturmrekonstruktionen',
+        yearOrPeriod: 'aktuelle Fachdokumentation',
+        note: 'Ordnet den Limes als kontrollierte Grenze, Zoll- und Kommunikationslinie ein.',
+      },
+      {
+        id: 'src-art-limes-unesco',
+        author: 'UNESCO World Heritage Centre',
+        title: 'Frontiers of the Roman Empire',
+        passage: 'Welterbe-Dokumentation (Nr. 430)',
+        yearOrPeriod: 'eingeschrieben seit 2005 (ORL)',
+        note: 'Verzeichnet den Obergermanisch-Raetischen Limes als Teil der transnationalen römischen Grenzanlagen.',
+      },
+    ],
+  },
 ];
