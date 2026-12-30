@@ -270,6 +270,7 @@ interface LessonRouteProps {
   hapticsEnabled: boolean;
   audioPlaybackRate: number;
   aiSettings: AiSettings;
+  onChangeAiProvider: (provider: AiSettings['activeProvider']) => void;
   onPlaybackRateChange: (rate: number) => void;
   onCompleteLesson: (profileId: string, result: LessonResult) => void;
 }
@@ -279,6 +280,7 @@ function LessonRoute({
   hapticsEnabled,
   audioPlaybackRate,
   aiSettings,
+  onChangeAiProvider,
   onPlaybackRateChange,
   onCompleteLesson,
 }: LessonRouteProps) {
@@ -339,6 +341,7 @@ function LessonRoute({
           }
         }
         aiSettings={aiSettings}
+        onChangeProvider={onChangeAiProvider}
         onOpenSettings={() => {
           setChatContext(null);
           navigate('/profil');
@@ -493,6 +496,7 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               lessons={LESSONS}
               epochs={EPOCHS}
               aiSettings={chronos.aiSettings}
+              onChangeProvider={chronos.setAiProvider}
               onOpenSettings={() => navigate('/profil')}
             />
           }
@@ -554,6 +558,7 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
             hapticsEnabled={activeProfile.preferences.hapticsEnabled}
             audioPlaybackRate={activeProfile.preferences.audioPlaybackRate}
             aiSettings={chronos.aiSettings}
+            onChangeAiProvider={chronos.setAiProvider}
             onPlaybackRateChange={(rate) =>
               chronos.updateProfile({
                 preferences: { audioPlaybackRate: rate },

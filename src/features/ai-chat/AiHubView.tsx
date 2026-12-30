@@ -15,7 +15,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
-import type { AiSettings, Epoch, Lesson } from '../../types/index.ts';
+import type { AiProvider, AiSettings, Epoch, Lesson } from '../../types/index.ts';
 import { createId } from '../../utils/id.ts';
 import {
   AiClientError,
@@ -34,6 +34,7 @@ export interface AiHubViewProps {
   epochs: readonly Epoch[];
   aiSettings: AiSettings;
   onOpenSettings: () => void;
+  onChangeProvider?: (provider: AiProvider) => void;
   fetchImpl?: typeof fetch;
 }
 
@@ -118,6 +119,7 @@ export function AiHubView({
   epochs,
   aiSettings,
   onOpenSettings,
+  onChangeProvider,
   fetchImpl,
 }: AiHubViewProps) {
   const [selectedTopicId, setSelectedTopicId] =
@@ -147,6 +149,7 @@ export function AiHubView({
     setResolvedAutoModel(
       getResolvedAutoModel(aiSettings.activeProvider, activeKey),
     );
+    setErrorState(null);
   }, [aiSettings.activeProvider, activeKey, activeModel]);
 
   const abortRef = useRef<AbortController | null>(null);
@@ -184,6 +187,26 @@ export function AiHubView({
     () => getActiveProviderSummary(aiSettings, resolvedAutoModel),
     [aiSettings, resolvedAutoModel],
   );
+  const alternativeProvider: AiProvider | null = useMemo(() => {
+    if (providerSummary.hasKey) {
+      return null;
+    }
+    if (
+      aiSettings.activeProvider === 'gemini' &&
+      aiSettings.openrouter.apiKey.trim().length > 0
+    ) {
+      return 'openrouter';
+    }
+    if (
+      aiSettings.activeProvider === 'openrouter' &&
+      aiSettings.gemini.apiKey.trim().length > 0
+    ) {
+      return 'gemini';
+    }
+    return null;
+  }, [aiSettings, providerSummary.hasKey]);
+  const alternativeProviderLabel =
+    alternativeProvider === 'openrouter' ? 'OpenRouter' : 'Google Gemini';
 
   const resetConversation = () => {
     abortRef.current?.abort();
@@ -459,17 +482,48 @@ export function AiHubView({
               <div className="rounded-xl border border-gold/40 bg-gold-soft/75 p-4 text-sm text-ink">
                 <p className="font-medium">Noch kein API-Key hinterlegt</p>
                 <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                  Trage deinen Google-Gemini- oder OpenRouter-Schlüssel lokal unter{' '}
-                  <strong>Profil → KI-Einstellungen</strong> ein. Keys bleiben ausschließlich auf diesem Gerät gespeichert.
+                  {alternativeProvider ? (
+                    <>
+                      Für {providerSummary.providerLabel} ist noch kein API-Key
+                      hinterlegt – für{' '}
+                      <strong>{alternativeProviderLabel}</strong> ist jedoch
+                      bereits ein Key gespeichert.
+                    </>
+                  ) : (
+                    <>
+                      Trage deinen Google-Gemini- oder OpenRouter-Schlüssel
+                      lokal unter <strong>Profil → KI-Einstellungen</strong> ein.
+                      Keys bleiben ausschließlich auf diesem Gerät gespeichert.
+                    </>
+                  )}
                 </p>
-                <button
-                  type="button"
-                  onClick={onOpenSettings}
-                  className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-4 text-xs font-semibold text-gold-bright transition-colors hover:bg-navy-soft"
-                >
-                  <Settings className="h-4 w-4" aria-hidden="true" />
-                  <span>Zu den KI-Einstellungen</span>
-                </button>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {alternativeProvider && onChangeProvider ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChangeProvider(alternativeProvider);
+                        setErrorState(null);
+                      }}
+                      className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-4 text-xs font-semibold text-gold-bright transition-colors hover:bg-navy-soft"
+                    >
+                      <span>Zu {alternativeProviderLabel} wechseln</span>
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={onOpenSettings}
+                    className={[
+                      'inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors',
+                      alternativeProvider && onChangeProvider
+                        ? 'border border-hairline bg-surface text-ink hover:bg-stone-subtle'
+                        : 'bg-navy text-gold-bright hover:bg-navy-soft',
+                    ].join(' ')}
+                  >
+                    <Settings className="h-4 w-4" aria-hidden="true" />
+                    <span>Zu den KI-Einstellungen</span>
+                  </button>
+                </div>
               </div>
             ) : null}
 
@@ -534,14 +588,28 @@ export function AiHubView({
                   </p>
                 ) : null}
                 {errorState.showSettingsAction ? (
-                  <button
-                    type="button"
-                    onClick={onOpenSettings}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#B5746E] bg-white px-3.5 text-xs font-semibold text-[#6E1F1A]"
-                  >
-                    <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Zu den KI-Einstellungen</span>
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    {alternativeProvider && onChangeProvider ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onChangeProvider(alternativeProvider);
+                          setErrorState(null);
+                        }}
+                        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-3.5 text-xs font-semibold text-gold-bright transition-colors hover:bg-navy-soft"
+                      >
+                        <span>Zu {alternativeProviderLabel} wechseln</span>
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={onOpenSettings}
+                      className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#B5746E] bg-white px-3.5 text-xs font-semibold text-[#6E1F1A]"
+                    >
+                      <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Zu den KI-Einstellungen</span>
+                    </button>
+                  </div>
                 ) : null}
               </div>
             ) : null}

@@ -21,7 +21,8 @@ const GEMINI_EXCLUDED_MODEL_RE =
   /(?:embedding|aqa|imagen|veo|tts|native-audio|image-generation|-image\b|robotics|computer-use|bisection|live|deep-research|nano-banana)/i;
 const OPENROUTER_EXCLUDED_MODEL_RE =
   /(?:embed|rerank|whisper|tts|moderation|dall-e|imagen|flux|stable-diffusion|midjourney)/i;
-const REASONING_MODEL_RE = /(?:^|\/)(?:o1|o3|o4)(?:-|$)/i;
+const OPENROUTER_OMIT_TEMPERATURE_RE =
+  /^(?:openrouter\/(?:auto|free|bodybuilder))$|(?:^|\/)(?:o1|o3|o4|gpt-5)(?:-|$)/i;
 const REPLACEMENT_HINT_RE =
   /(?:update your code to use|please use|use|switch to|migrate to|replaced by)\s+[`"']?(?:models\/)?([a-z0-9][a-z0-9._/-]{2,80})[`"']?/i;
 
@@ -274,7 +275,7 @@ function isModelNotFoundOrDeprecated(
   if (!apiDetail) {
     return false;
   }
-  return /(?:not found|deprecated|unsupported|no longer(?:\s+available)?|not available to new users|unknown model|invalid model|not supported for generatecontent|has been retired|is discontinued)/i.test(
+  return /(?:not found|deprecated|unsupported|no longer(?:\s+available)?|not available to new users|unknown model|invalid model|not a valid model|no endpoints found|model is not available|not supported for generatecontent|has been retired|is discontinued)/i.test(
     apiDetail,
   );
 }
@@ -704,11 +705,21 @@ function extractOpenRouterText(payload: unknown): string | null {
     return null;
   }
   const content = firstChoice.message.content;
-  if (typeof content !== 'string') {
-    return null;
+  if (typeof content === 'string') {
+    const trimmed = content.trim();
+    return trimmed.length > 0 ? trimmed : null;
   }
-  const trimmed = content.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  if (Array.isArray(content)) {
+    const textParts: string[] = [];
+    for (const part of content) {
+      if (isRecord(part) && typeof part.text === 'string') {
+        textParts.push(part.text);
+      }
+    }
+    const joined = textParts.join('').trim();
+    return joined.length > 0 ? joined : null;
+  }
+  return null;
 }
 
 function extractGeminiText(payload: unknown): string | null {
@@ -770,7 +781,7 @@ function buildChatRequestBody(
         })),
       ],
     };
-    if (!REASONING_MODEL_RE.test(model)) {
+    if (!OPENROUTER_OMIT_TEMPERATURE_RE.test(model)) {
       payload.temperature = REQUEST_TEMPERATURE;
     }
     return JSON.stringify(payload);
@@ -1080,7 +1091,18 @@ export async function sendAiChatRequest(
       verifiedWorking: true,
     });
   }
-  onModelResolved?.(resolvedModel);
+  let reportedModel = resolvedModel;
+  if (
+    provider === 'openrouter' &&
+    resolvedModel === 'openrouter/auto' &&
+    isRecord(jsonPayload) &&
+    typeof jsonPayload.model === 'string' &&
+    jsonPayload.model.trim().length > 0 &&
+    jsonPayload.model.trim() !== 'openrouter/auto'
+  ) {
+    reportedModel = `Auto Router (${jsonPayload.model.trim()})`;
+  }
+  onModelResolved?.(reportedModel);
 
   return answer;
 }

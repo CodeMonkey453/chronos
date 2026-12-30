@@ -7,7 +7,7 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import type { AiSettings } from '../../types/index.ts';
+import type { AiProvider, AiSettings } from '../../types/index.ts';
 import { createId } from '../../utils/id.ts';
 import {
   AiClientError,
@@ -29,6 +29,7 @@ export interface AiChatDrawerProps {
   initialMode?: AiChatMode;
   aiSettings: AiSettings;
   onOpenSettings?: () => void;
+  onChangeProvider?: (provider: AiProvider) => void;
   fetchImpl?: typeof fetch;
 }
 
@@ -67,6 +68,7 @@ interface AiChatDrawerSheetProps {
   initialMode: AiChatMode;
   aiSettings: AiSettings;
   onOpenSettings?: () => void;
+  onChangeProvider?: (provider: AiProvider) => void;
   fetchImpl?: typeof fetch;
 }
 
@@ -76,6 +78,7 @@ function AiChatDrawerSheet({
   initialMode,
   aiSettings,
   onOpenSettings,
+  onChangeProvider,
   fetchImpl,
 }: AiChatDrawerSheetProps) {
   const titleId = useId();
@@ -106,6 +109,7 @@ function AiChatDrawerSheet({
     setResolvedAutoModel(
       getResolvedAutoModel(aiSettings.activeProvider, activeKey),
     );
+    setError(null);
   }, [aiSettings.activeProvider, activeKey, activeModel]);
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -117,6 +121,20 @@ function AiChatDrawerSheet({
     aiSettings,
     resolvedAutoModel,
   );
+  const activeHasKey = activeKey.trim().length > 0;
+  const alternativeProvider: AiProvider | null = activeHasKey
+    ? null
+    : aiSettings.activeProvider === 'gemini' &&
+        aiSettings.openrouter.apiKey.trim().length > 0
+      ? 'openrouter'
+      : aiSettings.activeProvider === 'openrouter' &&
+          aiSettings.gemini.apiKey.trim().length > 0
+        ? 'gemini'
+        : null;
+  const alternativeProviderLabel =
+    alternativeProvider === 'openrouter' ? 'OpenRouter' : 'Google Gemini';
+  const activeProviderLabel =
+    aiSettings.activeProvider === 'openrouter' ? 'OpenRouter' : 'Google Gemini';
 
   useEffect(() => {
     return () => {
@@ -354,6 +372,42 @@ function AiChatDrawerSheet({
           ref={scrollContainerRef}
           className="min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-clip px-5 py-4"
         >
+          {!activeHasKey &&
+          activeMessages.length === 0 &&
+          alternativeProvider &&
+          onChangeProvider ? (
+            <div className="space-y-2.5 rounded-xl border border-gold/40 bg-gold-soft/75 p-4 text-sm text-ink">
+              <p className="font-medium">Noch kein API-Key hinterlegt</p>
+              <p className="text-xs leading-relaxed text-ink-muted">
+                Für {activeProviderLabel} ist kein Key gespeichert – für{' '}
+                <strong>{alternativeProviderLabel}</strong> ist jedoch bereits
+                ein Key hinterlegt.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangeProvider(alternativeProvider);
+                    setError(null);
+                  }}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-4 text-xs font-semibold text-gold-bright transition-colors hover:bg-navy-soft"
+                >
+                  Zu {alternativeProviderLabel} wechseln
+                </button>
+                {onOpenSettings ? (
+                  <button
+                    type="button"
+                    onClick={onOpenSettings}
+                    className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-hairline bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:bg-stone-subtle"
+                  >
+                    <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Zu den KI-Einstellungen
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+
           {activeMessages.length === 0 ? (
             <div className="space-y-3">
               <p className="text-sm leading-relaxed text-ink-muted">
@@ -441,15 +495,36 @@ function AiChatDrawerSheet({
                 </div>
               </div>
 
-              {showSettingsButton && onOpenSettings ? (
-                <button
-                  type="button"
-                  onClick={onOpenSettings}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#8c2d23]/30 bg-surface px-4 py-2.5 text-sm font-medium text-[#8c2d23] transition-colors hover:bg-[#fae4e1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
-                >
-                  <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  Zu den KI-Einstellungen
-                </button>
+              {(error.code === 'missing_key' &&
+                alternativeProvider &&
+                onChangeProvider) ||
+              (showSettingsButton && onOpenSettings) ? (
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  {error.code === 'missing_key' &&
+                  alternativeProvider &&
+                  onChangeProvider ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChangeProvider(alternativeProvider);
+                        setError(null);
+                      }}
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-gold-bright transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                    >
+                      Zu {alternativeProviderLabel} wechseln
+                    </button>
+                  ) : null}
+                  {showSettingsButton && onOpenSettings ? (
+                    <button
+                      type="button"
+                      onClick={onOpenSettings}
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#8c2d23]/30 bg-surface px-4 py-2.5 text-sm font-medium text-[#8c2d23] transition-colors hover:bg-[#fae4e1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+                    >
+                      <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      Zu den KI-Einstellungen
+                    </button>
+                  ) : null}
+                </div>
               ) : null}
             </div>
           ) : null}
@@ -500,6 +575,7 @@ export function AiChatDrawer({
   initialMode = 'explain',
   aiSettings,
   onOpenSettings,
+  onChangeProvider,
   fetchImpl,
 }: AiChatDrawerProps) {
   useCloseWatcher(open, onClose);
@@ -515,6 +591,7 @@ export function AiChatDrawer({
       initialMode={initialMode}
       aiSettings={aiSettings}
       onOpenSettings={onOpenSettings}
+      onChangeProvider={onChangeProvider}
       fetchImpl={fetchImpl}
     />
   );

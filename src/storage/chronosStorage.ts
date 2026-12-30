@@ -542,7 +542,7 @@ function parseProviderConfig(
 
 export function loadAiSettings(storageOverride?: Storage): AiSettings {
   const rawProvider = readRaw(CHRONOS_STORAGE_KEYS.AI_PROVIDER, storageOverride);
-  const activeProvider: AiProvider =
+  const configuredProvider: AiProvider =
     rawProvider && VALID_AI_PROVIDERS.has(rawProvider)
       ? (rawProvider as AiProvider)
       : 'gemini';
@@ -555,6 +555,19 @@ export function loadAiSettings(storageOverride?: Storage): AiSettings {
     readRaw(CHRONOS_STORAGE_KEYS.GEMINI, storageOverride),
     DEFAULT_GEMINI_MODEL,
   );
+
+  const hasGeminiKey = gemini.apiKey.trim().length > 0;
+  const hasOpenRouterKey = openrouter.apiKey.trim().length > 0;
+  let activeProvider: AiProvider = configuredProvider;
+  if (configuredProvider === 'gemini' && !hasGeminiKey && hasOpenRouterKey) {
+    activeProvider = 'openrouter';
+  } else if (
+    configuredProvider === 'openrouter' &&
+    !hasOpenRouterKey &&
+    hasGeminiKey
+  ) {
+    activeProvider = 'gemini';
+  }
 
   return {
     activeProvider,

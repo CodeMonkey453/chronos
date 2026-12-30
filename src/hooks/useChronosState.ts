@@ -109,6 +109,11 @@ export function useChronosState(): UseChronosStateResult {
     null,
   );
   const stateRef = useRef<PersistedAppState>(initial.state);
+  const aiSettingsRef = useRef<AiSettings>(aiSettings);
+
+  useEffect(() => {
+    aiSettingsRef.current = aiSettings;
+  }, [aiSettings]);
 
   const handleStorageWrite = useCallback((writeResult: StorageWriteResult) => {
     if (!writeResult.ok) {
@@ -279,7 +284,12 @@ export function useChronosState(): UseChronosStateResult {
 
   const setAiProvider = useCallback(
     (provider: AiProvider) => {
-      setAiSettings((prev) => ({ ...prev, activeProvider: provider }));
+      const next: AiSettings = {
+        ...aiSettingsRef.current,
+        activeProvider: provider,
+      };
+      aiSettingsRef.current = next;
+      setAiSettings(next);
       handleStorageWrite(saveAiProvider(provider));
     },
     [handleStorageWrite],
@@ -291,8 +301,32 @@ export function useChronosState(): UseChronosStateResult {
         apiKey: config.apiKey.trim(),
         modelId: config.modelId.trim() || DEFAULT_OPENROUTER_MODEL,
       };
-      setAiSettings((prev) => ({ ...prev, openrouter: normalized }));
+      const current = aiSettingsRef.current;
+      const hasGeminiKey = current.gemini.apiKey.trim().length > 0;
+      let nextProvider: AiProvider = current.activeProvider;
+      if (normalized.apiKey.length > 0 && !hasGeminiKey) {
+        nextProvider = 'openrouter';
+      } else if (
+        normalized.apiKey.length === 0 &&
+        current.activeProvider === 'openrouter' &&
+        hasGeminiKey
+      ) {
+        nextProvider = 'gemini';
+      }
+      const next: AiSettings = {
+        ...current,
+        activeProvider: nextProvider,
+        openrouter: normalized,
+      };
+      aiSettingsRef.current = next;
+      setAiSettings(next);
       handleStorageWrite(saveOpenRouterConfig(normalized));
+      if (
+        nextProvider !== current.activeProvider ||
+        (normalized.apiKey.length > 0 && nextProvider === 'openrouter')
+      ) {
+        handleStorageWrite(saveAiProvider(nextProvider));
+      }
     },
     [handleStorageWrite],
   );
@@ -303,15 +337,39 @@ export function useChronosState(): UseChronosStateResult {
         apiKey: config.apiKey.trim(),
         modelId: config.modelId.trim() || DEFAULT_GEMINI_MODEL,
       };
-      setAiSettings((prev) => ({ ...prev, gemini: normalized }));
+      const current = aiSettingsRef.current;
+      const hasOpenRouterKey = current.openrouter.apiKey.trim().length > 0;
+      let nextProvider: AiProvider = current.activeProvider;
+      if (normalized.apiKey.length > 0 && !hasOpenRouterKey) {
+        nextProvider = 'gemini';
+      } else if (
+        normalized.apiKey.length === 0 &&
+        current.activeProvider === 'gemini' &&
+        hasOpenRouterKey
+      ) {
+        nextProvider = 'openrouter';
+      }
+      const next: AiSettings = {
+        ...current,
+        activeProvider: nextProvider,
+        gemini: normalized,
+      };
+      aiSettingsRef.current = next;
+      setAiSettings(next);
       handleStorageWrite(saveGeminiConfig(normalized));
+      if (
+        nextProvider !== current.activeProvider ||
+        (normalized.apiKey.length > 0 && nextProvider === 'gemini')
+      ) {
+        handleStorageWrite(saveAiProvider(nextProvider));
+      }
     },
     [handleStorageWrite],
   );
 
   const clearStoredAiSecrets = useCallback(() => {
-    setAiSettings((prev) => ({
-      activeProvider: prev.activeProvider,
+    const next: AiSettings = {
+      activeProvider: aiSettingsRef.current.activeProvider,
       openrouter: {
         apiKey: '',
         modelId: DEFAULT_OPENROUTER_MODEL,
@@ -320,7 +378,9 @@ export function useChronosState(): UseChronosStateResult {
         apiKey: '',
         modelId: DEFAULT_GEMINI_MODEL,
       },
-    }));
+    };
+    aiSettingsRef.current = next;
+    setAiSettings(next);
     handleStorageWrite(clearAiSecrets());
   }, [handleStorageWrite]);
 

@@ -671,6 +671,62 @@ describe('fetchAvailableModels & Auto-Auswahl', () => {
     };
     expect(parsedBody.model).toBe('meta-llama/llama-3.3-70b-instruct:free');
   });
+
+  it('unterstützt OpenRouter Auto Router ohne temperature, mit Array-Content und Routed-Model-Anzeige', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          createOpenRouterModelsPayload([
+            { id: 'google/gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
+            { id: 'openrouter/auto', name: 'Auto Router' },
+          ]),
+        ),
+      )
+      .mockResolvedValueOnce(
+        createJsonResponse({
+          model: 'google/gemini-2.5-flash',
+          choices: [
+            {
+              message: {
+                content: [
+                  { type: 'text', text: 'Erster Abschnitt. ' },
+                  { type: 'text', text: 'Zweiter Abschnitt.' },
+                ],
+              },
+            },
+          ],
+        }),
+      );
+
+    const onModelResolved = vi.fn();
+    const answer = await sendAiChatRequest({
+      settings: createSettings({
+        activeProvider: 'openrouter',
+        openrouter: { apiKey: FAKE_OPENROUTER_KEY, modelId: AUTO_MODEL_ID },
+      }),
+      mode: 'explain',
+      context: BASE_CONTEXT,
+      messages: [{ role: 'user', content: 'Erkläre die Quellenlage.' }],
+      fetchImpl: fetchMock,
+      onModelResolved,
+    });
+
+    expect(answer).toBe('Erster Abschnitt. Zweiter Abschnitt.');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const parsedBody = JSON.parse(
+      String(fetchMock.mock.calls[1]?.[1]?.body),
+    ) as Record<string, unknown>;
+    expect(parsedBody.model).toBe('openrouter/auto');
+    expect('temperature' in parsedBody).toBe(false);
+    expect(onModelResolved).toHaveBeenCalledWith(
+      'Auto Router (google/gemini-2.5-flash)',
+    );
+    expect(getResolvedAutoModel('openrouter', FAKE_OPENROUTER_KEY)).toBe(
+      'openrouter/auto',
+    );
+    expect(answer).not.toContain(FAKE_OPENROUTER_KEY);
+  });
 });
 
 describe('sendAiChatRequest', () => {
@@ -1224,6 +1280,32 @@ describe('AiChatDrawer & CloseWatcher', () => {
     fireEvent.click(screen.getByTestId('ai-chat-backdrop'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('bietet Schnellwechsel-Button im AiChatDrawer wenn nur der andere Provider einen Key hat', () => {
+    const onChangeProvider = vi.fn();
+    const onOpenSettings = vi.fn();
+
+    render(
+      <AiChatDrawer
+        open={true}
+        onClose={vi.fn()}
+        context={BASE_CONTEXT}
+        aiSettings={createSettings({
+          activeProvider: 'gemini',
+          gemini: { apiKey: '', modelId: AUTO_MODEL_ID },
+          openrouter: { apiKey: FAKE_OPENROUTER_KEY, modelId: AUTO_MODEL_ID },
+        })}
+        onChangeProvider={onChangeProvider}
+        onOpenSettings={onOpenSettings}
+      />,
+    );
+
+    expect(screen.getByText('Noch kein API-Key hinterlegt')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Zu OpenRouter wechseln' }),
+    );
+    expect(onChangeProvider).toHaveBeenCalledWith('openrouter');
+  });
 });
 
 describe('AiSettingsPanel', () => {
@@ -1317,6 +1399,61 @@ describe('AiSettingsPanel', () => {
       screen.getByRole('button', { name: 'Löschen bestätigen' }),
     );
     expect(onClearSecrets).toHaveBeenCalledTimes(1);
+  });
+
+  it('aktiviert OpenRouter beim Speichern automatisch wenn Gemini keinen Key hat und bietet „Als aktiv wählen“', () => {
+    const onChangeProvider = vi.fn();
+    const onSaveOpenRouter = vi.fn();
+
+    const { rerender } = render(
+      <AiSettingsPanel
+        settings={createSettings({
+          activeProvider: 'gemini',
+          gemini: { apiKey: '', modelId: AUTO_MODEL_ID },
+          openrouter: { apiKey: '', modelId: AUTO_MODEL_ID },
+        })}
+        onChangeProvider={onChangeProvider}
+        onSaveOpenRouter={onSaveOpenRouter}
+        onSaveGemini={vi.fn()}
+        onClearSecrets={vi.fn()}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText('OpenRouter API-Key'), {
+      target: { value: `  ${FAKE_OPENROUTER_KEY}  ` },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'OpenRouter-Einstellungen speichern' }),
+    );
+
+    expect(onSaveOpenRouter).toHaveBeenCalledWith({
+      apiKey: FAKE_OPENROUTER_KEY,
+      modelId: AUTO_MODEL_ID,
+    });
+    expect(onChangeProvider).toHaveBeenCalledWith('openrouter');
+    expect(
+      screen.getByText(
+        'OpenRouter-Einstellungen gespeichert und als aktiver Anbieter gewählt.',
+      ),
+    ).toBeInTheDocument();
+
+    onChangeProvider.mockClear();
+    rerender(
+      <AiSettingsPanel
+        settings={createSettings({
+          activeProvider: 'gemini',
+          gemini: { apiKey: '', modelId: AUTO_MODEL_ID },
+          openrouter: { apiKey: FAKE_OPENROUTER_KEY, modelId: AUTO_MODEL_ID },
+        })}
+        onChangeProvider={onChangeProvider}
+        onSaveOpenRouter={onSaveOpenRouter}
+        onSaveGemini={vi.fn()}
+        onClearSecrets={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Als aktiv wählen' }));
+    expect(onChangeProvider).toHaveBeenCalledWith('openrouter');
   });
 });
 
@@ -1416,5 +1553,32 @@ describe('AiHubView', () => {
       screen.getByRole('button', { name: 'Zu den KI-Einstellungen' }),
     );
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('bietet „Zu OpenRouter wechseln“ in AiHubView wenn nur OpenRouter einen Key besitzt', () => {
+    const onOpenSettings = vi.fn();
+    const onChangeProvider = vi.fn();
+    render(
+      <AiHubView
+        lessons={sampleLessons}
+        epochs={sampleEpochs}
+        aiSettings={createSettings({
+          activeProvider: 'gemini',
+          gemini: { apiKey: '', modelId: AUTO_MODEL_ID },
+          openrouter: { apiKey: FAKE_OPENROUTER_KEY, modelId: AUTO_MODEL_ID },
+        })}
+        onOpenSettings={onOpenSettings}
+        onChangeProvider={onChangeProvider}
+      />,
+    );
+
+    expect(screen.getByText('Noch kein API-Key hinterlegt')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Zu den KI-Einstellungen' }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Zu OpenRouter wechseln' }),
+    );
+    expect(onChangeProvider).toHaveBeenCalledWith('openrouter');
   });
 });

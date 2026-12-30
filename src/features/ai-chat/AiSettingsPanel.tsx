@@ -101,20 +101,20 @@ interface ProviderCardProps {
   customModelInputId: string;
   customPlaceholder: string;
   saveButtonLabel: string;
-  savedSuccessText: string;
   isActive: boolean;
   savedHasKey: boolean;
   apiKey: string;
   modelId: string;
   useCustomMode: boolean;
   showKey: boolean;
-  savedNotice: boolean;
+  savedNotice: string | null;
   loadState: ModelLoadState;
   onApiKeyChange: (nextValue: string) => void;
   onToggleShowKey: () => void;
   onModelSelectChange: (nextValue: string) => void;
   onCustomModelChange: (nextValue: string) => void;
   onLoadModels: () => void;
+  onActivateThisProvider: () => void;
   onSwitchToOtherProvider: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }
@@ -128,7 +128,6 @@ function ProviderConfigCard({
   customModelInputId,
   customPlaceholder,
   saveButtonLabel,
-  savedSuccessText,
   isActive,
   savedHasKey,
   apiKey,
@@ -142,6 +141,7 @@ function ProviderConfigCard({
   onModelSelectChange,
   onCustomModelChange,
   onLoadModels,
+  onActivateThisProvider,
   onSwitchToOtherProvider,
   onSubmit,
 }: ProviderCardProps) {
@@ -167,9 +167,17 @@ function ProviderConfigCard({
         <h3 className="font-serif text-lg font-semibold text-ink">{title}</h3>
         <div className="flex flex-wrap items-center gap-1.5">
           {isActive ? (
-            <span className="rounded-full border border-bronze/30 bg-surface px-2.5 py-0.5 text-[11px] font-medium text-bronze">
+            <span className="rounded-full border border-navy bg-navy px-2.5 py-0.5 text-[11px] font-semibold text-gold-bright">
               Aktiv
             </span>
+          ) : savedHasKey ? (
+            <button
+              type="button"
+              onClick={onActivateThisProvider}
+              className="rounded-full border border-bronze/40 bg-gold-soft/70 px-2.5 py-0.5 text-[11px] font-semibold text-ink transition-colors hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              Als aktiv wählen
+            </button>
           ) : null}
           <span className="rounded-full border border-hairline bg-surface px-2.5 py-0.5 text-[11px] text-ink-muted">
             {savedHasKey ? 'Key hinterlegt' : 'Kein Key'}
@@ -344,7 +352,7 @@ function ProviderConfigCard({
 
       {savedNotice ? (
         <p role="status" className="text-sm text-bronze">
-          {savedSuccessText}
+          {savedNotice}
         </p>
       ) : null}
     </form>
@@ -363,7 +371,9 @@ export function AiSettingsPanel({
   const [geminiModelId, setGeminiModelId] = useState(settings.gemini.modelId);
   const [geminiUseCustom, setGeminiUseCustom] = useState(false);
   const [showGeminiKey, setShowGeminiKey] = useState(false);
-  const [geminiSavedNotice, setGeminiSavedNotice] = useState(false);
+  const [geminiSavedNotice, setGeminiSavedNotice] = useState<string | null>(
+    null,
+  );
   const [geminiLoadState, setGeminiLoadState] = useState<ModelLoadState>(
     createInitialModelLoadState,
   );
@@ -376,7 +386,9 @@ export function AiSettingsPanel({
   );
   const [openRouterUseCustom, setOpenRouterUseCustom] = useState(false);
   const [showOpenRouterKey, setShowOpenRouterKey] = useState(false);
-  const [openRouterSavedNotice, setOpenRouterSavedNotice] = useState(false);
+  const [openRouterSavedNotice, setOpenRouterSavedNotice] = useState<
+    string | null
+  >(null);
   const [openRouterLoadState, setOpenRouterLoadState] =
     useState<ModelLoadState>(createInitialModelLoadState);
 
@@ -503,10 +515,22 @@ export function AiSettingsPanel({
         geminiModelId,
       ),
     };
+    const otherSavedKey = settings.openrouter.apiKey.trim();
+    const shouldActivate =
+      nextConfig.apiKey.length > 0 &&
+      otherSavedKey.length === 0 &&
+      settings.activeProvider !== 'gemini';
     onSaveGemini(nextConfig);
+    if (shouldActivate) {
+      onChangeProvider('gemini');
+    }
     setGeminiApiKey(nextConfig.apiKey);
     setGeminiModelId(nextConfig.modelId);
-    setGeminiSavedNotice(true);
+    setGeminiSavedNotice(
+      shouldActivate
+        ? 'Google-Gemini-Einstellungen gespeichert und als aktiver Anbieter gewählt.'
+        : 'Google-Gemini-Einstellungen gespeichert.',
+    );
     setClearedNotice(false);
   };
 
@@ -521,10 +545,22 @@ export function AiSettingsPanel({
         openRouterModelId,
       ),
     };
+    const otherSavedKey = settings.gemini.apiKey.trim();
+    const shouldActivate =
+      nextConfig.apiKey.length > 0 &&
+      otherSavedKey.length === 0 &&
+      settings.activeProvider !== 'openrouter';
     onSaveOpenRouter(nextConfig);
+    if (shouldActivate) {
+      onChangeProvider('openrouter');
+    }
     setOpenRouterApiKey(nextConfig.apiKey);
     setOpenRouterModelId(nextConfig.modelId);
-    setOpenRouterSavedNotice(true);
+    setOpenRouterSavedNotice(
+      shouldActivate
+        ? 'OpenRouter-Einstellungen gespeichert und als aktiver Anbieter gewählt.'
+        : 'OpenRouter-Einstellungen gespeichert.',
+    );
     setClearedNotice(false);
   };
 
@@ -534,8 +570,8 @@ export function AiSettingsPanel({
     setOpenRouterApiKey('');
     setGeminiLoadState(createInitialModelLoadState());
     setOpenRouterLoadState(createInitialModelLoadState());
-    setGeminiSavedNotice(false);
-    setOpenRouterSavedNotice(false);
+    setGeminiSavedNotice(null);
+    setOpenRouterSavedNotice(null);
     setIsConfirmingClear(false);
     setClearedNotice(true);
     autoLoadedRef.current = { gemini: false, openrouter: false };
@@ -543,6 +579,16 @@ export function AiSettingsPanel({
 
   const geminiHasKey = settings.gemini.apiKey.trim().length > 0;
   const openRouterHasKey = settings.openrouter.apiKey.trim().length > 0;
+  const activeLabel =
+    settings.activeProvider === 'gemini' ? 'Google Gemini API' : 'OpenRouter';
+  const activeHasKey =
+    settings.activeProvider === 'gemini' ? geminiHasKey : openRouterHasKey;
+  const otherProvider: AiProvider =
+    settings.activeProvider === 'gemini' ? 'openrouter' : 'gemini';
+  const otherLabel =
+    otherProvider === 'gemini' ? 'Google Gemini API' : 'OpenRouter';
+  const otherHasKey =
+    otherProvider === 'gemini' ? geminiHasKey : openRouterHasKey;
 
   return (
     <section
@@ -591,13 +637,22 @@ export function AiSettingsPanel({
             aria-pressed={settings.activeProvider === 'gemini'}
             onClick={() => onChangeProvider('gemini')}
             className={[
-              'flex min-h-12 w-full items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze',
+              'flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
               settings.activeProvider === 'gemini'
-                ? 'border-bronze bg-stone-subtle text-ink'
+                ? 'border-navy bg-navy text-gold-bright shadow-xs'
                 : 'border-hairline bg-paper text-ink-muted hover:text-ink',
             ].join(' ')}
           >
+            <span
+              aria-hidden="true"
+              className={[
+                'h-2 w-2 shrink-0 rounded-full',
+                settings.activeProvider === 'gemini'
+                  ? 'bg-gold-bright'
+                  : 'bg-hairline',
+              ].join(' ')}
+            />
             Google Gemini API
           </button>
           <button
@@ -605,15 +660,45 @@ export function AiSettingsPanel({
             aria-pressed={settings.activeProvider === 'openrouter'}
             onClick={() => onChangeProvider('openrouter')}
             className={[
-              'flex min-h-12 w-full items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze',
+              'flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
               settings.activeProvider === 'openrouter'
-                ? 'border-bronze bg-stone-subtle text-ink'
+                ? 'border-navy bg-navy text-gold-bright shadow-xs'
                 : 'border-hairline bg-paper text-ink-muted hover:text-ink',
             ].join(' ')}
           >
+            <span
+              aria-hidden="true"
+              className={[
+                'h-2 w-2 shrink-0 rounded-full',
+                settings.activeProvider === 'openrouter'
+                  ? 'bg-gold-bright'
+                  : 'bg-hairline',
+              ].join(' ')}
+            />
             OpenRouter
           </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-paper px-3.5 py-2.5 text-xs">
+          <p className="min-w-0 text-ink-muted">
+            Aktiv:{' '}
+            <span className="font-semibold text-ink">{activeLabel}</span> ·{' '}
+            {activeHasKey ? (
+              <span className="font-medium text-bronze">Key hinterlegt</span>
+            ) : (
+              <span className="font-medium text-[#8c2d23]">Kein Key</span>
+            )}
+          </p>
+          {!activeHasKey && otherHasKey ? (
+            <button
+              type="button"
+              onClick={() => onChangeProvider(otherProvider)}
+              className="inline-flex min-h-10 items-center rounded-lg border border-navy/25 bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-gold/60 hover:bg-gold-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              Zu {otherLabel} wechseln
+            </button>
+          ) : null}
         </div>
       </fieldset>
 
@@ -626,7 +711,6 @@ export function AiSettingsPanel({
         customModelInputId="ai-gemini-model"
         customPlaceholder="z. B. gemini-2.5-flash"
         saveButtonLabel="Gemini-Einstellungen speichern"
-        savedSuccessText="Google-Gemini-Einstellungen gespeichert."
         isActive={settings.activeProvider === 'gemini'}
         savedHasKey={geminiHasKey}
         apiKey={geminiApiKey}
@@ -637,7 +721,7 @@ export function AiSettingsPanel({
         loadState={geminiLoadState}
         onApiKeyChange={(nextValue) => {
           setGeminiApiKey(nextValue);
-          setGeminiSavedNotice(false);
+          setGeminiSavedNotice(null);
         }}
         onToggleShowKey={() => setShowGeminiKey((prev) => !prev)}
         onModelSelectChange={(nextValue) => {
@@ -648,16 +732,17 @@ export function AiSettingsPanel({
             setGeminiUseCustom(false);
             setGeminiModelId(nextValue);
           }
-          setGeminiSavedNotice(false);
+          setGeminiSavedNotice(null);
         }}
         onCustomModelChange={(nextValue) => {
           setGeminiUseCustom(true);
           setGeminiModelId(nextValue);
-          setGeminiSavedNotice(false);
+          setGeminiSavedNotice(null);
         }}
         onLoadModels={() => {
           void loadModelsForProvider('gemini', geminiApiKey, false);
         }}
+        onActivateThisProvider={() => onChangeProvider('gemini')}
         onSwitchToOtherProvider={() => onChangeProvider('openrouter')}
         onSubmit={handleGeminiSubmit}
       />
@@ -671,7 +756,6 @@ export function AiSettingsPanel({
         customModelInputId="ai-openrouter-model"
         customPlaceholder="z. B. google/gemini-2.5-flash"
         saveButtonLabel="OpenRouter-Einstellungen speichern"
-        savedSuccessText="OpenRouter-Einstellungen gespeichert."
         isActive={settings.activeProvider === 'openrouter'}
         savedHasKey={openRouterHasKey}
         apiKey={openRouterApiKey}
@@ -682,7 +766,7 @@ export function AiSettingsPanel({
         loadState={openRouterLoadState}
         onApiKeyChange={(nextValue) => {
           setOpenRouterApiKey(nextValue);
-          setOpenRouterSavedNotice(false);
+          setOpenRouterSavedNotice(null);
         }}
         onToggleShowKey={() => setShowOpenRouterKey((prev) => !prev)}
         onModelSelectChange={(nextValue) => {
@@ -693,16 +777,17 @@ export function AiSettingsPanel({
             setOpenRouterUseCustom(false);
             setOpenRouterModelId(nextValue);
           }
-          setOpenRouterSavedNotice(false);
+          setOpenRouterSavedNotice(null);
         }}
         onCustomModelChange={(nextValue) => {
           setOpenRouterUseCustom(true);
           setOpenRouterModelId(nextValue);
-          setOpenRouterSavedNotice(false);
+          setOpenRouterSavedNotice(null);
         }}
         onLoadModels={() => {
           void loadModelsForProvider('openrouter', openRouterApiKey, false);
         }}
+        onActivateThisProvider={() => onChangeProvider('openrouter')}
         onSwitchToOtherProvider={() => onChangeProvider('gemini')}
         onSubmit={handleOpenRouterSubmit}
       />

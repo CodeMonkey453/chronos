@@ -134,6 +134,36 @@ describe('chronosStorage', () => {
     expect(afterClear.gemini.apiKey).toBe('');
   });
 
+  it('aktiviert automatisch den einzigen Provider mit gespeichertem API-Key', () => {
+    // AI_PROVIDER nicht gesetzt, nur OpenRouter-Key vorhanden
+    const storageOnlyOr = createMemoryStorage();
+    saveOpenRouterConfig(
+      { apiKey: 'sk-or-only-123', modelId: 'openrouter/auto' },
+      storageOnlyOr,
+    );
+    expect(loadAiSettings(storageOnlyOr).activeProvider).toBe('openrouter');
+
+    // AI_PROVIDER ist gemini (leer), aber OpenRouter hat einen Key
+    const storageStaleGemini = createMemoryStorage();
+    saveAiProvider('gemini', storageStaleGemini);
+    saveGeminiConfig({ apiKey: '   ', modelId: 'auto' }, storageStaleGemini);
+    saveOpenRouterConfig(
+      { apiKey: 'sk-or-only-456', modelId: 'openrouter/auto' },
+      storageStaleGemini,
+    );
+    expect(loadAiSettings(storageStaleGemini).activeProvider).toBe('openrouter');
+
+    // Symmetrisch: AI_PROVIDER ist openrouter (leer), aber Gemini hat einen Key
+    const storageStaleOr = createMemoryStorage();
+    saveAiProvider('openrouter', storageStaleOr);
+    saveOpenRouterConfig({ apiKey: '', modelId: 'auto' }, storageStaleOr);
+    saveGeminiConfig(
+      { apiKey: 'AIza-only-789', modelId: 'auto' },
+      storageStaleOr,
+    );
+    expect(loadAiSettings(storageStaleOr).activeProvider).toBe('gemini');
+  });
+
   it('exportiert niemals API-Keys und verwirft fremde Felder beim Import', () => {
     const profile = createDefaultProfile({
       id: 'prof_export',
