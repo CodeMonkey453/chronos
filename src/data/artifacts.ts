@@ -464,6 +464,55 @@ export const ARTIFACTS: readonly Artifact[] = [
     ],
   },
   {
+    id: 'art-pest-chronik-tournai',
+    title: 'Pest-Miniatur aus Tournai (Gilles li Muisis)',
+    subtitle: 'Zeitgenössische Buchmalerei der Bestattungen von 1349',
+    epochId: 'mittelalter',
+    civilizationId: 'spaetmittelalter_europa',
+    lessonId: 'pest-spaetmittelalter',
+    dateLabel: 'ca. 1353 n. Chr.',
+    year: 1353,
+    material: 'Deckfarben und Blattgold auf Pergament',
+    catalogRef: 'KBR Brüssel, MS 13076–13077, fol. 24v',
+    origin: 'Abtei St. Martin in Tournai (heute Belgien)',
+    imageSrc: 'images/pest-tournai-1353.webp',
+    imageAlt:
+      'Goldgrund-Miniatur von Pierart dou Tielt (1353): Einwohner von Tournai tragen Holzsärge und heben Gräber für Pestopfer aus',
+    imageAttribution: {
+      credit: 'Pierart dou Tielt (1353, KBR MS 13076–13077)',
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Doutielt3.jpg',
+    },
+    description:
+      'Die von Pierart dou Tielt gemalte Chronikszene zeigt Bürger in Tournai, die dicht gedrängt einfache Holzsärge herbeitragen und in ausgehobene Gräber absenken. Sie entstand nur wenige Jahre nach der ersten großen Welle.',
+    historicalSignificance:
+      'Als eines der wenigen erhaltenen zeitgenössischen Bilder aus den 1350er Jahren belegt die Miniatur unmittelbar das Ausmaß des Massensterbens — ganz ohne die erst 300 Jahre später auftauchende Schnabelmaske.',
+    uncertainty: {
+      summary: 'Die Zahl der dargestellten Särge ist symbolisch, nicht statistisch.',
+      details:
+        'Wie mittelalterliche Chroniken generell verdichtet auch die Bildkomposition die Katastrophe visuell; exakte Todeszahlen einzelner Städte wie Tournai lassen sich aus der Miniatur allein nicht ableiten.',
+      sourceIds: ['src-art-pest-bocc', 'src-art-pest-vasold'],
+    },
+    sources: [
+      {
+        id: 'src-art-pest-bocc',
+        author: 'Giovanni Boccaccio',
+        title: 'Il Decamerone (Einleitung)',
+        passage: 'Vergleichsbericht zur Pest in Florenz 1348',
+        yearOrPeriod: 'ca. 1349–1353',
+        note: 'Zeitgenössischer literarischer Bericht zur Überlastung der Bestattungspraxis.',
+      },
+      {
+        id: 'src-art-pest-vasold',
+        author: 'Manfred Vasold / bpb',
+        title: 'Die Pest — Ausbreitung, Opferzahlen und Folgen',
+        passage: 'Quellenkritik zum „Schwarzen Tod“',
+        yearOrPeriod: 'aktuelle Darstellung',
+        note: 'Einordnung zeitgenössischer Chronikbilder gegenüber späteren Motiven.',
+      },
+    ],
+  },
+  {
     id: 'art-gutenberg-bibel',
     audioSrc: 'audio/artifact-gutenberg-bibel.mp3',
     title: 'Gutenberg-Bibel (42-zeilig)',
@@ -614,6 +663,55 @@ export const ARTIFACTS: readonly Artifact[] = [
     ],
   },
   {
+    id: 'art-waldseemueller-1507',
+    title: 'Waldseemüller-Weltkarte („Universalis Cosmographia“)',
+    subtitle: 'Zwölfblättriger Holzschnitt mit der ersten Nennung von „America“',
+    epochId: 'fruehe_neuzeit',
+    civilizationId: 'europaeische_expansion',
+    lessonId: 'kolumbus-amerikas-1492',
+    dateLabel: '1507 n. Chr.',
+    year: 1507,
+    material: 'Holzschnitt auf 12 Papierblättern (ca. 1,3 × 2,4 m)',
+    catalogRef: 'Library of Congress, Washington D. C.',
+    origin: 'Saint-Dié (Lothringen), Werkstatt Waldseemüller & Ringmann',
+    imageSrc: 'images/kolumbus-waldseemueller-1507.webp',
+    imageAlt:
+      'Zwölfblättrige Holzschnitt-Weltkarte von 1507 mit den Porträts von Ptolemäus und Amerigo Vespucci oben sowie den Kontinenten Europa, Afrika, Asien und Amerika',
+    imageAttribution: {
+      credit: 'Martin Waldseemüller (1507)',
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Waldseemuller_map,_complete.jpg',
+    },
+    description:
+      'Die monumentale Karte aus zwölf einzelnen Blättern verbindet antike Ptolemäus-Geografie mit neuen Seefahrerberichten und zeigt Amerika bereits getrennt von Asien durch einen großen Ozean.',
+    historicalSignificance:
+      'In diesem einzigen erhaltenen Exemplar erscheint der Name „America“ erstmals auf einer gedruckten Weltkarte — als Hommage an den Seefahrer Amerigo Vespucci.',
+    uncertainty: {
+      summary: 'Woher Waldseemüller bereits 1507 einen Westozean (Pazifik) kannte, ist offen.',
+      details:
+        'Sechs Jahre bevor Vasco Núñez de Balboa 1513 von Panama aus den Pazifik erblickte, zeichnete die Karte bereits ein großes Meer westlich Amerikas — ob aus erschlossenen Reiseberichten, Zufall oder Vermutung, diskutiert die Forschung weiter.',
+      sourceIds: ['src-art-wald-1507', 'src-art-wald-bpb'],
+    },
+    sources: [
+      {
+        id: 'src-art-wald-1507',
+        author: 'Martin Waldseemüller & Matthias Ringmann',
+        title: 'Universalis Cosmographia & Cosmographiae Introductio',
+        passage: 'Saint-Dié, Druck von 1507',
+        yearOrPeriod: '1507',
+        note: 'Einzig erhaltenes Original heute in der Library of Congress.',
+      },
+      {
+        id: 'src-art-wald-bpb',
+        author: 'Bundeszentrale für politische Bildung (bpb)',
+        title: '1492 und die Entstehung des Namens „America“',
+        passage: 'Kritische Einordnung von Kolumbus und Vespucci',
+        yearOrPeriod: 'aktuelle Darstellung',
+        note: 'Erläutert den europäischen Druck- und Wissenshintergrund der Karte.',
+      },
+    ],
+  },
+  {
     id: 'art-stephenson-rocket',
     audioSrc: 'audio/artifact-stephenson-rocket.mp3',
     title: 'Stephensons „Rocket“',
@@ -659,6 +757,56 @@ export const ARTIFACTS: readonly Artifact[] = [
         passage: 'Rainhill-Konstruktion und spätere Umbauten der „Rocket“',
         yearOrPeriod: '1960',
         note: 'Standardwerk zur frühen Eisenbahntechnikgeschichte.',
+      },
+    ],
+  },
+  {
+    id: 'art-menschenrechte-1789',
+    title: 'Gemäldetafel der Menschen- und Bürgerrechte',
+    subtitle: 'Allegorische Darstellung der Déclaration vom 26. August 1789',
+    epochId: 'jh19',
+    civilizationId: 'revolution_aufklaerung',
+    lessonId: 'aufklaerung-franzoesische-revolution',
+    dateLabel: '1789',
+    year: 1789,
+    material: 'Öl auf Holz',
+    catalogRef: 'Musée Carnavalet, Paris (Inv. P 206)',
+    origin: 'Paris, Frankreich',
+    imageSrc: 'images/menschenrechte-1789.webp',
+    imageAlt:
+      'Gemälde zweier dunkler Gesetzestafeln mit goldener Schrift der Erklärung der Menschen- und Bürgerrechte (1789), gerahmt von zwei Frauengestalten und dem Auge der Vorsehung',
+    imageAttribution: {
+      credit: 'Zugeschr. Jean-Jacques-François Le Barbier (1789)',
+      license: 'Public domain',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Declaration_of_the_Rights_of_Man_and_of_the_Citizen_in_1789.jpg',
+    },
+    description:
+      'Die gemalte Tafel ordnet die 17 Artikel und die Präambel der französischen Menschen- und Bürgerrechtserklärung in zwei Spalten wie antike Gesetzestafeln an; links zerbricht eine Frauengestalt die Fesseln.',
+    historicalSignificance:
+      'Das Bild machte ein politisches Grundsatzdokument zur ikonenhaften Sehhilfe für Freiheit, Rechtsgleichheit und Gewaltenteilung weit über Frankreich hinaus.',
+    uncertainty: {
+      summary: 'Die Urheberschaft ist nicht restlos gesichert, und Frauen blieben 1789 ausgeschlossen.',
+      details:
+        'Das Werk im Musée Carnavalet wird traditionell Jean-Jacques-François Le Barbier zugeschrieben, trägt aber keine unzweifelhafte Signatur. Inhaltlich schloss die Erklärung trotz universaler Rhetorik Frauen und versklavte Menschen von politischen Rechten aus.',
+      sourceIds: ['src-art-mr-ddhc', 'src-art-mr-gouges'],
+    },
+    sources: [
+      {
+        id: 'src-art-mr-ddhc',
+        author: 'Französische Nationalversammlung',
+        title: "Déclaration des droits de l'homme et du citoyen",
+        passage: 'Präambel und Artikel 1–17',
+        yearOrPeriod: '26. August 1789',
+        note: 'Verfassungspolitische Grundlage der Revolution.',
+      },
+      {
+        id: 'src-art-mr-gouges',
+        author: 'Olympe de Gouges',
+        title: 'Déclaration des droits de la femme et de la citoyenne',
+        passage: 'Kritische Gegenschrift',
+        yearOrPeriod: '1791',
+        note: 'Fordert die Ausweitung der Rechte auf Frauen.',
       },
     ],
   },

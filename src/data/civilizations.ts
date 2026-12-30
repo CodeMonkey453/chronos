@@ -108,6 +108,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     lessonIds: ['hochmittelalter-kathedralen'],
   },
   {
+    id: 'spaetmittelalter_europa',
+    epochId: 'mittelalter',
+    themeId: 'mittelalter',
+    name: 'Spätmittelalter und Krisenzeit',
+    subtitle: 'Die Pestwelle 1347–1353 und der Wandel Europas',
+    periodLabel: 'ca. 1300–1500 n. Chr.',
+    region: 'Europa und Mittelmeerraum',
+    summary:
+      'Im 14. Jahrhundert traf der „Schwarze Tod“ eine bereits von Klimaschwankungen und Hungerkrisen belastete Bevölkerung. Neben dramatischen Verlusten und Pogromen veränderten Arbeitskräftemangel, höhere Löhne und verschobene Machtverhältnisse die spätmittelalterliche Gesellschaft.',
+    lessonIds: ['pest-spaetmittelalter'],
+  },
+  {
     id: 'renaissance_buchdruck',
     audioSrc: 'audio/civ-renaissance-buchdruck.mp3',
     epochId: 'fruehe_neuzeit',
@@ -133,6 +145,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     lessonIds: ['reformation-1517'],
   },
   {
+    id: 'europaeische_expansion',
+    epochId: 'fruehe_neuzeit',
+    themeId: 'neuzeit',
+    name: 'Atlantikreisen und Frühe Expansion',
+    subtitle: '1492, Kartenrevolution und „Columbian Exchange“',
+    periodLabel: 'ca. 1492–1600',
+    region: 'Atlantik, Amerikas und Iberische Halbinsel',
+    summary:
+      'Mit den Fahrten über den Atlantik begann eine dauerhafte globale Verflechtung von Pflanzen, Tieren, Menschen und Krankheiten. Für Europa entstanden neue Handels- und Imperienstrukturen, für indigene Gesellschaften Amerikas bedeutete sie Epidemien, Ausbeutung und Unterwerfung.',
+    lessonIds: ['kolumbus-amerikas-1492'],
+  },
+  {
     id: 'industrialisierung_europa',
     audioSrc: 'audio/civ-industrialisierung-europa.mp3',
     epochId: 'jh19',
@@ -144,6 +168,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     summary:
       'Kohleenergie, mechanisierte Produktion und Eisenbahnen verwandelten Wirtschaft, Verkehr und Alltag von Grund auf. Neben steigender Produktivität brachte das schnelle Wachstum der Fabrikstädte harte Arbeitsbedingungen und erste staatliche Schutzgesetze hervor.',
     lessonIds: ['industrielle-revolution'],
+  },
+  {
+    id: 'revolution_aufklaerung',
+    epochId: 'jh19',
+    themeId: 'neuzeit',
+    name: 'Aufklärung und Französische Revolution',
+    subtitle: 'Menschenrechte 1789, Republik und Radikalisierung',
+    periodLabel: '1789–1799',
+    region: 'Frankreich und Europa',
+    summary:
+      'Die Ideen der Aufklärung mündeten 1789 in den Sturz der französischen Ständeordnung und die Erklärung der Menschen- und Bürgerrechte. Zugleich zeigten der Ausschluss von Frauen, Revolutionskriege und die Schreckensherrschaft die tiefen Widersprüche des Umbruchs.',
+    lessonIds: ['aufklaerung-franzoesische-revolution'],
   },
   {
     id: 'europa_1815_1848',
@@ -194,6 +230,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     summary:
       'Nach dem Sturz der Monarchie entstand 1919 eine parlamentarische Demokratie mit Frauenwahlrecht und Grundrechten. Hyperinflation (1923), Weltwirtschaftskrise (ab 1929) und Notverordnungen untergruben jedoch die republikanische Ordnung bis 1933.',
     lessonIds: ['weimarer-republik-krise'],
+  },
+  {
+    id: 'deutschland_kalter_krieg',
+    epochId: 'jh20',
+    themeId: 'moderne',
+    name: 'Geteiltes Deutschland und Berliner Mauer',
+    subtitle: 'Systemkonflikt, Grenzregime und Friedliche Revolution',
+    periodLabel: '1949–1990',
+    region: 'Berlin, DDR und Bundesrepublik',
+    summary:
+      'Im Kalten Krieg wurde das geteilte Berlin zum Brennpunkt zwischen Ost und West. Von der Abriegelung 1961 bis zum friedlichen Fall der Mauer am 9. November 1989 spiegelte die Stadt sowohl diktatorische Grenzsicherung als auch bürgerlichen Protest.',
+    lessonIds: ['kalter-krieg-berliner-mauer'],
   },
   {
     id: 'raumfahrt_kalter_krieg',

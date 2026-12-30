@@ -11,18 +11,22 @@ import { CIVILIZATIONS } from './civilizations.ts';
 import { EPOCHS } from './epochs.ts';
 import { AEGYPTEN_PYRAMIDEN_LESSON } from './lessons/aegyptenPyramiden.ts';
 import { ATHEN_DEMOKRATIE_LESSON } from './lessons/athenDemokratie.ts';
+import { AUFKLAERUNG_FRANZOESISCHE_REVOLUTION_LESSON } from './lessons/aufklaerungFranzoesischeRevolution.ts';
 import { CAESAR_RUBIKON_LESSON } from './lessons/caesarRubikon.ts';
 import { ERSTER_WELTKRIEG_LESSON } from './lessons/ersterWeltkrieg.ts';
 import { GOEBEKLI_TEPE_LESSON } from './lessons/goebekliTepe.ts';
 import { GUTENBERG_BUCHDRUCK_LESSON } from './lessons/gutenbergBuchdruck.ts';
 import { HOCHMITTELALTER_KATHEDRALEN_LESSON } from './lessons/hochmittelalterKathedralen.ts';
 import { INDUSTRIELLE_REVOLUTION_LESSON } from './lessons/industrielleRevolution.ts';
+import { KALTER_KRIEG_BERLINER_MAUER_LESSON } from './lessons/kalterKriegBerlinerMauer.ts';
 import { KARL_DER_GROSSE_LESSON } from './lessons/karlDerGrosse.ts';
 import { KOLONIALISMUS_BERLINER_KONFERENZ_LESSON } from './lessons/kolonialismusBerlinerKonferenz.ts';
+import { KOLUMBUS_AMERIKAS_1492_LESSON } from './lessons/kolumbusAmerikas1492.ts';
 import { LASCAUX_HOEHLENKUNST_LESSON } from './lessons/lascauxHoehlenkunst.ts';
 import { LEONARDO_RENAISSANCE_LESSON } from './lessons/leonardoRenaissance.ts';
 import { MONDLANDUNG_1969_LESSON } from './lessons/mondlandung1969.ts';
 import { NEOLITHISCHE_REVOLUTION_LESSON } from './lessons/neolithischeRevolution.ts';
+import { PEST_SPAETMITTELALTER_LESSON } from './lessons/pestSpaetmittelalter.ts';
 import { POMPEJI_VESUV_LESSON } from './lessons/pompejiVesuv.ts';
 import { REFORMATION_1517_LESSON } from './lessons/reformation1517.ts';
 import { WEIMARER_REPUBLIK_KRISE_LESSON } from './lessons/weimarerRepublikKrise.ts';
@@ -42,15 +46,19 @@ export const LESSONS: readonly Lesson[] = [
   KARL_DER_GROSSE_LESSON,
   WIKINGER_SEEFAHRT_LESSON,
   HOCHMITTELALTER_KATHEDRALEN_LESSON,
+  PEST_SPAETMITTELALTER_LESSON,
   GUTENBERG_BUCHDRUCK_LESSON,
   LEONARDO_RENAISSANCE_LESSON,
   REFORMATION_1517_LESSON,
+  KOLUMBUS_AMERIKAS_1492_LESSON,
   INDUSTRIELLE_REVOLUTION_LESSON,
+  AUFKLAERUNG_FRANZOESISCHE_REVOLUTION_LESSON,
   WIENER_KONGRESS_1848_LESSON,
   KOLONIALISMUS_BERLINER_KONFERENZ_LESSON,
   ERSTER_WELTKRIEG_LESSON,
   WEIMARER_REPUBLIK_KRISE_LESSON,
   MONDLANDUNG_1969_LESSON,
+  KALTER_KRIEG_BERLINER_MAUER_LESSON,
 ];
 
 export function getEpochById(id: EpochId): Epoch | undefined {

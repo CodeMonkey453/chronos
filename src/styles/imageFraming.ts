@@ -95,6 +95,16 @@ const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
   'koloniales-afrika-1913.webp': CONTAIN_PARCHMENT_SPEC,
   'weimar-banknote-1923.webp': CONTAIN_PARCHMENT_SPEC,
   'weimar-waermehalle-1930.webp': COVER_TOP_SPEC,
+
+  // Batch 2 (Chronos 2.0): Pest, Kolumbus, Franz. Revolution, Berliner Mauer
+  'pest-tournai-1353.webp': COVER_SPEC,
+  'pest-arzt-1656.webp': CONTAIN_PARCHMENT_SPEC,
+  'kolumbus-waldseemueller-1507.webp': CONTAIN_PARCHMENT_SPEC,
+  'kolumbus-brief-1493.webp': CONTAIN_PARCHMENT_SPEC,
+  'bastille-sturm-1789.webp': COVER_SPEC,
+  'menschenrechte-1789.webp': CONTAIN_DARK_SPEC,
+  'berliner-mauer-bau-1961.webp': COVER_SPEC,
+  'berliner-mauer-fall-1989.webp': COVER_TOP_SPEC,
 };
 
 function extractFilename(imageSrc: string): string {

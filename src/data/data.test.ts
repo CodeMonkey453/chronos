@@ -146,7 +146,7 @@ function assertValidAttribution(attribution: ImageAttribution | undefined): void
   expect(attribution?.sourceUrl).toMatch(/^https:\/\//);
 }
 
-describe('src/data — Chronos 2.0 Epochen, Völker, 19 Lektionen, 15 Artefakte & Bilder', () => {
+describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte & Bilder', () => {
   it('enthält alle 6 Epochen in chronologischer Ordnung ohne Jahr 0', () => {
     expect(EPOCHS).toHaveLength(6);
     expect(EPOCHS.map((epoch) => epoch.id)).toEqual(ALL_EPOCH_IDS);
@@ -169,8 +169,8 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 19 Lektionen, 15 Artefakte 
     }
   });
 
-  it('enthält 16 Völker über alle 6 Epochen mit konsistenten Lektionsverknüpfungen', () => {
-    expect(CIVILIZATIONS).toHaveLength(16);
+  it('enthält 20 Völker über alle 6 Epochen mit konsistenten Lektionsverknüpfungen', () => {
+    expect(CIVILIZATIONS).toHaveLength(20);
     const seenCivIds = new Set<string>();
     const coveredEpochs = new Set<EpochId>();
 
@@ -195,7 +195,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 19 Lektionen, 15 Artefakte 
 
   it('deckt alle 6 Epochen, alle 5 Themes, >= 12 Lektionen, >= 100 Fragen und >= 20 Bildfragen ab', () => {
     expect(LESSONS.length).toBeGreaterThanOrEqual(12);
-    expect(LESSONS).toHaveLength(19);
+    expect(LESSONS).toHaveLength(23);
 
     const epochsSeen = new Set<EpochId>();
     const themesSeen = new Set<ThemeId>();
@@ -419,19 +419,19 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 19 Lektionen, 15 Artefakte 
     }
 
     const allQuestions = getAllQuestions().map((entry) => entry.question);
-    expect(allQuestions.filter((q) => q.type === 'cloze_chips')).toHaveLength(9);
-    expect(allQuestions.filter((q) => q.type === 'two_bucket_sort')).toHaveLength(9);
-    expect(allQuestions.filter((q) => q.type === 'pair_matching')).toHaveLength(9);
+    expect(allQuestions.filter((q) => q.type === 'cloze_chips')).toHaveLength(13);
+    expect(allQuestions.filter((q) => q.type === 'two_bucket_sort')).toHaveLength(13);
+    expect(allQuestions.filter((q) => q.type === 'pair_matching')).toHaveLength(13);
 
     expect([...epochsSeen].sort()).toEqual([...ALL_EPOCH_IDS].sort());
     expect([...themesSeen].sort()).toEqual([...ALL_THEME_IDS].sort());
     expect(totalQuestions).toBeGreaterThanOrEqual(100);
-    expect(totalQuestions).toBe(157);
-    expect(totalImageChoice).toBe(34);
+    expect(totalQuestions).toBe(193);
+    expect(totalImageChoice).toBe(38);
     expect(factCount).toBeGreaterThanOrEqual(5);
     expect(mythCount).toBeGreaterThanOrEqual(5);
-    expect(factCount).toBe(9);
-    expect(mythCount).toBe(10);
+    expect(factCount).toBe(11);
+    expect(mythCount).toBe(12);
   });
 
   it('verteilt korrekte Antwortpositionen nach deterministischem Mischen ausgewogen (<= 40 %)', () => {
@@ -451,7 +451,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 19 Lektionen, 15 Artefakte 
       total += 1;
     }
 
-    expect(total).toBe(54);
+    expect(total).toBe(62);
     expect(counts.size).toBeGreaterThanOrEqual(3);
     for (const [position, count] of counts.entries()) {
       const ratio = count / total;
@@ -581,8 +581,8 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 19 Lektionen, 15 Artefakte 
     expect(uncertaintyText).toContain('4.500');
   });
 
-  it('validiert alle 15 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
-    expect(ARTIFACTS).toHaveLength(15);
+  it('validiert alle 18 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
+    expect(ARTIFACTS).toHaveLength(18);
     const coveredEpochs = new Set<EpochId>();
 
     for (const artifact of ARTIFACTS) {
@@ -649,7 +649,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 19 Lektionen, 15 Artefakte 
     ).toBe(true);
   });
 
-  it('liefert konsistente Helper-Ergebnisse und sammelt alle 38 Bildnachweise ohne Duplikate', () => {
+  it('liefert konsistente Helper-Ergebnisse und sammelt alle 46 Bildnachweise ohne Duplikate', () => {
     expect(getEpochById('antike')?.name).toBe('Antike');
     expect(getCivilizationById('rom_republik')?.name).toBe('Römische Republik');
     expect(getCivilizationById('unbekannt')).toBeUndefined();
@@ -666,7 +666,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 19 Lektionen, 15 Artefakte 
     ]);
     expect(getLessonsForCivilization('unbekannt')).toEqual([]);
 
-    expect(getAllQuestions()).toHaveLength(157);
+    expect(getAllQuestions()).toHaveLength(193);
 
     const caesarSlider = getQuestionById('caesar-q-4');
     expect(caesarSlider?.lesson).toBe(CAESAR_RUBIKON_LESSON);
@@ -679,7 +679,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 19 Lektionen, 15 Artefakte 
     expect(getQuestionById('gibt-es-nicht')).toBeUndefined();
 
     const credits = collectImageCredits(LESSONS, ARTIFACTS);
-    expect(credits).toHaveLength(38);
+    expect(credits).toHaveLength(46);
     for (const entry of credits) {
       expect(entry.credit.trim().length).toBeGreaterThan(0);
       expect(entry.license.trim().length).toBeGreaterThan(0);

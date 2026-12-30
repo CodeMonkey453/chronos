@@ -165,10 +165,11 @@ Vom Alten Ägypten über die griechischen Stadtstaaten und hellenistischen Reich
 ## Regie-Prompts für NotebookLM / Gemini Notebook
 
 ### 1. Podcast (Audio Overview)
-- **Format:** `Deep Dive` (ruhiges Wissensgespräch) **oder** `Debate` (Fakt vs. Mythos)
+- **Format:** `Detaillierte Analyse` (`Deep Dive`, ruhiges Wissensgespräch) **oder** `Kurzfassung` (~2–3 Min., falls `Deep Dive` + `Kurz` über ~8–10 Min. liegt)
+- **Länge (verbindlich für Chronos):** **`Kurz`** (in der deutschen NotebookLM-UI gibt es `Kurz` und `Standard` — niemals `Standard`, da 28 Min. zu lang sind!). **Ziel: maximal 5–7 Minuten**, pro Thema genau **1 gesicherter Kernbefund + 1 Mythos bzw. Unsicherheit**, kein Ausufern.
 - **Sprache:** Deutsch
 - **Regie-Prompt:**
-  > Erstelle ein ruhiges, sachliches deutsches Gespräch auf Basis dieser Quellen über vier Schlüsselmomente der Antike: Pyramiden von Gizeh, Demokratie in Athen, Caesar am Rubikon und Pompeji. Kein reißerischer Stil, keine erfundenen Zitate. Arbeite ausdrücklich heraus, was durch Quellen und Archäologie gesichert ist (z. B. Arbeiterstadt in Gizeh, Ostraka in Athen, Plinius-Briefe) und was unsicher oder Mythos bleibt (z. B. Sklaven-Mythos, fehlender Rubikon in Caesars Bellum Civile, Todesdatum in Pompeji). Schließe mit dem Hinweis, dass dies ein KI-generierter Audio-Überblick auf Basis historischer Quellen ist.
+  > Erstelle ein kompaktes, ruhiges, sachliches deutsches Gespräch (maximal 5 bis 7 Minuten!) auf Basis dieser Quellen über vier Schlüsselmomente der Antike: Pyramiden von Gizeh, Demokratie in Athen, Caesar am Rubikon und Pompeji. Kein Ausufern, kein reißerischer Stil, keine erfundenen Zitate. Behandle pro Thema knapp genau 1 gesicherten Kernbefund und 1 Mythos bzw. eine historische Unsicherheit. Schließe mit dem Hinweis, dass dies ein KI-generierter Audio-Überblick auf Basis historischer Quellen ist.
 
 ### 2. Lernvideo (Video Overview)
 - **Format:** `Explainer` (16:9, auf **Deutsch** — *nicht* `Short` oder `Cinematic`, da diese aktuell nur auf Englisch verfügbar sind)
