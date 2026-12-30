@@ -1,0 +1,191 @@
+/**
+ * Historische Epochen-IDs (strikt getrennt von ThemeId).
+ */
+export type EpochId =
+  | 'fruehgeschichte'
+  | 'antike'
+  | 'mittelalter'
+  | 'fruehe_neuzeit'
+  | 'jh19'
+  | 'jh20';
+
+/**
+ * Visuelle Theme-IDs für den gekapselten Lektions-Container (strikt getrennt von EpochId).
+ */
+export type ThemeId =
+  | 'rom'
+  | 'aegypten'
+  | 'mittelalter'
+  | 'neuzeit'
+  | 'moderne';
+
+/**
+ * Historisches Jahr als Ganzzahl ungleich 0.
+ * Negative Werte bedeuten v. Chr. (z. B. -49 = 49 v. Chr.).
+ */
+export type HistoricalYear = number;
+
+/**
+ * Lokales Kalenderdatum im Format YYYY-MM-DD (Gerätezeit).
+ */
+export type LocalDateString = string;
+
+export interface HistoricalUncertainty {
+  summary: string;
+  details?: string;
+  sourceIds?: readonly string[];
+}
+
+export interface SourceReference {
+  id: string;
+  author: string;
+  title: string;
+  passage?: string;
+  yearOrPeriod?: string;
+  note?: string;
+  url?: string;
+}
+
+export interface Epoch {
+  id: EpochId;
+  name: string;
+  shortName: string;
+  periodLabel: string;
+  startYear: HistoricalYear;
+  endYear?: HistoricalYear;
+  summary: string;
+  order: number;
+}
+
+export interface Civilization {
+  id: string;
+  epochId: EpochId;
+  themeId: ThemeId;
+  name: string;
+  subtitle: string;
+  periodLabel: string;
+  region: string;
+  summary: string;
+  lessonIds: readonly string[];
+}
+
+export interface BriefingCard {
+  id: string;
+  title: string;
+  body: string;
+  yearLabel?: string;
+  keyTakeaway?: string;
+  audioSrc?: string;
+  uncertainty?: HistoricalUncertainty;
+  sourceIds: readonly string[];
+}
+
+export interface QuestionBase {
+  id: string;
+  lessonId: string;
+  prompt: string;
+  explanation: string;
+  sourceIds: readonly string[];
+  uncertainty?: HistoricalUncertainty;
+  xpReward: number;
+}
+
+export interface MultipleChoiceOption {
+  id: string;
+  text: string;
+}
+
+export interface MultipleChoiceQuestion extends QuestionBase {
+  type: 'multiple_choice';
+  options: readonly MultipleChoiceOption[];
+  correctOptionId: string;
+}
+
+export interface FactOrMythQuestion extends QuestionBase {
+  type: 'fact_or_myth';
+  statement: string;
+  isFact: boolean;
+}
+
+export interface TimelineOrderItem {
+  id: string;
+  label: string;
+  year: HistoricalYear;
+  yearLabel?: string;
+}
+
+export interface TimelineOrderQuestion extends QuestionBase {
+  type: 'timeline_order';
+  items: readonly TimelineOrderItem[];
+  correctOrderIds: readonly string[];
+}
+
+export interface YearSliderQuestion extends QuestionBase {
+  type: 'year_slider';
+  minYear: HistoricalYear;
+  maxYear: HistoricalYear;
+  correctYear: HistoricalYear;
+  exactTolerance: number;
+  partialTolerance: number;
+  step?: number;
+}
+
+export interface CauseEffectPair {
+  id: string;
+  cause: string;
+  effect: string;
+}
+
+export interface CauseEffectQuestion extends QuestionBase {
+  type: 'cause_effect';
+  pairs: readonly CauseEffectPair[];
+}
+
+export type Question =
+  | MultipleChoiceQuestion
+  | FactOrMythQuestion
+  | TimelineOrderQuestion
+  | YearSliderQuestion
+  | CauseEffectQuestion;
+
+export type QuestionType = Question['type'];
+
+export interface HistoricalFigure {
+  name: string;
+  role: string;
+  eraLabel: string;
+}
+
+export interface Lesson {
+  id: string;
+  civilizationId: string;
+  epochId: EpochId;
+  themeId: ThemeId;
+  orderInCivilization: number;
+  title: string;
+  subtitle: string;
+  periodLabel: string;
+  estimatedMinutes: number;
+  historicalFigure?: HistoricalFigure;
+  briefingCards: readonly BriefingCard[];
+  questions: readonly Question[];
+  sources: readonly SourceReference[];
+}
+
+export interface Artifact {
+  id: string;
+  title: string;
+  subtitle: string;
+  epochId: EpochId;
+  civilizationId?: string;
+  lessonId?: string;
+  dateLabel: string;
+  year?: HistoricalYear;
+  material: string;
+  catalogRef?: string;
+  origin?: string;
+  description: string;
+  historicalSignificance: string;
+  uncertainty?: HistoricalUncertainty;
+  sources: readonly SourceReference[];
+}
