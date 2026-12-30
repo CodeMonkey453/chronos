@@ -19,6 +19,7 @@ import type { AiSettings, Epoch, Lesson } from '../../types/index.ts';
 import { createId } from '../../utils/id.ts';
 import {
   AiClientError,
+  getResolvedAutoModel,
   isAutoModelId,
   sendAiChatRequest,
 } from './aiClient.ts';
@@ -76,7 +77,10 @@ function buildContextFromLesson(lesson: Lesson): AiChatContext {
   };
 }
 
-function getActiveProviderSummary(settings: AiSettings): {
+function getActiveProviderSummary(
+  settings: AiSettings,
+  resolvedAutoModel: string | null,
+): {
   providerLabel: string;
   modelId: string;
   hasKey: boolean;
@@ -85,14 +89,22 @@ function getActiveProviderSummary(settings: AiSettings): {
     const model = settings.openrouter.modelId.trim();
     return {
       providerLabel: 'OpenRouter',
-      modelId: isAutoModelId(model) ? 'Automatisch' : model,
+      modelId: isAutoModelId(model)
+        ? resolvedAutoModel
+          ? `Automatisch (${resolvedAutoModel})`
+          : 'Automatisch'
+        : model,
       hasKey: settings.openrouter.apiKey.trim().length > 0,
     };
   }
   const model = settings.gemini.modelId.trim();
   return {
     providerLabel: 'Google Gemini',
-    modelId: isAutoModelId(model) ? 'Automatisch' : model,
+    modelId: isAutoModelId(model)
+      ? resolvedAutoModel
+        ? `Automatisch (${resolvedAutoModel})`
+        : 'Automatisch'
+      : model,
     hasKey: settings.gemini.apiKey.trim().length > 0,
   };
 }
@@ -119,6 +131,23 @@ export function AiHubView({
     apiDetail?: string;
     showSettingsAction: boolean;
   } | null>(null);
+  const activeKey =
+    aiSettings.activeProvider === 'openrouter'
+      ? aiSettings.openrouter.apiKey
+      : aiSettings.gemini.apiKey;
+  const activeModel =
+    aiSettings.activeProvider === 'openrouter'
+      ? aiSettings.openrouter.modelId
+      : aiSettings.gemini.modelId;
+  const [resolvedAutoModel, setResolvedAutoModel] = useState<string | null>(
+    () => getResolvedAutoModel(aiSettings.activeProvider, activeKey),
+  );
+
+  useEffect(() => {
+    setResolvedAutoModel(
+      getResolvedAutoModel(aiSettings.activeProvider, activeKey),
+    );
+  }, [aiSettings.activeProvider, activeKey, activeModel]);
 
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -152,8 +181,8 @@ export function AiHubView({
   );
 
   const providerSummary = useMemo(
-    () => getActiveProviderSummary(aiSettings),
-    [aiSettings],
+    () => getActiveProviderSummary(aiSettings, resolvedAutoModel),
+    [aiSettings, resolvedAutoModel],
   );
 
   const resetConversation = () => {
@@ -214,6 +243,9 @@ export function AiHubView({
         })),
         fetchImpl,
         signal: controller.signal,
+        onModelResolved: (modelId) => {
+          setResolvedAutoModel(modelId);
+        },
       });
 
       if (controller.signal.aborted) {

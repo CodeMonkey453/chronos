@@ -67,7 +67,7 @@ function ImageChoiceViewInner({
           <img
             src={resolvedSrc}
             alt={question.imageAlt}
-            className="mx-auto max-h-64 w-full rounded-xl object-contain"
+            className="mx-auto max-h-48 w-full rounded-xl object-contain sm:max-h-56 md:max-h-52 lg:max-h-60"
           />
           <span className="absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#0E1525]/85 px-3 py-1 text-[11px] font-semibold text-[#F6F2EA] backdrop-blur-xs">
             <ZoomIn className="h-3.5 w-3.5 text-[#E0BE6F]" aria-hidden="true" />
@@ -92,7 +92,7 @@ function ImageChoiceViewInner({
       </figure>
 
       <div
-        className="space-y-2.5"
+        className="grid grid-cols-1 gap-2.5 md:grid-cols-2"
         role="radiogroup"
         aria-label="Antwortmöglichkeiten"
       >

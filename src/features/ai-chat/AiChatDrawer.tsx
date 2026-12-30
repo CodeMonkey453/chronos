@@ -11,6 +11,7 @@ import type { AiSettings } from '../../types/index.ts';
 import { createId } from '../../utils/id.ts';
 import {
   AiClientError,
+  getResolvedAutoModel,
   isAutoModelId,
   sendAiChatRequest,
 } from './aiClient.ts';
@@ -31,13 +32,26 @@ export interface AiChatDrawerProps {
   fetchImpl?: typeof fetch;
 }
 
-function getActiveProviderSummary(aiSettings: AiSettings): string {
+function getActiveProviderSummary(
+  aiSettings: AiSettings,
+  resolvedAutoModel: string | null,
+): string {
   if (aiSettings.activeProvider === 'openrouter') {
     const model = aiSettings.openrouter.modelId.trim();
-    return `OpenRouter · ${isAutoModelId(model) ? 'Automatisch' : model}`;
+    const label = isAutoModelId(model)
+      ? resolvedAutoModel
+        ? `Automatisch (${resolvedAutoModel})`
+        : 'Automatisch'
+      : model;
+    return `OpenRouter · ${label}`;
   }
   const model = aiSettings.gemini.modelId.trim();
-  return `Google Gemini · ${isAutoModelId(model) ? 'Automatisch' : model}`;
+  const label = isAutoModelId(model)
+    ? resolvedAutoModel
+      ? `Automatisch (${resolvedAutoModel})`
+      : 'Automatisch'
+    : model;
+  return `Google Gemini · ${label}`;
 }
 
 function isAbortException(error: unknown): boolean {
@@ -76,13 +90,33 @@ function AiChatDrawerSheet({
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<AiClientError | null>(null);
+  const activeKey =
+    aiSettings.activeProvider === 'openrouter'
+      ? aiSettings.openrouter.apiKey
+      : aiSettings.gemini.apiKey;
+  const activeModel =
+    aiSettings.activeProvider === 'openrouter'
+      ? aiSettings.openrouter.modelId
+      : aiSettings.gemini.modelId;
+  const [resolvedAutoModel, setResolvedAutoModel] = useState<string | null>(
+    () => getResolvedAutoModel(aiSettings.activeProvider, activeKey),
+  );
+
+  useEffect(() => {
+    setResolvedAutoModel(
+      getResolvedAutoModel(aiSettings.activeProvider, activeKey),
+    );
+  }, [aiSettings.activeProvider, activeKey, activeModel]);
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   const activeMessages = messagesByMode[mode];
   const suggestedPrompts = buildSuggestedPrompts(mode, context);
-  const providerSummary = getActiveProviderSummary(aiSettings);
+  const providerSummary = getActiveProviderSummary(
+    aiSettings,
+    resolvedAutoModel,
+  );
 
   useEffect(() => {
     return () => {
@@ -141,6 +175,9 @@ function AiChatDrawerSheet({
         messages: nextHistory.map(({ role, content }) => ({ role, content })),
         fetchImpl,
         signal: controller.signal,
+        onModelResolved: (modelId) => {
+          setResolvedAutoModel(modelId);
+        },
       });
 
       if (controller.signal.aborted) {
@@ -204,20 +241,20 @@ function AiChatDrawerSheet({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-[1px] md:items-stretch md:justify-end"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
-        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-b-0 border-gold/30 bg-paper text-ink shadow-[0_-12px_40px_rgba(14,21,37,0.3)]"
+        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-b-0 border-gold/30 bg-paper text-ink shadow-[0_-12px_40px_rgba(14,21,37,0.3)] md:h-dvh md:max-h-none md:max-w-md md:rounded-none md:rounded-l-3xl md:border-y-0 md:border-r-0 md:border-l md:shadow-[-12px_0_40px_rgba(14,21,37,0.28)] lg:max-w-lg"
       >
         {/* Griff & Kopfbereich */}
-        <div className="shrink-0 border-b border-gold/25 bg-gradient-to-br from-navy-deep via-navy to-navy-soft px-5 pt-2.5 pb-4 text-paper">
+        <div className="shrink-0 border-b border-gold/25 bg-gradient-to-br from-navy-deep via-navy to-navy-soft px-5 pt-2.5 pb-4 text-paper md:pt-4">
           <div
             aria-hidden="true"
-            className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25"
+            className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 md:hidden"
           />
 
           <div className="flex items-start justify-between gap-3">

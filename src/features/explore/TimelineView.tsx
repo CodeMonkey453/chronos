@@ -69,7 +69,7 @@ export function TimelineView({
         </p>
       </header>
 
-      <ol className="relative space-y-5 border-l-2 border-gold/30 pl-6 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 md:border-l-0 md:pl-0">
+      <ol className="relative space-y-5 border-l-2 border-gold/30 pl-6 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:border-l-0 lg:pl-0">
         {sortedEpochs.map((epoch) => {
           const visual = EPOCH_VISUALS[epoch.id];
           const motifUrl = resolveAssetUrl(visual.motifPath);

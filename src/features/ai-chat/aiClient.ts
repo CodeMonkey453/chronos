@@ -15,31 +15,24 @@ const GEMINI_API_BASE =
   'https://generativelanguage.googleapis.com/v1beta/models';
 const REQUEST_TEMPERATURE = 0.4;
 const MAX_API_DETAIL_LENGTH = 180;
+const MAX_AUTO_FALLBACK_ATTEMPTS = 3;
 
 const GEMINI_EXCLUDED_MODEL_RE =
-  /(?:embedding|aqa|imagen|veo|tts|native-audio|image-generation|robotics|computer-use|bisection|live)/i;
+  /(?:embedding|aqa|imagen|veo|tts|native-audio|image-generation|-image\b|robotics|computer-use|bisection|live|deep-research|nano-banana)/i;
 const OPENROUTER_EXCLUDED_MODEL_RE =
   /(?:embed|rerank|whisper|tts|moderation|dall-e|imagen|flux|stable-diffusion|midjourney)/i;
 const REASONING_MODEL_RE = /(?:^|\/)(?:o1|o3|o4)(?:-|$)/i;
+const REPLACEMENT_HINT_RE =
+  /(?:update your code to use|please use|use|switch to|migrate to|replaced by)\s+[`"']?(?:models\/)?([a-z0-9][a-z0-9._/-]{2,80})[`"']?/i;
 
-const GEMINI_PREFERRED_ORDER: readonly string[] = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
-  'gemini-2.5-pro',
-];
-
-const OPENROUTER_PREFERRED_ORDER: readonly string[] = [
-  'google/gemini-2.5-flash',
-  'google/gemini-2.0-flash-001',
-  'openai/gpt-4o-mini',
-  'anthropic/claude-3.5-haiku',
+const OPENROUTER_DYNAMIC_PREFERRED_ORDER: readonly string[] = [
   'openrouter/auto',
 ];
 
 interface CachedModelList {
   models: AiModelOption[];
   selectedId: string;
+  verifiedWorking?: boolean;
 }
 
 const modelCache = new Map<string, CachedModelList>();
@@ -85,6 +78,7 @@ export interface SendAiChatRequestParams {
   messages: readonly Pick<AiChatMessage, 'role' | 'content'>[];
   fetchImpl?: typeof fetch;
   signal?: AbortSignal;
+  onModelResolved?: (modelId: string) => void;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -112,11 +106,22 @@ function fnv1aHash(input: string): string {
 }
 
 function getCacheKey(provider: AiProvider, apiKey: string): string {
-  return `${provider}:${fnv1aHash(apiKey)}`;
+  return `${provider}:${fnv1aHash(apiKey.trim())}`;
 }
 
 export function clearAiModelCache(): void {
   modelCache.clear();
+}
+
+export function getResolvedAutoModel(
+  provider: AiProvider,
+  rawApiKey: string,
+): string | null {
+  const apiKey = rawApiKey.trim();
+  if (apiKey.length === 0) {
+    return null;
+  }
+  return modelCache.get(getCacheKey(provider, apiKey))?.selectedId ?? null;
 }
 
 export function isAutoModelId(modelId: string): boolean {
@@ -257,7 +262,10 @@ function isModelNotFoundOrDeprecated(
   status: number,
   apiDetail?: string,
 ): boolean {
-  if (apiDetail && /api key not valid|invalid api key/i.test(apiDetail)) {
+  if (
+    apiDetail &&
+    /api key not valid|invalid api key|permission denied/i.test(apiDetail)
+  ) {
     return false;
   }
   if (status === 404) {
@@ -266,9 +274,26 @@ function isModelNotFoundOrDeprecated(
   if (!apiDetail) {
     return false;
   }
-  return /(?:not found|deprecated|unsupported|no longer|unknown model|invalid model|not supported for generatecontent)/i.test(
+  return /(?:not found|deprecated|unsupported|no longer(?:\s+available)?|not available to new users|unknown model|invalid model|not supported for generatecontent|has been retired|is discontinued)/i.test(
     apiDetail,
   );
+}
+
+export function extractSuggestedReplacementModel(
+  provider: AiProvider,
+  apiDetail?: string,
+): string | null {
+  if (!apiDetail) {
+    return null;
+  }
+  const match = REPLACEMENT_HINT_RE.exec(apiDetail);
+  const raw = match?.[1]?.replace(/[.,;:)']+$/, '').trim() ?? '';
+  if (raw.length === 0) {
+    return null;
+  }
+  const normalized =
+    provider === 'gemini' ? normalizeGeminiModelId(raw) : raw;
+  return normalized.length > 0 ? normalized : null;
 }
 
 function mapHttpError(
@@ -345,37 +370,102 @@ function mapHttpError(
   );
 }
 
-function getGeminiSortRank(id: string): number {
-  const lower = id.toLowerCase();
-  const preferredIdx = GEMINI_PREFERRED_ORDER.indexOf(lower);
-  if (preferredIdx !== -1) {
-    return preferredIdx;
-  }
-  if (lower.includes('flash') && !lower.includes('exp')) {
-    return 10;
-  }
-  if (lower.includes('pro') && !lower.includes('exp')) {
-    return 20;
-  }
-  if (lower.includes('flash')) {
-    return 30;
-  }
-  if (lower.includes('pro')) {
-    return 40;
-  }
-  return 50;
+interface GeminiModelScore {
+  familyRank: number;
+  isStable: number;
+  major: number;
+  minor: number;
+  isLatestAlias: number;
+  tierRank: number;
+  isSnapshot: number;
 }
 
-function getOpenRouterSortRank(model: AiModelOption): number {
+function scoreGeminiModel(id: string): GeminiModelScore {
+  const lower = id.toLowerCase();
+  const isGemini = lower.startsWith('gemini-');
+  const familyRank = isGemini ? 0 : 1;
+
+  const isUnstable = /(?:preview|exp|experimental|alpha|beta)/i.test(lower);
+  const isSnapshot = /(?:-\d{2}-\d{2}\b|-\d{3}\b|-\d{4}-\d{2}-\d{2}\b)/.test(
+    lower,
+  );
+  const isLatestAlias = /-latest$/.test(lower);
+
+  const versionMatch = /^gemini-(\d+)(?:\.(\d+))?(?:-|$)/.exec(lower);
+  const major = versionMatch ? Number(versionMatch[1]) : 0;
+  const minor = versionMatch && versionMatch[2] ? Number(versionMatch[2]) : 0;
+
+  let tierRank = 3;
+  if (lower.includes('flash') && !lower.includes('lite')) {
+    tierRank = 0;
+  } else if (lower.includes('flash-lite')) {
+    tierRank = 1;
+  } else if (lower.includes('pro')) {
+    tierRank = 2;
+  }
+
+  return {
+    familyRank,
+    isStable: isUnstable ? 1 : 0,
+    major,
+    minor,
+    isLatestAlias: isLatestAlias ? 1 : 0,
+    tierRank,
+    isSnapshot: isSnapshot ? 1 : 0,
+  };
+}
+
+function compareGeminiModels(a: AiModelOption, b: AiModelOption): number {
+  const sa = scoreGeminiModel(a.id);
+  const sb = scoreGeminiModel(b.id);
+
+  if (sa.familyRank !== sb.familyRank) {
+    return sa.familyRank - sb.familyRank;
+  }
+  if (sa.isStable !== sb.isStable) {
+    return sa.isStable - sb.isStable;
+  }
+  if (sa.major !== sb.major) {
+    return sb.major - sa.major;
+  }
+  if (sa.minor !== sb.minor) {
+    return sb.minor - sa.minor;
+  }
+  if (sa.isSnapshot !== sb.isSnapshot) {
+    return sa.isSnapshot - sb.isSnapshot;
+  }
+  if (sa.tierRank !== sb.tierRank) {
+    return sa.tierRank - sb.tierRank;
+  }
+  if (sa.isLatestAlias !== sb.isLatestAlias) {
+    return sa.isLatestAlias - sb.isLatestAlias;
+  }
+  return a.id.localeCompare(b.id);
+}
+
+function scoreOpenRouterModel(model: AiModelOption): number {
   const lower = model.id.toLowerCase();
-  const preferredIdx = OPENROUTER_PREFERRED_ORDER.indexOf(lower);
-  if (preferredIdx !== -1) {
-    return preferredIdx;
+  if (OPENROUTER_DYNAMIC_PREFERRED_ORDER.includes(lower)) {
+    return 0;
   }
   if (model.isFree) {
     return 10;
   }
+  if (/(?:flash|mini|haiku)/.test(lower) && !/(?:preview|exp)/.test(lower)) {
+    return 20;
+  }
+  if (/(?:sonnet|gpt-4|gemini|llama|mistral|deepseek)/.test(lower)) {
+    return 30;
+  }
   return 50;
+}
+
+function compareOpenRouterModels(a: AiModelOption, b: AiModelOption): number {
+  const scoreDiff = scoreOpenRouterModel(a) - scoreOpenRouterModel(b);
+  if (scoreDiff !== 0) {
+    return scoreDiff;
+  }
+  return b.id.localeCompare(a.id);
 }
 
 function parseGeminiModels(payload: unknown): AiModelOption[] {
@@ -413,13 +503,7 @@ function parseGeminiModels(payload: unknown): AiModelOption[] {
   );
   const result = chatCandidates.length > 0 ? chatCandidates : allGenerateContent;
 
-  return [...result].sort((a, b) => {
-    const rankDiff = getGeminiSortRank(a.id) - getGeminiSortRank(b.id);
-    if (rankDiff !== 0) {
-      return rankDiff;
-    }
-    return a.id.localeCompare(b.id);
-  });
+  return [...result].sort(compareGeminiModels);
 }
 
 function parseOpenRouterModels(payload: unknown): AiModelOption[] {
@@ -470,15 +554,13 @@ function parseOpenRouterModels(payload: unknown): AiModelOption[] {
     models.push({ id, displayName, isFree });
   }
 
-  return [...models].sort((a, b) => {
-    const rankDiff = getOpenRouterSortRank(a) - getOpenRouterSortRank(b);
-    if (rankDiff !== 0) {
-      return rankDiff;
-    }
-    return a.id.localeCompare(b.id);
-  });
+  return [...models].sort(compareOpenRouterModels);
 }
 
+/**
+ * Einzige Auswahl-Funktion für Vorschau (AiSettingsPanel) und echten Request (aiClient).
+ * Wählt dynamisch aus der tatsächlich geladenen Modell-Liste ohne alte statische Favoriten.
+ */
 export function selectPreferredAutoModel(
   provider: AiProvider,
   models: readonly AiModelOption[],
@@ -492,40 +574,10 @@ export function selectPreferredAutoModel(
     return null;
   }
 
-  const preferredIds =
-    provider === 'gemini' ? GEMINI_PREFERRED_ORDER : OPENROUTER_PREFERRED_ORDER;
-
-  for (const preferredId of preferredIds) {
-    const found = available.find(
-      (model) => model.id.toLowerCase() === preferredId,
-    );
-    if (found) {
-      return found;
-    }
-  }
-
-  if (provider === 'gemini') {
-    const nonExpFlash = available.find((model) => {
-      const lower = model.id.toLowerCase();
-      return lower.includes('flash') && !lower.includes('exp');
-    });
-    if (nonExpFlash) {
-      return nonExpFlash;
-    }
-    const anyPro = available.find((model) =>
-      model.id.toLowerCase().includes('pro'),
-    );
-    if (anyPro) {
-      return anyPro;
-    }
-  } else {
-    const freeModel = available.find((model) => model.isFree === true);
-    if (freeModel) {
-      return freeModel;
-    }
-  }
-
-  return available[0] ?? null;
+  const sorted = [...available].sort(
+    provider === 'gemini' ? compareGeminiModels : compareOpenRouterModels,
+  );
+  return sorted[0] ?? null;
 }
 
 export async function fetchAvailableModels(
@@ -622,11 +674,21 @@ export async function fetchAvailableModels(
     );
   }
 
-  const selected = selectPreferredAutoModel(provider, models);
-  if (selected) {
-    modelCache.set(getCacheKey(provider, apiKey), {
+  const cacheKey = getCacheKey(provider, apiKey);
+  const existing = modelCache.get(cacheKey);
+  const keepVerified =
+    existing?.verifiedWorking === true &&
+    models.some((model) => model.id === existing.selectedId);
+
+  const selectedId = keepVerified
+    ? existing.selectedId
+    : selectPreferredAutoModel(provider, models)?.id;
+
+  if (selectedId) {
+    modelCache.set(cacheKey, {
       models,
-      selectedId: selected.id,
+      selectedId,
+      verifiedWorking: keepVerified,
     });
   }
 
@@ -819,10 +881,30 @@ async function performChatPost(params: {
   return { ok: true, response };
 }
 
+function findMatchingModelId(
+  models: readonly AiModelOption[],
+  candidateId: string,
+  triedIds: ReadonlySet<string>,
+): string | null {
+  const lower = candidateId.toLowerCase();
+  const found = models.find(
+    (model) => model.id.toLowerCase() === lower && !triedIds.has(model.id),
+  );
+  return found?.id ?? null;
+}
+
 export async function sendAiChatRequest(
   params: SendAiChatRequestParams,
 ): Promise<string> {
-  const { settings, mode, context, messages, fetchImpl, signal } = params;
+  const {
+    settings,
+    mode,
+    context,
+    messages,
+    fetchImpl,
+    signal,
+    onModelResolved,
+  } = params;
   const { provider, apiKey, rawModelId } = resolveActiveRequestConfig(settings);
 
   if (apiKey.length === 0) {
@@ -852,11 +934,14 @@ export async function sendAiChatRequest(
   const isAuto = isAutoModelId(rawModelId);
   const cacheKey = getCacheKey(provider, apiKey);
   let resolvedModel: string;
+  let availableModels: AiModelOption[] = [];
+  let fetchedFreshList = false;
 
   if (isAuto) {
     const cached = modelCache.get(cacheKey);
     if (cached?.selectedId) {
       resolvedModel = cached.selectedId;
+      availableModels = cached.models;
     } else {
       const models = await fetchAvailableModels({
         provider,
@@ -864,6 +949,8 @@ export async function sendAiChatRequest(
         fetchImpl: fetchFn,
         signal,
       });
+      fetchedFreshList = true;
+      availableModels = models;
       const picked = selectPreferredAutoModel(provider, models);
       if (!picked) {
         throw new AiClientError(
@@ -872,7 +959,11 @@ export async function sendAiChatRequest(
         );
       }
       resolvedModel = picked.id;
-      modelCache.set(cacheKey, { models, selectedId: resolvedModel });
+      modelCache.set(cacheKey, {
+        models,
+        selectedId: resolvedModel,
+        verifiedWorking: false,
+      });
     }
   } else {
     resolvedModel =
@@ -886,6 +977,7 @@ export async function sendAiChatRequest(
   }
 
   const systemPrompt = buildSystemPrompt(mode, context);
+  const triedIds = new Set<string>([resolvedModel]);
 
   let postResult = await performChatPost({
     provider,
@@ -897,40 +989,54 @@ export async function sendAiChatRequest(
     signal,
   });
 
-  if (
+  let fallbackAttempts = 0;
+  while (
     !postResult.ok &&
     isAuto &&
+    fallbackAttempts < MAX_AUTO_FALLBACK_ATTEMPTS &&
     (postResult.status === 400 || postResult.status === 404) &&
     isModelNotFoundOrDeprecated(postResult.status, postResult.apiDetail)
   ) {
-    const failedModelId = resolvedModel;
-    const refreshedModels = await fetchAvailableModels({
-      provider,
-      apiKey,
-      fetchImpl: fetchFn,
-      signal,
-    });
-    const fallbackModel = selectPreferredAutoModel(
-      provider,
-      refreshedModels,
-      new Set([failedModelId]),
-    );
-    if (fallbackModel) {
-      resolvedModel = fallbackModel.id;
-      modelCache.set(cacheKey, {
-        models: refreshedModels,
-        selectedId: resolvedModel,
-      });
-      postResult = await performChatPost({
+    if (!fetchedFreshList) {
+      availableModels = await fetchAvailableModels({
         provider,
         apiKey,
-        model: resolvedModel,
-        systemPrompt,
-        messages,
-        fetchFn,
+        fetchImpl: fetchFn,
         signal,
       });
+      fetchedFreshList = true;
     }
+
+    const suggestedId = extractSuggestedReplacementModel(
+      provider,
+      postResult.apiDetail,
+    );
+    const matchedSuggestedId = suggestedId
+      ? findMatchingModelId(availableModels, suggestedId, triedIds)
+      : null;
+
+    const nextCandidateId =
+      matchedSuggestedId ??
+      selectPreferredAutoModel(provider, availableModels, triedIds)?.id ??
+      null;
+
+    if (!nextCandidateId) {
+      break;
+    }
+
+    fallbackAttempts += 1;
+    resolvedModel = nextCandidateId;
+    triedIds.add(resolvedModel);
+
+    postResult = await performChatPost({
+      provider,
+      apiKey,
+      model: resolvedModel,
+      systemPrompt,
+      messages,
+      fetchFn,
+      signal,
+    });
   }
 
   if (!postResult.ok) {
@@ -966,6 +1072,15 @@ export async function sendAiChatRequest(
       { status: postResult.response.status },
     );
   }
+
+  if (isAuto) {
+    modelCache.set(cacheKey, {
+      models: availableModels,
+      selectedId: resolvedModel,
+      verifiedWorking: true,
+    });
+  }
+  onModelResolved?.(resolvedModel);
 
   return answer;
 }

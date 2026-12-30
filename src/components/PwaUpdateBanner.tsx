@@ -60,14 +60,14 @@ export function PwaUpdateBanner({
       className="fixed inset-x-0 z-50 mx-auto w-full max-w-xl px-4"
       style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-navy-deep/95 px-4 py-3 text-paper shadow-[0_10px_30px_rgba(14,21,37,0.35)] backdrop-blur-md">
+      <div className="flex flex-col gap-3 rounded-2xl border border-gold/30 bg-navy-deep/95 px-4 py-3 text-paper shadow-[0_10px_30px_rgba(14,21,37,0.35)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
         <p className="min-w-0 flex-1 text-sm leading-snug text-paper">
           {needRefresh
             ? 'Eine neue Version von Chronos ist verfügbar.'
             : 'Chronos ist jetzt auch offline verfügbar.'}
         </p>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-2">
           {needRefresh ? (
             <>
               <button

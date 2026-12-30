@@ -12,8 +12,8 @@ export function AppShell() {
     return (
       <div className="flex min-h-dvh w-full overflow-x-clip bg-paper text-ink">
         <DesktopSidebar />
-        <main className="min-w-0 flex-1 px-8 py-8 lg:px-10">
-          <div className="mx-auto w-full max-w-5xl">
+        <main className="min-w-0 flex-1 px-5 py-6 md:px-6 md:py-7 lg:px-10 lg:py-8">
+          <div className="mx-auto w-full max-w-5xl xl:max-w-6xl">
             <Outlet />
           </div>
         </main>
@@ -23,7 +23,10 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh w-full overflow-x-clip bg-paper text-ink">
-      <header className="border-b border-gold/25 bg-gradient-to-r from-navy-deep via-navy to-navy-soft text-paper shadow-[0_4px_18px_rgba(14,21,37,0.16)]">
+      <header
+        className="border-b border-gold/25 bg-gradient-to-r from-navy-deep via-navy to-navy-soft text-paper shadow-[0_4px_18px_rgba(14,21,37,0.16)]"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
         <div className="mx-auto flex w-full max-w-lg items-center justify-between gap-3 px-5 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <img

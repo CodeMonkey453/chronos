@@ -237,7 +237,7 @@ export function StartDashboard({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {civilizations.map((civilization) => {
               const visual = EPOCH_VISUALS[civilization.epochId];
               const motifUrl = resolveAssetUrl(visual.motifPath);

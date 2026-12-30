@@ -168,7 +168,7 @@ export function LessonSession({
         ) : null}
 
         {phase === 'questions' && currentQuestion ? (
-          <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
+          <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col md:max-w-2xl">
             <header className="space-y-3 px-5 pt-4 pb-3">
               <div className="flex items-center justify-between gap-3">
                 <button
@@ -263,7 +263,7 @@ export function LessonSession({
         ) : null}
 
         {phase === 'summary' ? (
-          <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 pt-8">
+          <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 pt-8 md:max-w-2xl">
             <main className="flex-1 space-y-6">
               <header className="space-y-2">
                 <p

@@ -192,7 +192,7 @@ export function MuseumView({
             </p>
           </div>
         ) : (
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {recommendation.items.map((lesson) => {
               const visual = EPOCH_VISUALS[lesson.epochId];
               const motifUrl = resolveAssetUrl(visual.motifPath);
@@ -300,7 +300,7 @@ export function MuseumView({
                         <img
                           src={resolveAssetUrl(artifact.imageSrc)}
                           alt={artifact.imageAlt ?? artifact.title}
-                          className="mx-auto h-48 w-full rounded-xl object-contain"
+                          className="mx-auto h-44 w-full rounded-xl object-contain sm:h-48 lg:h-52"
                         />
                         <span className="absolute right-3.5 bottom-3.5 inline-flex items-center gap-1 rounded-full border border-white/25 bg-[#0E1525]/85 px-2.5 py-1 text-[10.5px] font-semibold text-paper">
                           <ZoomIn className="h-3.5 w-3.5 text-gold-bright" aria-hidden="true" />
@@ -509,7 +509,7 @@ export function MuseumView({
               <img
                 src={resolveAssetUrl(zoomArtifact.imageSrc)}
                 alt={zoomArtifact.imageAlt ?? zoomArtifact.title}
-                className="mx-auto max-h-[68dvh] w-full object-contain"
+                className="mx-auto max-h-[72dvh] w-full object-contain"
               />
             </div>
             {zoomArtifact.imageAttribution ? (

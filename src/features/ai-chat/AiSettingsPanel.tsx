@@ -20,6 +20,7 @@ import {
   AiClientError,
   detectProviderKeyMismatch,
   fetchAvailableModels,
+  getResolvedAutoModel,
   isAutoModelId,
   normalizeGeminiModelId,
   selectPreferredAutoModel,
@@ -417,7 +418,11 @@ export function AiSettingsPanel({
           apiKey: key,
           fetchImpl,
         });
-        const picked = selectPreferredAutoModel(provider, models);
+        const cachedModelId = getResolvedAutoModel(provider, key);
+        const picked =
+          (cachedModelId
+            ? models.find((model) => model.id === cachedModelId)
+            : null) ?? selectPreferredAutoModel(provider, models);
         const autoLabel = picked ? ` · Auto wählt: ${picked.displayName}` : '';
         setState({
           loading: false,

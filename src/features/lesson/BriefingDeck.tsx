@@ -87,7 +87,7 @@ export function BriefingDeck({
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col overflow-x-clip">
+    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col overflow-x-clip md:max-w-2xl">
       <header className="space-y-3 px-5 pt-4 pb-3">
         <div className="flex items-center justify-between gap-3">
           {onExit ? (

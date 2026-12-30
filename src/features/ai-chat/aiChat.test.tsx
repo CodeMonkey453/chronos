@@ -11,10 +11,13 @@ import {
   buildSystemPrompt,
   clearAiModelCache,
   detectProviderKeyMismatch,
+  extractSuggestedReplacementModel,
   EYEWITNESS_BANNER_TEXT,
   fetchAvailableModels,
+  getResolvedAutoModel,
   normalizeGeminiModelId,
   sanitizeApiDetail,
+  selectPreferredAutoModel,
   sendAiChatRequest,
   type AiChatContext,
 } from './index.ts';
@@ -352,10 +355,10 @@ describe('fetchAvailableModels & Auto-Auswahl', () => {
     });
 
     expect(models.map((m) => m.id)).toEqual([
-      'google/gemini-2.5-flash',
       'meta-llama/llama-3.3-70b-instruct:free',
+      'google/gemini-2.5-flash',
     ]);
-    expect(models[1]?.isFree).toBe(true);
+    expect(models[0]?.isFree).toBe(true);
   });
 
   it('wählt im Auto-Modus automatisch und macht genau 1 Fallback-Retry bei 404/veraltetem Modell', async () => {
@@ -365,28 +368,21 @@ describe('fetchAvailableModels & Auto-Auswahl', () => {
       .mockResolvedValueOnce(
         createJsonResponse(
           createGeminiModelsPayload([
-            'models/gemini-2.5-flash',
             'models/gemini-2.5-flash-lite',
+            'models/gemini-2.5-flash',
+            'models/gemini-3.5-flash-lite',
+            'models/gemini-3.5-flash',
           ]),
         ),
       )
-      // 2. Chat-POST mit erstem Auto-Modell liefert 404
+      // 2. Chat-POST mit erstem Auto-Modell (neuestes stabiles: gemini-3.5-flash) liefert 404
       .mockResolvedValueOnce(
         createJsonResponse(
-          { error: { message: 'models/gemini-2.5-flash is not found' } },
+          { error: { message: 'models/gemini-3.5-flash is not found' } },
           404,
         ),
       )
-      // 3. Aktualisierte Modell-Liste
-      .mockResolvedValueOnce(
-        createJsonResponse(
-          createGeminiModelsPayload([
-            'models/gemini-2.5-flash',
-            'models/gemini-2.5-flash-lite',
-          ]),
-        ),
-      )
-      // 4. Einmaliger Retry mit nächstem verfügbarem Modell klappt
+      // 3. Einmaliger Retry mit nächstem verfügbarem Modell (gemini-3.5-flash-lite) klappt
       .mockResolvedValueOnce(
         createJsonResponse({
           candidates: [
@@ -395,6 +391,7 @@ describe('fetchAvailableModels & Auto-Auswahl', () => {
         }),
       );
 
+    const onModelResolved = vi.fn();
     const answer = await sendAiChatRequest({
       settings: createSettings({
         activeProvider: 'gemini',
@@ -404,16 +401,238 @@ describe('fetchAvailableModels & Auto-Auswahl', () => {
       context: BASE_CONTEXT,
       messages: [{ role: 'user', content: 'Was geschah 49 v. Chr.?' }],
       fetchImpl: fetchMock,
+      onModelResolved,
     });
 
     expect(answer).toBe('Antwort nach Fallback.');
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain(
+      '/models/gemini-3.5-flash:generateContent',
+    );
+    expect(String(fetchMock.mock.calls[2]?.[0])).toContain(
+      '/models/gemini-3.5-flash-lite:generateContent',
+    );
+    expect(onModelResolved).toHaveBeenCalledWith('gemini-3.5-flash-lite');
+    expect(getResolvedAutoModel('gemini', FAKE_GEMINI_KEY)).toBe(
+      'gemini-3.5-flash-lite',
+    );
+  });
+
+  it('bevorzugt dynamisch neueste stabile Versionen (Vorschau === tatsächliches Anfrage-Modell)', async () => {
+    const payload = createGeminiModelsPayload([
+      'models/gemini-2.5-flash-lite',
+      'models/gemini-2.5-flash',
+      'models/gemini-3.5-flash-lite',
+      'models/gemini-3.5-flash',
+      'models/gemini-4.0-flash-preview',
+      'models/gemini-2.5-flash-image',
+    ]);
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(createJsonResponse(payload))
+      .mockResolvedValueOnce(
+        createJsonResponse({
+          candidates: [{ content: { parts: [{ text: 'OK' }] } }],
+        }),
+      );
+
+    const models = await fetchAvailableModels({
+      provider: 'gemini',
+      apiKey: FAKE_GEMINI_KEY,
+      fetchImpl: fetchMock,
+    });
+    expect(models.map((m) => m.id)).not.toContain('gemini-2.5-flash-image');
+
+    const preview = selectPreferredAutoModel('gemini', models);
+    expect(preview?.id).toBe('gemini-3.5-flash');
+    expect(getResolvedAutoModel('gemini', FAKE_GEMINI_KEY)).toBe(
+      'gemini-3.5-flash',
+    );
+
+    const onModelResolved = vi.fn();
+    await sendAiChatRequest({
+      settings: createSettings({
+        activeProvider: 'gemini',
+        gemini: { apiKey: FAKE_GEMINI_KEY, modelId: AUTO_MODEL_ID },
+      }),
+      mode: 'explain',
+      context: BASE_CONTEXT,
+      messages: [{ role: 'user', content: 'Test' }],
+      fetchImpl: fetchMock,
+      onModelResolved,
+    });
+
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain(
+      `/models/${preview!.id}:generateContent`,
+    );
+    expect(onModelResolved).toHaveBeenCalledWith(preview!.id);
+  });
+
+  it('folgt dem Ersatzmodell-Hinweis bei „no longer available to new users“', async () => {
+    expect(
+      extractSuggestedReplacementModel(
+        'gemini',
+        'This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements.',
+      ),
+    ).toBe('gemini-3.5-flash-lite');
+
+    // Initiales stabiles Modell gemini-2.5-flash wird abgelehnt und verweist auf gemini-3.5-flash-lite-preview
+    // (ohne Hint würde das stabile gemini-2.0-flash vor dem Preview gewählt!)
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          createGeminiModelsPayload([
+            'models/gemini-2.5-flash',
+            'models/gemini-2.0-flash',
+            'models/gemini-3.5-flash-lite-preview',
+          ]),
+        ),
+      )
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          {
+            error: {
+              message:
+                'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite-preview for the latest features and improvements.',
+            },
+          },
+          400,
+        ),
+      )
+      .mockResolvedValueOnce(
+        createJsonResponse({
+          candidates: [
+            { content: { parts: [{ text: 'Antwort mit Ersatzmodell.' }] } },
+          ],
+        }),
+      );
+
+    const onModelResolved = vi.fn();
+    const answer = await sendAiChatRequest({
+      settings: createSettings({
+        activeProvider: 'gemini',
+        gemini: { apiKey: FAKE_GEMINI_KEY, modelId: AUTO_MODEL_ID },
+      }),
+      mode: 'explain',
+      context: BASE_CONTEXT,
+      messages: [{ role: 'user', content: 'Frage' }],
+      fetchImpl: fetchMock,
+      onModelResolved,
+    });
+
+    expect(answer).toBe('Antwort mit Ersatzmodell.');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain(
       '/models/gemini-2.5-flash:generateContent',
     );
-    expect(String(fetchMock.mock.calls[3]?.[0])).toContain(
-      '/models/gemini-2.5-flash-lite:generateContent',
+    expect(String(fetchMock.mock.calls[2]?.[0])).toContain(
+      '/models/gemini-3.5-flash-lite-preview:generateContent',
     );
+    expect(onModelResolved).toHaveBeenCalledWith(
+      'gemini-3.5-flash-lite-preview',
+    );
+  });
+
+  it('führt bis zu 3 Auto-Fallbacks durch (Erfolg bei Kandidat #4, Stopp danach)', async () => {
+    const models = createGeminiModelsPayload([
+      'models/gemini-3.5-flash',
+      'models/gemini-3.0-flash',
+      'models/gemini-2.5-flash',
+      'models/gemini-2.5-pro',
+      'models/gemini-2.0-flash',
+    ]);
+
+    const fetchSuccessOnFourth = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(createJsonResponse(models))
+      .mockResolvedValueOnce(
+        createJsonResponse({ error: { message: 'deprecated' } }, 400),
+      )
+      .mockResolvedValueOnce(
+        createJsonResponse({ error: { message: 'not available to new users' } }, 400),
+      )
+      .mockResolvedValueOnce(
+        createJsonResponse({ error: { message: 'not found' } }, 404),
+      )
+      .mockResolvedValueOnce(
+        createJsonResponse({
+          candidates: [{ content: { parts: [{ text: 'Kandidat 4 antwortet.' }] } }],
+        }),
+      );
+
+    const reply = await sendAiChatRequest({
+      settings: createSettings({
+        activeProvider: 'gemini',
+        gemini: { apiKey: FAKE_GEMINI_KEY, modelId: AUTO_MODEL_ID },
+      }),
+      mode: 'explain',
+      context: BASE_CONTEXT,
+      messages: [{ role: 'user', content: 'Frage' }],
+      fetchImpl: fetchSuccessOnFourth,
+    });
+    expect(reply).toBe('Kandidat 4 antwortet.');
+    expect(fetchSuccessOnFourth).toHaveBeenCalledTimes(5); // 1 GET + 4 POST
+
+    clearAiModelCache();
+    let failCallCount = 0;
+    const fetchAllFail = vi.fn<typeof fetch>().mockImplementation(async () => {
+      failCallCount += 1;
+      if (failCallCount === 1) {
+        return createJsonResponse(models);
+      }
+      return createJsonResponse(
+        { error: { message: 'no longer available' } },
+        400,
+      );
+    });
+
+    await expect(
+      sendAiChatRequest({
+        settings: createSettings({
+          activeProvider: 'gemini',
+          gemini: { apiKey: FAKE_GEMINI_KEY, modelId: AUTO_MODEL_ID },
+        }),
+        mode: 'explain',
+        context: BASE_CONTEXT,
+        messages: [{ role: 'user', content: 'Frage' }],
+        fetchImpl: fetchAllFail,
+      }),
+    ).rejects.toMatchObject({ code: 'bad_request' });
+    expect(fetchAllFail).toHaveBeenCalledTimes(5); // 1 GET + 1 Initial + 3 Retries
+  });
+
+  it('macht keinen Fallback-Retry bei „API key not valid“', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          createGeminiModelsPayload([
+            'models/gemini-3.5-flash',
+            'models/gemini-2.5-flash',
+          ]),
+        ),
+      )
+      .mockResolvedValueOnce(
+        createJsonResponse(
+          { error: { message: `API key not valid: ${FAKE_GEMINI_KEY}` } },
+          400,
+        ),
+      );
+
+    await expect(
+      sendAiChatRequest({
+        settings: createSettings({
+          activeProvider: 'gemini',
+          gemini: { apiKey: FAKE_GEMINI_KEY, modelId: AUTO_MODEL_ID },
+        }),
+        mode: 'explain',
+        context: BASE_CONTEXT,
+        messages: [{ role: 'user', content: 'Frage' }],
+        fetchImpl: fetchMock,
+      }),
+    ).rejects.toMatchObject({ code: 'bad_request' });
+    expect(fetchMock).toHaveBeenCalledTimes(2); // 1 GET + 1 POST, 0 Retries
   });
 
   it('wählt bei OpenRouter im Auto-Modus automatisch über GET /api/v1/models', async () => {
@@ -450,7 +669,7 @@ describe('fetchAvailableModels & Auto-Auswahl', () => {
     const parsedBody = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as {
       model: string;
     };
-    expect(parsedBody.model).toBe('google/gemini-2.5-flash');
+    expect(parsedBody.model).toBe('meta-llama/llama-3.3-70b-instruct:free');
   });
 });
 

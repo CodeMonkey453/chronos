@@ -142,7 +142,7 @@ export function ReviewSession({
 
     return (
       <div className="min-h-dvh w-full overflow-x-clip bg-paper text-ink">
-        <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 pt-8">
+        <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 pt-8 md:max-w-2xl">
           <main className="flex-1 space-y-6">
             <header className="space-y-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze">
@@ -205,7 +205,7 @@ export function ReviewSession({
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh w-full overflow-x-clip bg-paper text-ink">
-        <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
+        <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col md:max-w-2xl">
           <header className="space-y-3 px-5 pt-4 pb-3">
             <div className="flex items-center justify-between gap-3">
               <button

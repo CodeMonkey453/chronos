@@ -63,7 +63,7 @@ export function OnboardingView({
 
   return (
     <div className="min-h-dvh w-full overflow-x-clip bg-paper text-ink">
-      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 py-8">
+      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 py-5 sm:py-8">
         <header className="flex items-center justify-between border-b border-hairline pb-4">
           <div className="flex items-center gap-3">
             <img
@@ -86,7 +86,7 @@ export function OnboardingView({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: 'easeOut' }}
-            className="flex flex-1 flex-col justify-between py-8"
+            className="flex flex-1 flex-col justify-between py-5 sm:py-8"
           >
             <div className="space-y-6">
               <div className="overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-6 text-paper shadow-[0_16px_38px_rgba(14,21,37,0.22)] md:p-8">
