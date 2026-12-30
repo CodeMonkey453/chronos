@@ -59,6 +59,21 @@ function getMatchedEpochLabels(
   return labels;
 }
 
+function getGalleryLayout(
+  index: number,
+  total: number,
+): 'wide' | 'standard' {
+  if (total === 11) {
+    return index === 0 || index === 6 || index === 7 || index === 10
+      ? 'wide'
+      : 'standard';
+  }
+  if (total >= 5 && index % 5 === 0 && index + 1 < total) {
+    return 'wide';
+  }
+  return 'standard';
+}
+
 interface ExhibitPlateProps {
   artifact: Artifact;
   epochs: readonly Epoch[];
@@ -88,7 +103,9 @@ function ExhibitPlate({
   const isHorizontal = layout === 'featured' || layout === 'wide';
 
   const photoBlock = (
-    <div className="min-w-0 space-y-2">
+    <div
+      className={`min-w-0 space-y-2 ${layout === 'featured' ? 'lg:sticky lg:top-8' : ''}`}
+    >
       {artifact.imageSrc ? (
         <button
           type="button"
@@ -544,7 +561,7 @@ export function MuseumView({
             />
 
             {galleryArtifacts.length > 0 ? (
-              <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-2 xl:grid-cols-3">
                 {galleryArtifacts.map((artifact, index) => (
                   <ExhibitPlate
                     key={artifact.id}
@@ -555,7 +572,7 @@ export function MuseumView({
                     onPlaybackRateChange={onPlaybackRateChange}
                     onZoom={setZoomArtifact}
                     onOpenLesson={onOpenLesson}
-                    layout={index % 4 === 2 ? 'wide' : 'standard'}
+                    layout={getGalleryLayout(index, galleryArtifacts.length)}
                   />
                 ))}
               </div>

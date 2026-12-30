@@ -323,11 +323,11 @@ export function AudioCapsule({
       : label;
 
   return (
-    <div className={`inline-flex max-w-full flex-col gap-1 ${className}`}>
+    <div className={`inline-flex max-w-full min-w-0 flex-col gap-1 ${className}`}>
       <div
         role="group"
         aria-label={`${label} Audio`}
-        className="inline-flex min-h-12 max-w-full items-center gap-1.5 rounded-full border border-hairline bg-surface/95 px-1.5 py-0 text-ink shadow-[0_2px_8px_rgba(18,24,38,0.04)]"
+        className="inline-flex min-h-12 max-w-full min-w-0 flex-wrap items-center gap-1.5 rounded-full border border-hairline bg-surface/95 px-1.5 py-0 text-ink shadow-[0_2px_8px_rgba(18,24,38,0.04)] sm:flex-nowrap"
       >
         {mode === 'mp3' ? (
           <audio
@@ -391,7 +391,7 @@ export function AudioCapsule({
         )}
 
         {mode === 'mp3' ? (
-          <div className="relative flex w-16 min-w-12 items-center sm:w-24">
+          <div className="relative flex min-w-8 flex-1 items-center sm:w-20 sm:flex-none">
             <div
               aria-hidden="true"
               className="pointer-events-none h-1 w-full overflow-hidden rounded-full bg-stone-subtle"
@@ -419,7 +419,7 @@ export function AudioCapsule({
           type="button"
           onClick={handleCycleRate}
           aria-label={`Wiedergabetempo ändern (aktuell ${selectedPresetRate}×)`}
-          className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums text-ink-muted transition-colors hover:bg-stone-subtle/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          className="inline-flex min-h-12 min-w-11 shrink-0 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums text-ink-muted transition-colors hover:bg-stone-subtle/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         >
           {selectedPresetRate}×
         </button>

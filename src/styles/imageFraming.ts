@@ -38,21 +38,29 @@ const CONTAIN_PARCHMENT_SPEC: ImageFrameSpec = {
   isFullBleed: false,
 };
 
+const CONTAIN_CUTOUT_SPEC: ImageFrameSpec = {
+  mode: 'contain',
+  imgClass: 'h-full w-full object-contain p-3 sm:p-4 mix-blend-multiply',
+  backdropClass: 'bg-[#F2ECE0] border border-hairline/70',
+  isFullBleed: false,
+};
+
 const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
-  // Skizzen, Holzschnitte & helle Papiermotive → contain auf Pergament
+  // Weiß freigestellte Studio-Aufnahmen & Holzschnitte → nahtlos auf Pergament
+  'venus-willendorf.webp': CONTAIN_CUTOUT_SPEC,
+  'caesar-elefanten-denar.webp': CONTAIN_CUTOUT_SPEC,
+  'karl-silberdenar.webp': CONTAIN_CUTOUT_SPEC,
+  'druckerpresse-holzschnitt.webp': CONTAIN_CUTOUT_SPEC,
+
+  // Skizzen & helle Papiermotive → contain auf Pergament
   'leonardo-vitruv.webp': CONTAIN_PARCHMENT_SPEC,
   'leonardo-flugmaschine.webp': CONTAIN_PARCHMENT_SPEC,
-  'druckerpresse-holzschnitt.webp': CONTAIN_PARCHMENT_SPEC,
   'watt-dampfmaschine.webp': CONTAIN_PARCHMENT_SPEC,
 
-  // Hochformate, Münzpaare & vollständige Exponate → contain auf Nachtschiefer
-  'venus-willendorf.webp': CONTAIN_DARK_SPEC,
+  // Hochformate & vollständige dunkle Exponate → contain auf Nachtschiefer
   'rosetta-stone.webp': CONTAIN_DARK_SPEC,
   'ostrakon-athen.webp': CONTAIN_DARK_SPEC,
   'apollo11-saturn-v.webp': CONTAIN_DARK_SPEC,
-  'caesar-elefanten-denar.webp': CONTAIN_DARK_SPEC,
-  'karl-silberdenar.webp': CONTAIN_DARK_SPEC,
-  'gutenberg-bibel.webp': CONTAIN_DARK_SPEC,
 
   // Porträts, Personengruppen & hohe Bauwerke → cover-top
   'caesar-tusculum.webp': COVER_TOP_SPEC,
@@ -62,6 +70,7 @@ const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
   'aachen-pfalzkapelle.webp': COVER_TOP_SPEC,
 
   // Querformat-Fotografien & Panoramen → cover
+  'gutenberg-bibel.webp': COVER_SPEC,
   'lascaux-hoehle.webp': COVER_SPEC,
   'stonehenge.webp': COVER_SPEC,
   'oetzi-kupferbeil.webp': COVER_SPEC,

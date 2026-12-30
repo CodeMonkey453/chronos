@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   BookOpen,
+  ChevronDown,
   History,
   Loader2,
   RotateCcw,
@@ -436,21 +437,27 @@ export function AiHubView({
             >
               Gesprächsthema
             </label>
-            <select
-              id="ai-hub-topic"
-              value={selectedTopicId}
-              onChange={(event) => handleSelectTopic(event.target.value)}
-              className="chronos-select min-h-12 w-full rounded-xl border border-hairline bg-surface px-3.5 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-            >
-              <option value={GENERAL_TOPIC_ID}>
-                Allgemeine Weltgeschichte
-              </option>
-              {lessons.map((lesson) => (
-                <option key={lesson.id} value={lesson.id}>
-                  {lesson.title} ({getEpochName(lesson.epochId)})
+            <div className="relative">
+              <select
+                id="ai-hub-topic"
+                value={selectedTopicId}
+                onChange={(event) => handleSelectTopic(event.target.value)}
+                className="chronos-select flex min-h-12 w-full items-center rounded-xl border border-hairline bg-surface py-2.5 pr-10 pl-3.5 text-sm font-medium leading-normal text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              >
+                <option value={GENERAL_TOPIC_ID}>
+                  Allgemeine Weltgeschichte
                 </option>
-              ))}
-            </select>
+                {lessons.map((lesson) => (
+                  <option key={lesson.id} value={lesson.id}>
+                    {lesson.title} ({getEpochName(lesson.epochId)})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              />
+            </div>
 
             <div className="border-l-2 border-gold/70 pl-3.5 pt-0.5">
               <p className="font-serif text-base font-semibold leading-snug text-ink">

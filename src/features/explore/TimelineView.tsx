@@ -300,10 +300,12 @@ export function TimelineView({
                       <p
                         className={`text-[11px] font-semibold uppercase tracking-[0.14em] tabular-nums ${visual.accentTextClass}`}
                       >
-                        <span className="mr-2 md:hidden">
+                        <span className="mr-2 whitespace-nowrap md:hidden">
                           Kapitel {visual.roman} ·
                         </span>
-                        {epoch.periodLabel}
+                        <span className="whitespace-nowrap">
+                          {epoch.periodLabel}
+                        </span>
                       </p>
                       <h2
                         id={headingId}
@@ -396,7 +398,9 @@ export function TimelineView({
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                                   {leadEntry.civilizationName} ·{' '}
-                                  {leadEntry.lesson.estimatedMinutes} Min.
+                                  <span className="whitespace-nowrap">
+                                    {leadEntry.lesson.estimatedMinutes} Min.
+                                  </span>
                                 </span>
                                 <StatusBadge
                                   status={leadEntry.status}
@@ -501,8 +505,13 @@ export function TimelineView({
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                                     {leadEntry.civilizationName} ·{' '}
-                                    {leadEntry.lesson.periodLabel} ·{' '}
-                                    {leadEntry.lesson.estimatedMinutes} Min.
+                                    <span className="whitespace-nowrap">
+                                      {leadEntry.lesson.periodLabel}
+                                    </span>{' '}
+                                    ·{' '}
+                                    <span className="whitespace-nowrap">
+                                      {leadEntry.lesson.estimatedMinutes} Min.
+                                    </span>
                                   </span>
                                   <StatusBadge
                                     status={leadEntry.status}
@@ -595,7 +604,9 @@ export function TimelineView({
                                   <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                                     <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
                                       {entry.civilizationName} ·{' '}
-                                      {entry.lesson.estimatedMinutes} Min.
+                                      <span className="whitespace-nowrap">
+                                        {entry.lesson.estimatedMinutes} Min.
+                                      </span>
                                     </span>
                                     <StatusBadge
                                       status={entry.status}
