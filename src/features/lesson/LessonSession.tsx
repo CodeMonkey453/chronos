@@ -1,9 +1,11 @@
 import { MotionConfig } from 'framer-motion';
 import { ArrowRight, CheckCircle2, CircleAlert, X, XCircle } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type {
+  BriefingCard,
   Lesson,
   LessonResult,
+  Question,
   QuestionEvaluation,
 } from '../../types/index.ts';
 import { getTodayLocalDate } from '../../utils/localDate.ts';
@@ -17,6 +19,9 @@ export interface LessonSessionProps {
   hapticsEnabled: boolean;
   onComplete: (result: LessonResult) => void;
   onExit: () => void;
+  renderBriefingAudio?: (card: BriefingCard) => ReactNode;
+  renderBriefingActions?: (card: BriefingCard) => ReactNode;
+  renderQuestionActions?: (question: Question) => ReactNode;
 }
 
 type LessonPhase = 'briefing' | 'questions' | 'summary';
@@ -65,6 +70,9 @@ export function LessonSession({
   hapticsEnabled,
   onComplete,
   onExit,
+  renderBriefingAudio,
+  renderBriefingActions,
+  renderQuestionActions,
 }: LessonSessionProps) {
   const initialPhase: LessonPhase =
     lesson.briefingCards.length > 0
@@ -102,6 +110,9 @@ export function LessonSession({
   };
 
   const currentQuestion = lesson.questions[questionIndex];
+  const questionActions = currentQuestion
+    ? renderQuestionActions?.(currentQuestion)
+    : null;
   const currentEvaluation = currentQuestion
     ? evaluationsById[currentQuestion.id] ?? null
     : null;
@@ -151,6 +162,8 @@ export function LessonSession({
             sources={lesson.sources}
             onComplete={handleBriefingComplete}
             onExit={onExit}
+            renderCardAudio={renderBriefingAudio}
+            renderCardActions={renderBriefingActions}
           />
         ) : null}
 
@@ -214,6 +227,9 @@ export function LessonSession({
                 showExplanation
                 onAnswer={handleQuestionAnswer}
               />
+              {questionActions ? (
+                <div className="mt-4">{questionActions}</div>
+              ) : null}
             </main>
 
             {currentEvaluation !== null ? (

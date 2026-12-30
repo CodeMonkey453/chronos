@@ -19,6 +19,7 @@ import {
   getDailyGoalStatus,
   getDueReviewItems,
   getEffectiveCurrentStreak,
+  getNextUpcomingReviewSummary,
   isLessonUnlocked,
   updateStreak,
 } from './index.ts';
@@ -379,6 +380,92 @@ describe('spacedRepetition (1/3/7)', () => {
       'today-s2',
     ]);
   });
+
+  it('berechnet getNextUpcomingReviewSummary DST-sicher und ignoriert fällige Einträge', () => {
+    expect(getNextUpcomingReviewSummary([], '2026-03-28')).toBeNull();
+    expect(
+      getNextUpcomingReviewSummary(
+        [
+          {
+            questionId: 'due-now',
+            lessonId: 'rom-1',
+            stage: 0,
+            dueDate: '2026-03-28',
+            lapseCount: 0,
+          },
+          {
+            questionId: 'overdue',
+            lessonId: 'rom-1',
+            stage: 0,
+            dueDate: '2026-03-27',
+            lapseCount: 0,
+          },
+        ],
+        '2026-03-28',
+      ),
+    ).toBeNull();
+
+    const summary = getNextUpcomingReviewSummary(
+      [
+        {
+          questionId: 'due-now',
+          lessonId: 'rom-1',
+          stage: 0,
+          dueDate: '2026-03-28',
+          lapseCount: 0,
+        },
+        {
+          questionId: 'tomorrow-1',
+          lessonId: 'rom-1',
+          stage: 0,
+          dueDate: '2026-03-29',
+          lapseCount: 0,
+        },
+        {
+          questionId: 'tomorrow-2',
+          lessonId: 'rom-1',
+          stage: 0,
+          dueDate: '2026-03-29',
+          lapseCount: 0,
+        },
+        {
+          questionId: 'later-1',
+          lessonId: 'rom-1',
+          stage: 1,
+          dueDate: '2026-03-31',
+          lapseCount: 0,
+        },
+      ],
+      '2026-03-28',
+    );
+
+    expect(summary).toEqual({
+      nextDueDate: '2026-03-29',
+      daysUntil: 1,
+      countAtNextDate: 2,
+      totalScheduled: 3,
+    });
+
+    const multiDay = getNextUpcomingReviewSummary(
+      [
+        {
+          questionId: 'in-3-days',
+          lessonId: 'rom-1',
+          stage: 1,
+          dueDate: '2026-03-31',
+          lapseCount: 0,
+        },
+      ],
+      '2026-03-28',
+    );
+
+    expect(multiDay).toEqual({
+      nextDueDate: '2026-03-31',
+      daysUntil: 3,
+      countAtNextDate: 1,
+      totalScheduled: 1,
+    });
+  });
 });
 
 describe('unlocking (strikt pro Volk)', () => {
@@ -690,7 +777,78 @@ describe('StartDashboard', () => {
 
     expect(screen.getByText('Keine Wiederholungen fällig')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Heute wiederholen/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nächste Wiederholung:/i)).not.toBeInTheDocument();
     expect(screen.getByText('0 Tage')).toBeInTheDocument();
     expect(screen.getByText('Tagesziel erreicht')).toBeInTheDocument();
+  });
+
+  it('zeigt den nächsten geplanten Wiederholungstermin für morgen und mehrere Tage an', () => {
+    const tomorrowProgress = createProgress({
+      reviewQueue: [
+        {
+          questionId: 'q-tomorrow-1',
+          lessonId: 'rom-1',
+          stage: 0,
+          dueDate: '2026-04-02',
+          lapseCount: 0,
+        },
+        {
+          questionId: 'q-later',
+          lessonId: 'rom-1',
+          stage: 1,
+          dueDate: '2026-04-04',
+          lapseCount: 0,
+        },
+      ],
+    });
+
+    const { rerender } = render(
+      <StartDashboard
+        profile={createProfile(tomorrowProgress)}
+        civilizations={sampleCivilizations}
+        lessons={sampleLessons}
+        today="2026-04-01"
+        onOpenLesson={vi.fn()}
+        onStartReview={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText('Nächste Wiederholung: morgen (1)'),
+    ).toBeInTheDocument();
+
+    const laterProgress = createProgress({
+      reviewQueue: [
+        {
+          questionId: 'q-in-3-a',
+          lessonId: 'rom-1',
+          stage: 1,
+          dueDate: '2026-04-04',
+          lapseCount: 0,
+        },
+        {
+          questionId: 'q-in-3-b',
+          lessonId: 'rom-1',
+          stage: 1,
+          dueDate: '2026-04-04',
+          lapseCount: 0,
+        },
+      ],
+    });
+
+    rerender(
+      <StartDashboard
+        profile={createProfile(laterProgress)}
+        civilizations={sampleCivilizations}
+        lessons={sampleLessons}
+        today="2026-04-01"
+        onOpenLesson={vi.fn()}
+        onStartReview={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText('Nächste Wiederholung: in 3 Tagen (2)'),
+    ).toBeInTheDocument();
   });
 });

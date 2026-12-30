@@ -7,7 +7,10 @@ import type {
   UserProfile,
 } from '../../types/index.ts';
 import { getDailyGoalStatus } from './engine.ts';
-import { getDueReviewItems } from './spacedRepetition.ts';
+import {
+  getDueReviewItems,
+  getNextUpcomingReviewSummary,
+} from './spacedRepetition.ts';
 import { getEffectiveCurrentStreak } from './streak.ts';
 import {
   getCivilizationLessonStates,
@@ -53,6 +56,10 @@ export function StartDashboard({
   const dailyGoal = getDailyGoalStatus(profile.progress, today);
   const streakDays = getEffectiveCurrentStreak(profile.progress, today);
   const dueItems = getDueReviewItems(profile.progress.reviewQueue, today);
+  const upcoming =
+    dueItems.length === 0
+      ? getNextUpcomingReviewSummary(profile.progress.reviewQueue, today)
+      : null;
   const progressPercent = Math.round(dailyGoal.ratio * 100);
   const formattedTotalXp = profile.progress.totalXp.toLocaleString('de-DE');
 
@@ -162,9 +169,18 @@ export function StartDashboard({
             </button>
           </div>
         ) : (
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            Alle fälligen Fragen wurden bearbeitet. Neue Aufgaben erscheinen automatisch nach dem 1/3/7-Tage-Rhythmus.
-          </p>
+          <div className="mt-2 space-y-2">
+            <p className="text-sm leading-relaxed text-ink-muted">
+              Alle fälligen Fragen wurden bearbeitet. Neue Aufgaben erscheinen automatisch nach dem 1/3/7-Tage-Rhythmus.
+            </p>
+            {upcoming !== null ? (
+              <p className="text-xs font-medium tabular-nums text-bronze">
+                {upcoming.daysUntil === 1
+                  ? `Nächste Wiederholung: morgen (${upcoming.countAtNextDate})`
+                  : `Nächste Wiederholung: in ${upcoming.daysUntil} Tagen (${upcoming.countAtNextDate})`}
+              </p>
+            ) : null}
+          </div>
         )}
       </section>
 

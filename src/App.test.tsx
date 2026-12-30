@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App.tsx';
-import { LESSONS } from './data/index.ts';
+import { ARTIFACTS, EPOCHS, LESSONS } from './data/index.ts';
 import { historicalYearToSliderValue } from './features/lesson/index.ts';
 import {
   CHRONOS_STORAGE_KEYS,
@@ -45,13 +45,14 @@ function seedOnboardedState(overrides?: {
   return state;
 }
 
-describe('App Integration (Phase 1)', () => {
+describe('App Integration (Phase 2)', () => {
   beforeEach(() => {
     localStorage.clear();
     window.location.hash = '#/';
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -111,7 +112,7 @@ describe('App Integration (Phase 1)', () => {
     const activeProfile = persisted.profiles.find(
       (profile) => profile.id === persisted.activeProfileId,
     );
-    expect(persisted.profiles).toHaveLength(2);
+    expect(persisted.profiles).toHaveLength(1);
     expect(activeProfile?.name).toBe('Elena');
     expect(activeProfile?.isGuest).toBe(false);
     expect(activeProfile?.onboardingCompleted).toBe(true);
@@ -119,20 +120,59 @@ describe('App Integration (Phase 1)', () => {
     expect(activeProfile?.progress.dailyGoalXp).toBe(80);
   });
 
-  it('navigiert zwischen Timeline, Museum und Profil (ProfileView)', () => {
+  it('verdrahtet alle 5 Tabs (Timeline, Völker, Museum, Profil inkl. KI-Einstellungen)', () => {
     seedOnboardedState();
     render(<App />);
 
+    // Timeline: 6 Epochen + „Bald verfügbar“
     fireEvent.click(screen.getByRole('link', { name: 'Timeline' }));
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Timeline' }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Weltgeschichte im Überblick',
+      }),
+    ).toBeInTheDocument();
+    for (const epoch of EPOCHS) {
+      expect(
+        screen.getByRole('heading', { level: 2, name: epoch.name }),
+      ).toBeInTheDocument();
+    }
+    expect(screen.getAllByText('Bald verfügbar').length).toBeGreaterThanOrEqual(
+      1,
+    );
+
+    // Völker: Suche + Epochen-Filter
+    fireEvent.click(screen.getByRole('link', { name: 'Völker' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Völker entdecken' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('searchbox', {
+        name: /Völker und Lektionen durchsuchen/i,
+      }),
+    ).toBeInTheDocument();
+    const filterGroup = screen.getByRole('group', {
+      name: 'Nach Epoche filtern',
+    });
+    expect(
+      within(filterGroup).getByRole('button', { name: 'Alle' }),
     ).toBeInTheDocument();
 
+    // Museum: beide Artefakte + Daily Challenge
     fireEvent.click(screen.getByRole('link', { name: 'Museum' }));
     expect(
       screen.getByRole('heading', { level: 1, name: 'Museum' }),
     ).toBeInTheDocument();
+    for (const artifact of ARTIFACTS) {
+      expect(
+        screen.getByRole('heading', { level: 3, name: artifact.title }),
+      ).toBeInTheDocument();
+    }
+    expect(
+      screen.getByRole('button', { name: /Daily Challenge starten/i }),
+    ).toBeInTheDocument();
 
+    // Profil: ProfileView + AiSettingsPanel
     fireEvent.click(screen.getByRole('link', { name: 'Profil' }));
     expect(
       screen.getByRole('region', { name: 'Aktives Profil' }),
@@ -140,6 +180,177 @@ describe('App Integration (Phase 1)', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'Datensicherung' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'KI-Einstellungen' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Google Gemini API' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'OpenRouter' }),
+    ).toBeInTheDocument();
+  });
+
+  it('zeigt nach einer falschen Antwort in Caesar und der Rubikon „Nächste Wiederholung: morgen (1)“ auf Start', () => {
+    seedOnboardedState();
+    const caesarLesson = LESSONS.find((lesson) => lesson.id === 'caesar-rubikon');
+    if (!caesarLesson) {
+      throw new Error('Caesar-Lektion fehlt in LESSONS.');
+    }
+
+    render(<App />);
+    fireEvent.click(
+      screen.getByRole('button', { name: /Caesar und der Rubikon/i }),
+    );
+
+    for (let i = 0; i < caesarLesson.briefingCards.length - 1; i += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Zu den Fragen' }));
+
+    // Frage 1 falsch beantworten
+    fireEvent.click(
+      screen.getByRole('radio', {
+        name: /Er zitiert ausführlich eine göttliche Erscheinung am Flussufer/i,
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 2 richtig
+    fireEvent.click(screen.getByRole('button', { name: 'Mythos' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 3 richtig
+    fireEvent.click(
+      screen.getByRole('button', { name: /Beginn des Gallischen Krieges/i }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: /Belagerung und Fall von Alesia/i }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: /Überschreitung des Rubikon/i }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: /Ermordung Caesars/i }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 4 richtig
+    const slider = screen.getByRole('slider', { name: 'Jahr auswählen' });
+    fireEvent.change(slider, {
+      target: { value: String(historicalYearToSliderValue(-49)) },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 5 richtig
+    const causeEffectQuestion = caesarLesson.questions[4];
+    if (causeEffectQuestion.type !== 'cause_effect') {
+      throw new Error('Erwartete cause_effect-Frage als Frage 5.');
+    }
+    for (const pair of causeEffectQuestion.pairs) {
+      fireEvent.click(screen.getByRole('button', { name: pair.cause }));
+      fireEvent.click(screen.getByRole('button', { name: pair.effect }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen (4/4)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abschließen' }));
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Zurück zur Übersicht' }),
+    );
+    expect(
+      screen.getByText('Nächste Wiederholung: morgen (1)'),
+    ).toBeInTheDocument();
+  });
+
+  it('führt /daily-challenge aus, schließt die 60s-Runde ab und erhöht den Streak auf 1', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 3, 10, 10, 0, 0));
+    seedOnboardedState();
+    window.location.hash = '#/daily-challenge';
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Starten' }));
+
+    expect(screen.getByText('60 s')).toBeInTheDocument();
+
+    // Beantwortet die erste angezeigte Frage unabhängig vom tagesbasierten Rotations-Offset
+    const faktButton = screen.queryByRole('button', { name: 'Fakt' });
+    const radios = screen.queryAllByRole('radio');
+    const yearSlider = screen.queryByRole('slider', { name: 'Jahr auswählen' });
+    if (faktButton) {
+      fireEvent.click(faktButton);
+    } else if (radios.length > 0) {
+      fireEvent.click(radios[0]);
+      fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    } else if (yearSlider) {
+      fireEvent.change(yearSlider, { target: { value: '0' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    } else {
+      const checkOrItems = screen.getAllByRole('button');
+      for (const btn of checkOrItems) {
+        if (btn.textContent?.includes('Prüfen')) {
+          break;
+        }
+        const label = btn.getAttribute('aria-label') ?? '';
+        if (label !== 'Daily Challenge beenden') {
+          fireEvent.click(btn);
+        }
+      }
+      const checkBtn = screen.queryByRole('button', { name: /Prüfen/i });
+      if (checkBtn) {
+        fireEvent.click(checkBtn);
+      }
+    }
+
+    expect(screen.getByRole('button', { name: 'Nächste Frage' })).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Auswertung' }),
+    ).toBeInTheDocument();
+    const resultRegion = screen.getByRole('region', {
+      name: 'Ergebnis der Daily Challenge',
+    });
+    expect(within(resultRegion).getByText('Beantwortet').previousElementSibling).toHaveTextContent('1');
+
+    const persisted = loadAppState();
+    expect(persisted.profiles[0].progress.currentStreak).toBe(1);
+    expect(persisted.profiles[0].progress.completedDailyChallenges).toContain(
+      '2026-04-10',
+    );
+  });
+
+  it('zeigt AudioNarrationBar (ohne Slider) und öffnet/schließt AiChatDrawer per Escape in Caesar und der Rubikon', () => {
+    seedOnboardedState();
+    render(<App />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Caesar und der Rubikon/i }),
+    );
+
+    const audioRegion = screen.getByRole('region', { name: 'Vorlesen' });
+    expect(audioRegion).toBeInTheDocument();
+    expect(
+      within(audioRegion).queryByRole('slider'),
+    ).not.toBeInTheDocument();
+    expect(
+      within(audioRegion).queryByRole('button', { name: 'Pause' }),
+    ).not.toBeInTheDocument();
+
+    const askButton = screen.getByRole('button', { name: 'KI fragen' });
+    expect(askButton).toBeInTheDocument();
+
+    fireEvent.click(askButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('startet Caesar und der Rubikon mit gekapseltem Theme data-theme="rom" ohne Hauptnavigation', () => {

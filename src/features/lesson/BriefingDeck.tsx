@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { BriefingCard, SourceReference } from '../../types/index.ts';
 import { SourceBadges, UncertaintyNote } from './editorialMeta.tsx';
 import { LESSON_VARS } from './themeTokens.ts';
@@ -10,6 +10,8 @@ export interface BriefingDeckProps {
   sources: readonly SourceReference[];
   onComplete: () => void;
   onExit?: () => void;
+  renderCardAudio?: (card: BriefingCard) => ReactNode;
+  renderCardActions?: (card: BriefingCard) => ReactNode;
 }
 
 const SWIPE_THRESHOLD_PX = 75;
@@ -23,6 +25,8 @@ export function BriefingDeck({
   sources,
   onComplete,
   onExit,
+  renderCardAudio,
+  renderCardActions,
 }: BriefingDeckProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -53,6 +57,8 @@ export function BriefingDeck({
 
   const safeIndex = Math.min(Math.max(0, currentIndex), cards.length - 1);
   const currentCard = cards[safeIndex];
+  const cardAudio = renderCardAudio?.(currentCard);
+  const cardActions = renderCardActions?.(currentCard);
   const isFirst = safeIndex === 0;
   const isLast = safeIndex === cards.length - 1;
   const progressPercent = ((safeIndex + 1) / cards.length) * 100;
@@ -167,6 +173,8 @@ export function BriefingDeck({
               </h2>
             </div>
 
+            {cardAudio ? cardAudio : null}
+
             <p
               className="text-[15px] leading-[1.7]"
               style={{ color: LESSON_VARS.ink }}
@@ -206,6 +214,8 @@ export function BriefingDeck({
               sources={sources}
               label="Quellen"
             />
+
+            {cardActions ? cardActions : null}
           </motion.article>
         </AnimatePresence>
       </main>

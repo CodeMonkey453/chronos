@@ -1,5 +1,5 @@
 import { MotionConfig } from 'framer-motion';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, Sparkles, X } from 'lucide-react';
 import { useState } from 'react';
 import {
   HashRouter,
@@ -10,14 +10,22 @@ import {
   useParams,
 } from 'react-router';
 import { AppShell } from './components/AppShell.tsx';
-import { TabPlaceholder } from './components/TabPlaceholder.tsx';
 import {
+  ARTIFACTS,
   CIVILIZATIONS,
   EPOCHS,
+  getAllQuestions,
   getLessonById,
   getQuestionById,
   LESSONS,
 } from './data/index.ts';
+import {
+  AiChatDrawer,
+  AiSettingsPanel,
+  type AiChatContext,
+} from './features/ai-chat/index.ts';
+import { AudioNarrationBar } from './features/audio/index.ts';
+import { CivilizationsView, TimelineView } from './features/explore/index.ts';
 import {
   getDueReviewItems,
   StartDashboard,
@@ -27,20 +35,131 @@ import {
   ReviewSession,
   type ReviewSessionItem,
 } from './features/lesson/index.ts';
+import {
+  DailyChallengeSession,
+  MuseumView,
+  type DailyChallengePoolItem,
+} from './features/museum/index.ts';
 import { OnboardingView, ProfileView } from './features/profile/index.ts';
 import {
   useChronosState,
   type UseChronosStateResult,
 } from './hooks/useChronosState.ts';
 import type {
+  AiSettings,
+  BriefingCard,
   EpochId,
+  HistoricalUncertainty,
+  Lesson,
   LessonResult,
   LocalDateString,
   ProfileIconId,
+  Question,
   ReviewQueueItem,
   ReviewResult,
+  SourceReference,
 } from './types/index.ts';
 import { getTodayLocalDate } from './utils/localDate.ts';
+
+const DAILY_CHALLENGE_POOL: readonly DailyChallengePoolItem[] =
+  getAllQuestions().map(({ question, lesson }) => ({
+    question,
+    lessonTitle: lesson.title,
+    sources: lesson.sources,
+  }));
+
+function formatSourcesSummary(
+  sourceIds: readonly string[],
+  sources: readonly SourceReference[],
+): string | undefined {
+  if (sourceIds.length === 0 || sources.length === 0) {
+    return undefined;
+  }
+  const byId = new Map<string, SourceReference>();
+  for (const source of sources) {
+    byId.set(source.id, source);
+  }
+  const lines: string[] = [];
+  const seen = new Set<string>();
+  for (const id of sourceIds) {
+    if (seen.has(id)) {
+      continue;
+    }
+    const source = byId.get(id);
+    if (!source) {
+      continue;
+    }
+    seen.add(id);
+    const meta = [source.passage, source.yearOrPeriod]
+      .filter(Boolean)
+      .join(', ');
+    lines.push(
+      `${source.author}: ${source.title}${meta ? ` (${meta})` : ''}${source.note ? ` — ${source.note}` : ''}`,
+    );
+  }
+  return lines.length > 0 ? lines.join('\n') : undefined;
+}
+
+function formatUncertaintySummary(
+  uncertainty: HistoricalUncertainty | undefined,
+): string | undefined {
+  if (!uncertainty) {
+    return undefined;
+  }
+  return uncertainty.details
+    ? `${uncertainty.summary} ${uncertainty.details}`
+    : uncertainty.summary;
+}
+
+function buildCardAiContext(lesson: Lesson, card: BriefingCard): AiChatContext {
+  return {
+    lessonTitle: lesson.title,
+    periodLabel: lesson.periodLabel,
+    historicalFigure: lesson.historicalFigure,
+    cardTitle: card.title,
+    cardBody: card.body,
+    uncertaintySummary: formatUncertaintySummary(card.uncertainty),
+    sourcesSummary: formatSourcesSummary(card.sourceIds, lesson.sources),
+  };
+}
+
+function buildQuestionAiContext(
+  lesson: Lesson,
+  question: Question,
+): AiChatContext {
+  return {
+    lessonTitle: lesson.title,
+    periodLabel: lesson.periodLabel,
+    historicalFigure: lesson.historicalFigure,
+    questionPrompt: question.prompt,
+    explanation: question.explanation,
+    uncertaintySummary: formatUncertaintySummary(question.uncertainty),
+    sourcesSummary: formatSourcesSummary(question.sourceIds, lesson.sources),
+  };
+}
+
+interface AskAiButtonProps {
+  onClick: () => void;
+}
+
+function AskAiButton({ onClick }: AskAiButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+      style={{
+        backgroundColor: 'var(--lesson-surface-muted, #f2eee6)',
+        borderColor: 'var(--lesson-border, #e5dfd5)',
+        color: 'var(--lesson-ink, #181715)',
+        outlineColor: 'var(--lesson-accent, #8a5a32)',
+      }}
+    >
+      <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <span>KI fragen</span>
+    </button>
+  );
+}
 
 function buildDueReviewItems(
   reviewQueue: readonly ReviewQueueItem[],
@@ -142,16 +261,23 @@ function EditorialNoticeScreen({
 interface LessonRouteProps {
   profileId: string;
   hapticsEnabled: boolean;
+  audioPlaybackRate: number;
+  aiSettings: AiSettings;
+  onPlaybackRateChange: (rate: number) => void;
   onCompleteLesson: (profileId: string, result: LessonResult) => void;
 }
 
 function LessonRoute({
   profileId,
   hapticsEnabled,
+  audioPlaybackRate,
+  aiSettings,
+  onPlaybackRateChange,
   onCompleteLesson,
 }: LessonRouteProps) {
   const { lessonId } = useParams();
   const navigate = useNavigate();
+  const [chatContext, setChatContext] = useState<AiChatContext | null>(null);
   const lesson = lessonId ? getLessonById(lessonId) : undefined;
 
   if (!lesson) {
@@ -166,13 +292,52 @@ function LessonRoute({
   }
 
   return (
-    <LessonSession
-      key={`${profileId}:${lesson.id}`}
-      lesson={lesson}
-      hapticsEnabled={hapticsEnabled}
-      onComplete={(result) => onCompleteLesson(profileId, result)}
-      onExit={() => navigate('/')}
-    />
+    <>
+      <LessonSession
+        key={`${profileId}:${lesson.id}`}
+        lesson={lesson}
+        hapticsEnabled={hapticsEnabled}
+        onComplete={(result) => onCompleteLesson(profileId, result)}
+        onExit={() => navigate('/')}
+        renderBriefingAudio={(card) => (
+          <AudioNarrationBar
+            text={`${card.title}. ${card.body}${card.keyTakeaway ? ` ${card.keyTakeaway}` : ''}`}
+            audioSrc={card.audioSrc}
+            playbackRate={audioPlaybackRate}
+            onPlaybackRateChange={onPlaybackRateChange}
+          />
+        )}
+        renderBriefingActions={(card) => (
+          <AskAiButton
+            onClick={() => setChatContext(buildCardAiContext(lesson, card))}
+          />
+        )}
+        renderQuestionActions={(question) => (
+          <AskAiButton
+            onClick={() =>
+              setChatContext(buildQuestionAiContext(lesson, question))
+            }
+          />
+        )}
+      />
+
+      <AiChatDrawer
+        open={chatContext !== null}
+        onClose={() => setChatContext(null)}
+        context={
+          chatContext ?? {
+            lessonTitle: lesson.title,
+            periodLabel: lesson.periodLabel,
+            historicalFigure: lesson.historicalFigure,
+          }
+        }
+        aiSettings={aiSettings}
+        onOpenSettings={() => {
+          setChatContext(null);
+          navigate('/profil');
+        }}
+      />
+    </>
   );
 }
 
@@ -272,33 +437,44 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
         <Route
           path="/timeline"
           element={
-            <TabPlaceholder
-              kicker="Epochen"
-              title="Timeline"
-              description="Sechs Epochen von der Frühgeschichte bis ins 20. Jahrhundert in chronologischer Ordnung."
-              phaseNote="In Phase 2 werden hier alle sechs Epochen mit direktem Einstieg in vorhandene Lektionen und ehrlicher „Bald verfügbar“-Kennzeichnung aufgebaut."
+            <TimelineView
+              epochs={EPOCHS}
+              civilizations={CIVILIZATIONS}
+              lessons={LESSONS}
+              completedLessons={activeProfile.progress.completedLessons}
+              onOpenLesson={(lessonId) =>
+                navigate(`/lektion/${encodeURIComponent(lessonId)}`)
+              }
             />
           }
         />
         <Route
           path="/voelker"
           element={
-            <TabPlaceholder
-              kicker="Kulturen"
-              title="Völker"
-              description="Lernpfade gegliedert nach historischen Gesellschaften, Regionen und Zeiträumen."
-              phaseNote="In Phase 2 folgt die durchsuchbare Übersicht mit Freischaltungs-Status pro Volk."
+            <CivilizationsView
+              epochs={EPOCHS}
+              civilizations={CIVILIZATIONS}
+              lessons={LESSONS}
+              completedLessons={activeProfile.progress.completedLessons}
+              onOpenLesson={(lessonId) =>
+                navigate(`/lektion/${encodeURIComponent(lessonId)}`)
+              }
             />
           }
         />
         <Route
           path="/museum"
           element={
-            <TabPlaceholder
-              kicker="Sammlung"
-              title="Museum"
-              description="Ausgewählte Artefakte mit Quellenangaben, Materialhinweisen und offenen Forschungsfragen."
-              phaseNote="Ab Phase 2 findest du hier Artefakte, Empfehlungen nach deinen Interessen und die tägliche 60-Sekunden-Herausforderung."
+            <MuseumView
+              profile={activeProfile}
+              epochs={EPOCHS}
+              artifacts={ARTIFACTS}
+              lessons={LESSONS}
+              today={today}
+              onOpenLesson={(lessonId) =>
+                navigate(`/lektion/${encodeURIComponent(lessonId)}`)
+              }
+              onStartDailyChallenge={() => navigate('/daily-challenge')}
             />
           }
         />
@@ -314,17 +490,51 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
               onUpdateProfile={chronos.updateProfile}
               onDeleteProfile={chronos.deleteProfileById}
               onImportProfileJson={chronos.importProfileJson}
+              extraSections={
+                <AiSettingsPanel
+                  settings={chronos.aiSettings}
+                  onChangeProvider={chronos.setAiProvider}
+                  onSaveOpenRouter={chronos.updateOpenRouterConfig}
+                  onSaveGemini={chronos.updateGeminiConfig}
+                  onClearSecrets={chronos.clearStoredAiSecrets}
+                />
+              }
             />
           }
         />
       </Route>
 
       <Route
+        path="/daily-challenge"
+        element={
+          <DailyChallengeSession
+            key={`${activeProfile.id}:${today}`}
+            pool={DAILY_CHALLENGE_POOL}
+            today={today}
+            hapticsEnabled={activeProfile.preferences.hapticsEnabled}
+            alreadyCompletedToday={activeProfile.progress.completedDailyChallenges.includes(
+              today,
+            )}
+            onComplete={(result) =>
+              chronos.completeDailyChallenge(activeProfile.id, result)
+            }
+            onExit={() => navigate('/museum')}
+          />
+        }
+      />
+      <Route
         path="/lektion/:lessonId"
         element={
           <LessonRoute
             profileId={activeProfile.id}
             hapticsEnabled={activeProfile.preferences.hapticsEnabled}
+            audioPlaybackRate={activeProfile.preferences.audioPlaybackRate}
+            aiSettings={chronos.aiSettings}
+            onPlaybackRateChange={(rate) =>
+              chronos.updateProfile({
+                preferences: { audioPlaybackRate: rate },
+              })
+            }
             onCompleteLesson={chronos.completeLesson}
           />
         }

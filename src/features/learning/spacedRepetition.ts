@@ -134,6 +134,13 @@ export function applyReviewResultToQueue(
   return nextQueue;
 }
 
+export interface UpcomingReviewSummary {
+  nextDueDate: LocalDateString;
+  daysUntil: number;
+  countAtNextDate: number;
+  totalScheduled: number;
+}
+
 /**
  * Liefert alle am angegebenen Tag fälligen (oder überfälligen) Wiederholungen,
  * sortiert nach Fälligkeitsdatum aufsteigend und anschließend nach Stufe.
@@ -157,4 +164,48 @@ export function getDueReviewItems(
       }
       return a.questionId.localeCompare(b.questionId);
     });
+}
+
+/**
+ * Ermittelt den frühesten zukünftigen Wiederholungstermin (DST-sicher).
+ * Liefert null, wenn keine zukünftigen Einträge geplant sind.
+ */
+export function getNextUpcomingReviewSummary(
+  queue: readonly ReviewQueueItem[],
+  today: LocalDateString,
+): UpcomingReviewSummary | null {
+  parseLocalDate(today);
+
+  let nextDueDate: LocalDateString | null = null;
+  let daysUntil = Number.POSITIVE_INFINITY;
+  let countAtNextDate = 0;
+  let totalScheduled = 0;
+
+  for (const item of queue) {
+    const diff = diffLocalDays(today, item.dueDate);
+    if (diff <= 0) {
+      continue;
+    }
+
+    totalScheduled += 1;
+
+    if (diff < daysUntil) {
+      daysUntil = diff;
+      nextDueDate = item.dueDate;
+      countAtNextDate = 1;
+    } else if (diff === daysUntil) {
+      countAtNextDate += 1;
+    }
+  }
+
+  if (nextDueDate === null) {
+    return null;
+  }
+
+  return {
+    nextDueDate,
+    daysUntil,
+    countAtNextDate,
+    totalScheduled,
+  };
 }

@@ -7,7 +7,9 @@ export {
   applyReviewResultToQueue,
   enqueueWrongQuestions,
   getDueReviewItems,
+  getNextUpcomingReviewSummary,
 } from './spacedRepetition.ts';
+export type { UpcomingReviewSummary } from './spacedRepetition.ts';
 export {
   getCivilizationLessonStates,
   isLessonUnlocked,

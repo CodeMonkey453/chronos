@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  applyDailyChallengeResult,
   applyLessonResult,
   applyReviewResult,
 } from '../features/learning/index.ts';
@@ -15,9 +16,24 @@ import {
   type CreateProfileInput,
   type UpdateProfilePatch,
 } from '../features/profile/index.ts';
-import { loadAppState, saveAppState } from '../storage/index.ts';
+import {
+  DEFAULT_GEMINI_MODEL,
+  DEFAULT_OPENROUTER_MODEL,
+  clearAiSecrets,
+  loadAiSettings,
+  loadAppState,
+  saveAiProvider,
+  saveAppState,
+  saveGeminiConfig,
+  saveOpenRouterConfig,
+} from '../storage/index.ts';
 import type {
+  AiProvider,
+  AiSettings,
+  DailyChallengeResult,
+  GeminiConfig,
   LessonResult,
+  OpenRouterConfig,
   PersistedAppState,
   ReviewResult,
   StorageWriteResult,
@@ -54,12 +70,17 @@ function loadInitialState(): InitialChronosLoad {
 export interface UseChronosStateResult {
   state: PersistedAppState;
   activeProfile: UserProfile;
+  aiSettings: AiSettings;
   storageErrorMessage: string | null;
   dismissStorageError: () => void;
   continueAsGuest: () => void;
   completePersonalOnboarding: (input: CreateProfileInput) => void;
   completeLesson: (profileId: string, result: LessonResult) => void;
   completeReview: (profileId: string, result: ReviewResult) => void;
+  completeDailyChallenge: (
+    profileId: string,
+    result: DailyChallengeResult,
+  ) => void;
   switchProfile: (profileId: string) => void;
   createProfile: (input: CreateProfileInput) => void;
   updateProfile: (patch: UpdateProfilePatch) => void;
@@ -67,6 +88,10 @@ export interface UseChronosStateResult {
   importProfileJson: (
     rawJson: string,
   ) => { ok: true; profileName: string } | { ok: false; error: string };
+  setAiProvider: (provider: AiProvider) => void;
+  updateOpenRouterConfig: (config: OpenRouterConfig) => void;
+  updateGeminiConfig: (config: GeminiConfig) => void;
+  clearStoredAiSecrets: () => void;
 }
 
 /**
@@ -77,19 +102,28 @@ export interface UseChronosStateResult {
 export function useChronosState(): UseChronosStateResult {
   const [initial] = useState<InitialChronosLoad>(loadInitialState);
   const [state, setState] = useState<PersistedAppState>(initial.state);
+  const [aiSettings, setAiSettings] = useState<AiSettings>(() =>
+    loadAiSettings(),
+  );
   const [storageErrorMessage, setStorageErrorMessage] = useState<string | null>(
     null,
   );
   const stateRef = useRef<PersistedAppState>(initial.state);
 
-  const persistState = useCallback((nextState: PersistedAppState) => {
-    const writeResult = saveAppState(nextState);
+  const handleStorageWrite = useCallback((writeResult: StorageWriteResult) => {
     if (!writeResult.ok) {
       setStorageErrorMessage(getStorageErrorMessage(writeResult.reason));
     } else {
       setStorageErrorMessage(null);
     }
   }, []);
+
+  const persistState = useCallback(
+    (nextState: PersistedAppState) => {
+      handleStorageWrite(saveAppState(nextState));
+    },
+    [handleStorageWrite],
+  );
 
   useEffect(() => {
     if (!initial.needsPersist) {
@@ -120,13 +154,24 @@ export function useChronosState(): UseChronosStateResult {
 
   const completePersonalOnboarding = useCallback(
     (input: CreateProfileInput) => {
-      commitState(
-        (prev) =>
-          createLocalProfile(prev, {
-            ...input,
-            onboardingCompleted: true,
-          }).state,
-      );
+      commitState((prev) => {
+        const cleanedProfiles = prev.profiles.filter(
+          (profile) => !(profile.isGuest && !profile.onboardingCompleted),
+        );
+        const baseState: PersistedAppState = {
+          ...prev,
+          activeProfileId: cleanedProfiles.some(
+            (profile) => profile.id === prev.activeProfileId,
+          )
+            ? prev.activeProfileId
+            : (cleanedProfiles[0]?.id ?? null),
+          profiles: cleanedProfiles,
+        };
+        return createLocalProfile(baseState, {
+          ...input,
+          onboardingCompleted: true,
+        }).state;
+      });
     },
     [commitState],
   );
@@ -153,6 +198,20 @@ export function useChronosState(): UseChronosStateResult {
           return prev;
         }
         const nextProgress = applyReviewResult(target.progress, result);
+        return updateProfileProgress(prev, profileId, nextProgress);
+      });
+    },
+    [commitState],
+  );
+
+  const completeDailyChallenge = useCallback(
+    (profileId: string, result: DailyChallengeResult) => {
+      commitState((prev) => {
+        const target = prev.profiles.find((profile) => profile.id === profileId);
+        if (!target) {
+          return prev;
+        }
+        const nextProgress = applyDailyChallengeResult(target.progress, result);
         return updateProfileProgress(prev, profileId, nextProgress);
       });
     },
@@ -218,21 +277,74 @@ export function useChronosState(): UseChronosStateResult {
     [persistState],
   );
 
+  const setAiProvider = useCallback(
+    (provider: AiProvider) => {
+      setAiSettings((prev) => ({ ...prev, activeProvider: provider }));
+      handleStorageWrite(saveAiProvider(provider));
+    },
+    [handleStorageWrite],
+  );
+
+  const updateOpenRouterConfig = useCallback(
+    (config: OpenRouterConfig) => {
+      const normalized: OpenRouterConfig = {
+        apiKey: config.apiKey.trim(),
+        modelId: config.modelId.trim() || DEFAULT_OPENROUTER_MODEL,
+      };
+      setAiSettings((prev) => ({ ...prev, openrouter: normalized }));
+      handleStorageWrite(saveOpenRouterConfig(normalized));
+    },
+    [handleStorageWrite],
+  );
+
+  const updateGeminiConfig = useCallback(
+    (config: GeminiConfig) => {
+      const normalized: GeminiConfig = {
+        apiKey: config.apiKey.trim(),
+        modelId: config.modelId.trim() || DEFAULT_GEMINI_MODEL,
+      };
+      setAiSettings((prev) => ({ ...prev, gemini: normalized }));
+      handleStorageWrite(saveGeminiConfig(normalized));
+    },
+    [handleStorageWrite],
+  );
+
+  const clearStoredAiSecrets = useCallback(() => {
+    setAiSettings((prev) => ({
+      activeProvider: prev.activeProvider,
+      openrouter: {
+        apiKey: '',
+        modelId: DEFAULT_OPENROUTER_MODEL,
+      },
+      gemini: {
+        apiKey: '',
+        modelId: DEFAULT_GEMINI_MODEL,
+      },
+    }));
+    handleStorageWrite(clearAiSecrets());
+  }, [handleStorageWrite]);
+
   const activeProfile = getActiveProfile(state) ?? state.profiles[0];
 
   return {
     state,
     activeProfile,
+    aiSettings,
     storageErrorMessage,
     dismissStorageError,
     continueAsGuest,
     completePersonalOnboarding,
     completeLesson,
     completeReview,
+    completeDailyChallenge,
     switchProfile,
     createProfile,
     updateProfile,
     deleteProfileById,
     importProfileJson,
+    setAiProvider,
+    updateOpenRouterConfig,
+    updateGeminiConfig,
+    clearStoredAiSecrets,
   };
 }
