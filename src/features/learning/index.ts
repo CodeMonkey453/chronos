@@ -1,5 +1,27 @@
 /**
  * Feature: Lernsystem (XP, Streak, Freischaltung pro Volk, 1/3/7-Wiederholung).
- * Implementierung folgt in Phase 1 (@worker-lernsystem).
  */
-export {};
+export { getEffectiveCurrentStreak, updateStreak } from './streak.ts';
+export {
+  REVIEW_INTERVAL_DAYS,
+  applyReviewResultToQueue,
+  enqueueWrongQuestions,
+  getDueReviewItems,
+} from './spacedRepetition.ts';
+export {
+  getCivilizationLessonStates,
+  isLessonUnlocked,
+} from './unlocking.ts';
+export type {
+  CivilizationLessonState,
+  LessonUnlockStatus,
+} from './unlocking.ts';
+export {
+  applyDailyChallengeResult,
+  applyLessonResult,
+  applyReviewResult,
+  getDailyGoalStatus,
+} from './engine.ts';
+export type { DailyGoalStatus } from './engine.ts';
+export { StartDashboard } from './StartDashboard.tsx';
+export type { StartDashboardProps } from './StartDashboard.tsx';

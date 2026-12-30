@@ -1,0 +1,560 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type {
+  BriefingCard,
+  CauseEffectQuestion,
+  FactOrMythQuestion,
+  Lesson,
+  LessonResult,
+  MultipleChoiceQuestion,
+  QuestionEvaluation,
+  ReviewResult,
+  SourceReference,
+  TimelineOrderQuestion,
+  YearSliderQuestion,
+} from '../../types/index.ts';
+import { getTodayLocalDate } from '../../utils/localDate.ts';
+import { yearDistance } from '../../utils/yearMath.ts';
+import {
+  BriefingDeck,
+  CauseEffectView,
+  evaluateYearSlider,
+  FactOrMythView,
+  historicalYearToSliderValue,
+  LessonSession,
+  MultipleChoiceView,
+  QuestionRenderer,
+  ReviewSession,
+  sliderValueToHistoricalYear,
+  TimelineOrderView,
+  triggerHaptic,
+  YearSliderView,
+} from './index.ts';
+
+const SAMPLE_SOURCES: readonly SourceReference[] = [
+  {
+    id: 'src-caesar',
+    author: 'Gaius Iulius Caesar',
+    title: 'Commentarii de bello civili',
+    passage: 'Buch I, 7–8',
+    yearOrPeriod: '49 v. Chr.',
+    note: 'Zeitgenössische Eigendarstellung.',
+  },
+  {
+    id: 'src-sueton',
+    author: 'Sueton',
+    title: 'De vita Caesarum',
+    passage: 'Divus Iulius, 31–33',
+    yearOrPeriod: 'um 120 n. Chr.',
+  },
+];
+
+const SAMPLE_MC: MultipleChoiceQuestion = {
+  id: 'q-mc-1',
+  lessonId: 'les-rom-1',
+  type: 'multiple_choice',
+  prompt: 'Welchen Fluss überquerte Caesar im Jahr 49 v. Chr.?',
+  options: [
+    { id: 'opt-a', text: 'Po' },
+    { id: 'opt-b', text: 'Rubikon' },
+    { id: 'opt-c', text: 'Tiber' },
+  ],
+  correctOptionId: 'opt-b',
+  explanation: 'Der Rubikon bildete die Grenze zwischen Gallia Cisalpina und Italien.',
+  sourceIds: ['src-sueton'],
+  xpReward: 15,
+};
+
+const SAMPLE_FM: FactOrMythQuestion = {
+  id: 'q-fm-1',
+  lessonId: 'les-rom-1',
+  type: 'fact_or_myth',
+  prompt: 'Prüfe die folgende Aussage zur römischen Republik.',
+  statement: 'Die römische Republik hatte zwei Konsuln an der Spitze.',
+  isFact: true,
+  explanation: 'Die Annuität und Kollegialität zweier Konsuln sollten Alleinherrschaft verhindern.',
+  sourceIds: ['src-caesar'],
+  xpReward: 10,
+};
+
+const SAMPLE_TIMELINE: TimelineOrderQuestion = {
+  id: 'q-tl-1',
+  lessonId: 'les-rom-1',
+  type: 'timeline_order',
+  prompt: 'Ordne die Ereignisse chronologisch.',
+  items: [
+    { id: 'ev-1', label: 'Zwölftafelgesetz', year: -450, yearLabel: 'um 450 v. Chr.' },
+    { id: 'ev-2', label: 'Überschreitung des Rubikon', year: -49 },
+    { id: 'ev-3', label: 'Prinzipat unter Augustus', year: -27 },
+  ],
+  correctOrderIds: ['ev-1', 'ev-2', 'ev-3'],
+  explanation: 'Die Zwölftafeln stammen aus der frühen Republik, der Rubikon-Übergang markiert den Bürgerkrieg, Augustus begründet das Prinzipat.',
+  sourceIds: ['src-caesar'],
+  xpReward: 20,
+};
+
+const SAMPLE_SLIDER: YearSliderQuestion = {
+  id: 'q-ys-1',
+  lessonId: 'les-rom-1',
+  type: 'year_slider',
+  prompt: 'Wann überschritt Caesar den Rubikon?',
+  minYear: -55,
+  maxYear: -43,
+  correctYear: -49,
+  exactTolerance: 0,
+  partialTolerance: 2,
+  explanation: 'Die Überschreitung erfolgte im Januar 49 v. Chr.',
+  sourceIds: ['src-caesar', 'src-sueton'],
+  uncertainty: {
+    summary: 'Das genaue Tagesdatum im Januar ist in der Forschung umstritten.',
+  },
+  xpReward: 20,
+};
+
+const SAMPLE_BOUNDARY_SLIDER: YearSliderQuestion = {
+  id: 'q-ys-boundary',
+  lessonId: 'les-rom-1',
+  type: 'year_slider',
+  prompt: 'Schätze den Epochenübergang.',
+  minYear: -3,
+  maxYear: 3,
+  correctYear: 1,
+  exactTolerance: 0,
+  partialTolerance: 1,
+  explanation: 'Auf 1 v. Chr. folgt unmittelbar 1 n. Chr.; ein Jahr 0 existiert nicht.',
+  sourceIds: [],
+  xpReward: 15,
+};
+
+const SAMPLE_CAUSE_EFFECT: CauseEffectQuestion = {
+  id: 'q-ce-1',
+  lessonId: 'les-rom-1',
+  type: 'cause_effect',
+  prompt: 'Ordne Ursachen und Wirkungen zu.',
+  pairs: [
+    { id: 'ce-a', cause: 'Senatsbeschluss gegen Caesar', effect: 'Marsch über den Rubikon' },
+    { id: 'ce-b', cause: 'Ermordung Caesars', effect: 'Neuer Bürgerkrieg' },
+    { id: 'ce-c', cause: 'Sieg bei Actium', effect: 'Alleinherrschaft des Octavian' },
+  ],
+  explanation: 'Jeder politische Einschnitt löste eine direkte Gegenreaktion aus.',
+  sourceIds: ['src-sueton'],
+  xpReward: 20,
+};
+
+const SAMPLE_BRIEFING: readonly BriefingCard[] = [
+  {
+    id: 'b-1',
+    yearLabel: '49 v. Chr.',
+    title: 'Der Weg an den Rubikon',
+    body: 'Im Winter 49 v. Chr. spitzte sich der Konflikt zwischen Caesar und dem Senat zu.',
+    keyTakeaway: 'Die Grenze galt als rechtliches Symbol der Republik.',
+    uncertainty: {
+      summary: 'Die berühmten Worte sollen erst später literarisch verdichtet worden sein.',
+      details: 'Antike Autoren zitieren den Ausspruch leicht unterschiedlich.',
+    },
+    sourceIds: ['src-caesar', 'src-sueton'],
+  },
+  {
+    id: 'b-2',
+    yearLabel: '44 v. Chr.',
+    title: 'Iden des März',
+    body: 'Die Verschwörung gegen Caesar beendete die Diktatur, stellte die alte Ordnung aber nicht wieder her.',
+    sourceIds: ['src-sueton'],
+  },
+];
+
+const SAMPLE_LESSON: Lesson = {
+  id: 'les-rom-1',
+  civilizationId: 'civ-rom',
+  epochId: 'antike',
+  themeId: 'rom',
+  orderInCivilization: 1,
+  title: 'Der Übergang zur Monarchie',
+  subtitle: 'Von der Krise der späten Republik bis zum Rubikon.',
+  periodLabel: '50–27 v. Chr.',
+  estimatedMinutes: 6,
+  briefingCards: SAMPLE_BRIEFING,
+  questions: [SAMPLE_MC, SAMPLE_FM],
+  sources: SAMPLE_SOURCES,
+};
+
+const originalVibrateDescriptor = Object.getOwnPropertyDescriptor(
+  navigator,
+  'vibrate',
+);
+
+afterEach(() => {
+  if (originalVibrateDescriptor) {
+    Object.defineProperty(navigator, 'vibrate', originalVibrateDescriptor);
+  } else {
+    Reflect.deleteProperty(navigator, 'vibrate');
+  }
+  vi.restoreAllMocks();
+});
+
+describe('haptics', () => {
+  it('respektiert enabled=false und wirft nicht bei fehlender oder werfender vibrate-API', () => {
+    const vibrateMock = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', {
+      value: vibrateMock,
+      configurable: true,
+    });
+
+    triggerHaptic('success', false);
+    expect(vibrateMock).not.toHaveBeenCalled();
+
+    triggerHaptic('success', true);
+    expect(vibrateMock).toHaveBeenCalledTimes(1);
+
+    Object.defineProperty(navigator, 'vibrate', {
+      value: undefined,
+      configurable: true,
+    });
+    expect(() => triggerHaptic('error', true)).not.toThrow();
+
+    Object.defineProperty(navigator, 'vibrate', {
+      value: () => {
+        throw new Error('Blocked');
+      },
+      configurable: true,
+    });
+    expect(() => triggerHaptic('tap', true)).not.toThrow();
+  });
+});
+
+describe('yearSliderScoring', () => {
+  it('schließt das Jahr 0 mathematisch aus und berechnet korrekte Abstände', () => {
+    expect(yearDistance(-1, 1)).toBe(1);
+    expect(historicalYearToSliderValue(1)).toBe(1);
+    expect(historicalYearToSliderValue(-1)).toBe(0);
+    expect(sliderValueToHistoricalYear(1)).toBe(1);
+    expect(sliderValueToHistoricalYear(0)).toBe(-1);
+    expect(sliderValueToHistoricalYear(-0.2)).toBe(-1);
+    expect(sliderValueToHistoricalYear(-1)).toBe(-2);
+
+    for (let astro = -5; astro <= 5; astro += 1) {
+      expect(sliderValueToHistoricalYear(astro)).not.toBe(0);
+    }
+  });
+
+  it('bewertet exakt, teilweise (0.5) und falsch', () => {
+    expect(evaluateYearSlider(SAMPLE_SLIDER, -49)).toMatchObject({
+      questionId: 'q-ys-1',
+      isCorrect: true,
+      scoreRatio: 1,
+      earnedXp: 20,
+    });
+
+    expect(evaluateYearSlider(SAMPLE_SLIDER, -47)).toMatchObject({
+      questionId: 'q-ys-1',
+      isCorrect: true,
+      scoreRatio: 0.5,
+      earnedXp: 10,
+    });
+
+    expect(evaluateYearSlider(SAMPLE_SLIDER, -43)).toMatchObject({
+      questionId: 'q-ys-1',
+      isCorrect: false,
+      scoreRatio: 0,
+      earnedXp: 0,
+    });
+
+    expect(
+      evaluateYearSlider(SAMPLE_BOUNDARY_SLIDER, -1),
+    ).toMatchObject({
+      isCorrect: true,
+      scoreRatio: 0.5,
+      earnedXp: 8,
+    });
+  });
+});
+
+describe('5 Fragekomponenten', () => {
+  it('MultipleChoiceView prüft ausgewählte Option und meldet Evaluation', () => {
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(<MultipleChoiceView question={SAMPLE_MC} onAnswer={onAnswer} />);
+
+    const submitBtn = screen.getByRole('button', { name: 'Prüfen' });
+    expect(submitBtn).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('radio', { name: /Rubikon/ }));
+    expect(submitBtn).toBeEnabled();
+    fireEvent.click(submitBtn);
+
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-mc-1',
+        isCorrect: true,
+        scoreRatio: 1,
+        earnedXp: 15,
+      }),
+    );
+  });
+
+  it('FactOrMythView schützt gegen Zurück-Geste und unterstützt explizite Buttons', () => {
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(<FactOrMythView question={SAMPLE_FM} onAnswer={onAnswer} />);
+
+    const card = screen.getByTestId('fact-or-myth-card');
+    expect(card.style.touchAction).toBe('pan-y');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fakt' }));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-fm-1',
+        isCorrect: true,
+        scoreRatio: 1,
+        earnedXp: 10,
+        userSummary: 'Fakt',
+      }),
+    );
+  });
+
+  it('TimelineOrderView ordnet Ereignisse per Tippen, erlaubt Entfernen und prüft Reihenfolge', () => {
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(
+      <TimelineOrderView question={SAMPLE_TIMELINE} onAnswer={onAnswer} />,
+    );
+
+    // Entfernen & Zurücksetzen testen
+    fireEvent.click(screen.getByRole('button', { name: /Überschreitung des Rubikon/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Position 1: Überschreitung des Rubikon entfernen/ }),
+    );
+
+    // Korrekte Reihenfolge setzen
+    fireEvent.click(screen.getByRole('button', { name: /Zwölftafelgesetz/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Überschreitung des Rubikon/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Prinzipat unter Augustus/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-tl-1',
+        isCorrect: true,
+        scoreRatio: 1,
+        earnedXp: 20,
+      }),
+    );
+  });
+
+  it('YearSliderView überspringt Jahr 0 bei Range und -1/+1 Buttons', () => {
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(
+      <YearSliderView
+        question={SAMPLE_BOUNDARY_SLIDER}
+        onAnswer={onAnswer}
+      />,
+    );
+
+    const slider = screen.getByRole('slider', { name: 'Jahr auswählen' });
+    const display = screen.getByTestId('year-slider-display');
+
+    // Astronomisch 0 = 1 v. Chr.
+    fireEvent.change(slider, { target: { value: '0' } });
+    expect(display).toHaveTextContent('1 v. Chr.');
+
+    // +1 springt direkt auf 1 n. Chr. (kein Jahr 0)
+    fireEvent.click(screen.getByRole('button', { name: '1 Jahr später' }));
+    expect(display).toHaveTextContent('1 n. Chr.');
+
+    // -1 springt direkt zurück auf 1 v. Chr.
+    fireEvent.click(screen.getByRole('button', { name: '1 Jahr früher' }));
+    expect(display).toHaveTextContent('1 v. Chr.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-ys-boundary',
+        isCorrect: true,
+        scoreRatio: 0.5,
+        earnedXp: 8,
+      }),
+    );
+    expect(screen.getByText(/Teilpunkte/)).toBeInTheDocument();
+  });
+
+  it('CauseEffectView koppelt Paare per Tippen, löst wieder auf und wertet korrekt', () => {
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(
+      <CauseEffectView
+        question={SAMPLE_CAUSE_EFFECT}
+        onAnswer={onAnswer}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Senatsbeschluss gegen Caesar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Marsch über den Rubikon/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Ermordung Caesars/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Neuer Bürgerkrieg/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Sieg bei Actium/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Alleinherrschaft des Octavian/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Prüfen/ }));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-ce-1',
+        isCorrect: true,
+        scoreRatio: 1,
+        earnedXp: 20,
+      }),
+    );
+  });
+});
+
+describe('QuestionRenderer', () => {
+  it('zeigt Erklärung, Unsicherheit, Quellen-Badge und löst Haptik aus', () => {
+    const vibrateMock = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', {
+      value: vibrateMock,
+      configurable: true,
+    });
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+
+    render(
+      <QuestionRenderer
+        question={SAMPLE_SLIDER}
+        sources={SAMPLE_SOURCES}
+        hapticsEnabled
+        onAnswer={onAnswer}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+
+    expect(vibrateMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(SAMPLE_SLIDER.explanation)).toBeInTheDocument();
+    expect(screen.getByText(SAMPLE_SLIDER.uncertainty!.summary)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Quellen \(2\)/ })).toBeInTheDocument();
+  });
+});
+
+describe('BriefingDeck', () => {
+  it('zeigt Unsicherheit und Quellen-Badge, schützt Wischgeste und navigiert per Buttons', () => {
+    const onComplete = vi.fn();
+    render(
+      <BriefingDeck
+        cards={SAMPLE_BRIEFING}
+        sources={SAMPLE_SOURCES}
+        onComplete={onComplete}
+      />,
+    );
+
+    expect(screen.getByText('Karte 1 von 2')).toBeInTheDocument();
+    expect(screen.getByTestId('briefing-card').style.touchAction).toBe('pan-y');
+    expect(
+      screen.getByText(SAMPLE_BRIEFING[0].uncertainty!.summary),
+    ).toBeInTheDocument();
+
+    const sourceBadge = screen.getByRole('button', { name: /Quellen \(2\)/ });
+    fireEvent.click(sourceBadge);
+    expect(screen.getByText(/Commentarii de bello civili/)).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'Zurück' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    expect(screen.getByText('Karte 2 von 2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zurück' }));
+    expect(screen.getByText('Karte 1 von 2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zu den Fragen' }));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('LessonSession', () => {
+  it('kapselt data-theme und liefert genau einmal ein LessonResult', () => {
+    const onComplete = vi.fn<(result: LessonResult) => void>();
+    const onExit = vi.fn();
+
+    render(
+      <LessonSession
+        lesson={SAMPLE_LESSON}
+        hapticsEnabled={false}
+        onComplete={onComplete}
+        onExit={onExit}
+      />,
+    );
+
+    const themedRoot = document.querySelector('.lesson-theme-scope');
+    expect(themedRoot).toHaveAttribute('data-theme', 'rom');
+
+    // Briefing durchklicken
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zu den Fragen' }));
+
+    // Frage 1 korrekt (15 XP)
+    fireEvent.click(screen.getByRole('radio', { name: /Rubikon/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+
+    // Frage 2 falsch (0 XP)
+    fireEvent.click(screen.getByRole('button', { name: 'Mythos' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abschließen' }));
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    const result = onComplete.mock.calls[0]?.[0];
+    expect(result).toEqual(
+      expect.objectContaining({
+        lessonId: 'les-rom-1',
+        civilizationId: 'civ-rom',
+        correctQuestionIds: ['q-mc-1'],
+        wrongQuestionIds: ['q-fm-1'],
+        earnedXp: 15,
+        completedDate: getTodayLocalDate(),
+      }),
+    );
+
+    const summary = screen.getByRole('region', { name: 'Lektionsergebnis' });
+    expect(within(summary).getByText('+15')).toBeInTheDocument();
+    expect(within(summary).getByText('1/2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zurück zur Übersicht' }));
+    expect(onExit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ReviewSession', () => {
+  it('nutzt neutrales Theme ohne lesson-theme-scope und liefert ReviewResult', () => {
+    const onComplete = vi.fn<(result: ReviewResult) => void>();
+    const onExit = vi.fn();
+
+    render(
+      <ReviewSession
+        items={[
+          {
+            question: SAMPLE_FM,
+            lessonTitle: 'Der Übergang zur Monarchie',
+            sources: SAMPLE_SOURCES,
+          },
+        ]}
+        hapticsEnabled={false}
+        onComplete={onComplete}
+        onExit={onExit}
+      />,
+    );
+
+    expect(document.querySelector('.lesson-theme-scope')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Fakt' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abschließen' }));
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(
+      expect.objectContaining({
+        results: [{ questionId: 'q-fm-1', isCorrect: true }],
+        earnedXp: 10,
+        completedDate: getTodayLocalDate(),
+      }),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zurück zur Übersicht' }));
+    expect(onExit).toHaveBeenCalledTimes(1);
+  });
+});

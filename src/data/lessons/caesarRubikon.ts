@@ -1,0 +1,258 @@
+import type { Lesson } from '../../types/domain.ts';
+
+/**
+ * Lektion 1: Caesar und der Rubikon (49 v. Chr.).
+ * Alle Jahresangaben v. Chr. sind negative Ganzzahlen; Jahr 0 existiert nicht.
+ */
+export const CAESAR_RUBIKON_LESSON: Lesson = {
+  id: 'caesar-rubikon',
+  civilizationId: 'rom_republik',
+  epochId: 'antike',
+  themeId: 'rom',
+  orderInCivilization: 1,
+  title: 'Caesar und der Rubikon',
+  subtitle: 'Grenzübertritt, Bürgerkrieg und die Grenzen unserer Quellen',
+  periodLabel: '49 v. Chr.',
+  estimatedMinutes: 6,
+  historicalFigure: {
+    name: 'Gaius Iulius Caesar',
+    role: 'Feldherr, Politiker und späterer Diktator',
+    eraLabel: '100–44 v. Chr.',
+  },
+  sources: [
+    {
+      id: 'src-caesar-sueton',
+      author: 'Sueton (Gaius Suetonius Tranquillus)',
+      title: 'Divus Iulius',
+      passage: 'Kap. 32',
+      yearOrPeriod: 'ca. 120 n. Chr.',
+      note: 'Kaiserbiografie; überliefert die Zögernszene am Rubikon und das lateinische Zitat „iacta alea est“ bzw. im gängigen Wortlaut „Alea iacta est“.',
+    },
+    {
+      id: 'src-caesar-plutarch',
+      author: 'Plutarch',
+      title: 'Parallelbiografien: Caesar / Pompeius',
+      passage: 'Caesar 32; Pompeius 60,2',
+      yearOrPeriod: 'um 100–120 n. Chr.',
+      note: 'Überliefert den Ausspruch vor dem Übergang auf Griechisch („anerriphthō kybos“), als Anspielung auf den Komödiendichter Menander.',
+    },
+    {
+      id: 'src-caesar-bc',
+      author: 'Gaius Iulius Caesar',
+      title: 'Bellum Civile (Der Bürgerkrieg)',
+      passage: '1,7–8',
+      yearOrPeriod: 'ca. 49–45 v. Chr.',
+      note: 'Zeitgenössische Eigendarstellung Caesars; genaue Abfassungs- und Publikationszeit sind in der Forschung diskutiert. Erwähnt weder den Rubikon noch den berühmten Ausspruch.',
+    },
+  ],
+  briefingCards: [
+    {
+      id: 'caesar-card-1',
+      title: 'Machtkampf in der späten Republik',
+      yearLabel: '50–49 v. Chr.',
+      body: 'Nach acht Jahren Krieg in Gallien verfügte Gaius Iulius Caesar über erfahrene Legionen und großen politischen Rückhalt. Eine Senatsmehrheit um seinen früheren Verbündeten Gnaeus Pompeius fürchtete seine Rückkehr als unantastbarer Feldherr. Anfang Januar 49 v. Chr. verabschiedete der Senat den Notstandsbeschluss (senatus consultum ultimum) und forderte Caesar auf, sein Kommando niederzulegen. Für Caesar drohte eine Rückkehr als Privatmann mit politischen Anklagen und dem Verlust seiner Stellung.',
+      keyTakeaway:
+        'Der Konflikt eskalierte zwischen einem bewaffneten Statthalter und einer Senatsmehrheit, die ihre republikanische Kontrolle bedroht sah.',
+      sourceIds: ['src-caesar-bc', 'src-caesar-plutarch'],
+    },
+    {
+      id: 'caesar-card-2',
+      title: 'Der Grenzfluss und die Nacht des Übergangs',
+      yearLabel: 'Januar 49 v. Chr.',
+      body: 'Der Rubikon markierte die Nordostgrenze des römischen Kernlands Italien zur Provinz Gallia cisalpina. Ein Feldherr durfte seine Provinz nicht ohne Auftrag des Senats bewaffnet verlassen. Als Caesar in der Nacht vom 10. auf den 11. Januar 49 v. Chr. den Fluss mit einer Legion überquerte, überschritt er eine rechtliche und politische Grenze: Dieser Schritt eröffnete den offenen Bürgerkrieg und führte direkt nach Ariminum (Rimini).',
+      keyTakeaway:
+        'Militärisch war der Rubikon unbedeutend; entscheidend war sein Status als rechtliche Grenze Italiens.',
+      uncertainty: {
+        summary: 'Flusslauf und Kalenderdatum sind nicht so eindeutig, wie es spätere Darstellungen nahelegen.',
+        details:
+          'Welcher heutige Bach genau dem antiken Rubikon entsprach, ist bis heute umstritten; erst ein Dekret unter Benito Mussolini benannte 1933 den Fluss Fiumicino offiziell in „Rubicone“ um. Zudem wich der vor-julianische römische Kalender stark vom Sonnenjahr ab: Das überlieferte Datum Januar 49 v. Chr. lag astronomisch im Spätherbst (etwa Ende November) 50 v. Chr.',
+        sourceIds: ['src-caesar-sueton', 'src-caesar-plutarch'],
+      },
+      sourceIds: ['src-caesar-sueton', 'src-caesar-plutarch'],
+    },
+    {
+      id: 'caesar-card-3',
+      title: '„Alea iacta est“: Eigenbericht versus Biografie',
+      yearLabel: 'ca. 49 v. Chr. / 2. Jh. n. Chr.',
+      body: 'Die weltberühmte Szene mit dem Zögern am Ufer, einer Erscheinung und dem Satz „Der Würfel ist gefallen“ stammt erst aus deutlich späteren Kaiserbiografien. Sueton schrieb rund 170 Jahre nach dem Ereignis auf Latein, Plutarch gab den Ausspruch auf Griechisch als Verszitat des Komödiendichters Menander wieder. In Caesars eigenem Bericht Bellum Civile (1,7–8) fehlen sowohl der Flussname Rubikon als auch das Zitat vollständig — Caesar schildert seinen Einmarsch nach Ariminum sachlich als Reaktion auf die Bedrohung der Volkstribunen.',
+      keyTakeaway:
+        'Was wir heute für ein unmittelbares Zitat halten, prägen vor allem spätere literarische Darstellungen — nicht Caesars eigener Text.',
+      uncertainty: {
+        summary: 'Das berühmte Zitat ist zeitgenössisch nicht belegt.',
+        details:
+          'In Bellum Civile 1,7–8 erwähnt Caesar weder den Rubikon noch „Alea iacta est“. Plutarch überliefert eine griechische Wendung nach Menander, Sueton eine lateinische Fassung. Ob und was Caesar tatsächlich am Ufer sagte, lässt sich quellenkritisch nicht abschließend sichern.',
+        sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+      },
+      sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+    },
+    {
+      id: 'caesar-card-4',
+      title: 'Folgen für Republik und Zeitrechnung',
+      yearLabel: '49–44 v. Chr.',
+      body: 'Der Übergang löste einen mehrjährigen Bürgerkrieg aus, der von Italien über Spanien, Griechenland und Ägypten bis nach Nordafrika reichte. Pompeius unterlag und wurde 48 v. Chr. in Ägypten ermordet. Caesar ließ sich schließlich zum Diktator auf Lebenszeit ernennen und stieß Reformen an — darunter den sonnenbasierten Julianischen Kalender, um genau jene Drift zu beseitigen, die zuvor den Jahresanfang verschoben hatte. Am 15. März 44 v. Chr. wurde Caesar von einer Gruppe von Senatoren ermordet.',
+      keyTakeaway:
+        'Der Bürgerkrieg von 49 v. Chr. beendete die Handlungsfähigkeit der Republik und leitete den Übergang zur Monarchie ein.',
+      sourceIds: ['src-caesar-bc', 'src-caesar-sueton'],
+    },
+  ],
+  questions: [
+    {
+      id: 'caesar-q-1',
+      lessonId: 'caesar-rubikon',
+      type: 'multiple_choice',
+      prompt:
+        'Was berichtet Caesar selbst in seinem Werk Bellum Civile (1,7–8) über die Überschreitung des Rubikon?',
+      options: [
+        {
+          id: 'a',
+          text: 'Er erwähnt weder den Namen des Flusses noch den Ausspruch „Alea iacta est“.',
+        },
+        {
+          id: 'b',
+          text: 'Er zitiert ausführlich eine göttliche Erscheinung am Flussufer.',
+        },
+        {
+          id: 'c',
+          text: 'Er nennt ausdrücklich den griechischen Vers Menanders als Grund seines Angriffs.',
+        },
+        {
+          id: 'd',
+          text: 'Er datiert das Ereignis exakt nach dem neuen Julianischen Sonnenkalender.',
+        },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'In Bellum Civile 1,7–8 schildert Caesar den politischen Konflikt mit dem Senat und den Marsch nach Ariminum, ohne den Rubikon oder das berühmte Würfelzitat zu nennen. Erst spätere Autoren wie Sueton und Plutarch formen die bekannte Szene.',
+      uncertainty: {
+        summary: 'Caesars Eigenbericht ist eine politische Rechtfertigungsschrift.',
+        details:
+          'Das Schweigen über den Grenzfluss und das Zitat kann sowohl literarische Nüchternheit als auch bewusste politische Zurückhaltung sein, um den Vorwurf des Verfassungsbruchs nicht selbst hervorzuheben.',
+        sourceIds: ['src-caesar-bc'],
+      },
+      sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+      xpReward: 20,
+    },
+    {
+      id: 'caesar-q-2',
+      lessonId: 'caesar-rubikon',
+      type: 'fact_or_myth',
+      prompt: 'Prüfe die folgende Aussage zur Geografie des Rubikon:',
+      statement:
+        'Der heutige italienische Fluss Rubicone ist zweifelsfrei und durchgehend seit der Antike mit dem Fluss identisch, den Caesar 49 v. Chr. überquerte.',
+      isFact: false,
+      explanation:
+        'Die genaue Lage des antiken Rubikon blieb über Jahrhunderte umstritten, weil sich Flussläufe und Ortsnamen veränderten. Erst 1933 bestimmte ein Dekret unter Benito Mussolini den bis dahin Fiumicino genannten Wasserlauf offiziell zum Rubicone.',
+      uncertainty: {
+        summary: 'Historische Topografie ohne endgültigen Beweis.',
+        details:
+          'Neben dem heutigen Rubicone (ehemals Fiumicino) wurden in der Forschung auch benachbarte Bäche wie der Uso als möglicher antiker Grenzfluss diskutiert. Die offizielle Umbenennung von 1933 war eine politische Entscheidung, kein archäologischer Beleg.',
+        sourceIds: ['src-caesar-sueton', 'src-caesar-plutarch'],
+      },
+      sourceIds: ['src-caesar-sueton', 'src-caesar-plutarch'],
+      xpReward: 15,
+    },
+    {
+      id: 'caesar-q-3',
+      lessonId: 'caesar-rubikon',
+      type: 'timeline_order',
+      prompt: 'Ordne diese vier Stationen aus dem Umfeld Caesars chronologisch vom frühesten zum spätesten Ereignis.',
+      items: [
+        {
+          id: 'tl-caesar-rubikon',
+          label: 'Überschreitung des Rubikon (Beginn des Bürgerkriegs)',
+          year: -49,
+          yearLabel: '49 v. Chr.',
+        },
+        {
+          id: 'tl-caesar-tod',
+          label: 'Ermordung Caesars an den Iden des März',
+          year: -44,
+          yearLabel: '44 v. Chr.',
+        },
+        {
+          id: 'tl-caesar-gallien',
+          label: 'Beginn des Gallischen Krieges',
+          year: -58,
+          yearLabel: '58 v. Chr.',
+        },
+        {
+          id: 'tl-caesar-alesia',
+          label: 'Belagerung und Fall von Alesia',
+          year: -52,
+          yearLabel: '52 v. Chr.',
+        },
+      ],
+      correctOrderIds: [
+        'tl-caesar-gallien',
+        'tl-caesar-alesia',
+        'tl-caesar-rubikon',
+        'tl-caesar-tod',
+      ],
+      explanation:
+        'Der Gallische Krieg begann 58 v. Chr. und fand mit der Belagerung von Alesia 52 v. Chr. seinen militärischen Höhepunkt. Nach dem Übergang über den Rubikon 49 v. Chr. folgte der Bürgerkrieg bis zu Caesars Ermordung am 15. März 44 v. Chr.',
+      uncertainty: {
+        summary: 'Abweichung zwischen römischem und astronomischem Jahr bei 49 v. Chr.',
+        details:
+          'Das überlieferte Amtsdatum Januar 49 v. Chr. entspricht durch den Versatz des vor-julianischen Kalenders jahreszeitlich etwa dem Spätherbst 50 v. Chr.',
+        sourceIds: ['src-caesar-bc', 'src-caesar-sueton'],
+      },
+      sourceIds: ['src-caesar-bc', 'src-caesar-sueton'],
+      xpReward: 25,
+    },
+    {
+      id: 'caesar-q-4',
+      lessonId: 'caesar-rubikon',
+      type: 'year_slider',
+      prompt:
+        'In welchem Jahr wird Caesars Überschreitung des Rubikon nach der historischen Überlieferung angesetzt?',
+      minYear: -100,
+      maxYear: 50,
+      correctYear: -49,
+      exactTolerance: 3,
+      partialTolerance: 15,
+      step: 1,
+      explanation:
+        'Die historische Überlieferung setzt den Übergang auf die Nacht vom 10. auf den 11. Januar 49 v. Chr. an. Beachte: Die Skala überspringt das nicht existierende Jahr 0 — auf 1 v. Chr. folgt unmittelbar 1 n. Chr.',
+      uncertainty: {
+        summary: 'Vor-julianischer Kalender verschob das tatsächliche Jahreszeitdatum.',
+        details:
+          'Wegen fehlender Schaltmonate eilte der römische Kalender dem Sonnenjahr Anfang 49 v. Chr. um rund zwei Monate voraus. Astronomisch fand der Übergang daher im Spätherbst (ca. Ende November) 50 v. Chr. statt.',
+        sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+      },
+      sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+      xpReward: 25,
+    },
+    {
+      id: 'caesar-q-5',
+      lessonId: 'caesar-rubikon',
+      type: 'cause_effect',
+      prompt: 'Ordne jede historische Ursache ihrer passenden Folge zu.',
+      pairs: [
+        {
+          id: 'ce-caesar-1',
+          cause: 'Senat verhängt Anfang 49 v. Chr. den Notstandsbeschluss gegen Caesar',
+          effect: 'Caesar überschreitet mit bewaffneten Truppen die Grenze nach Italien',
+        },
+        {
+          id: 'ce-caesar-2',
+          cause: 'Eigenmächtiger Einmarsch eines Statthalters mit Legion in römisches Kernland',
+          effect: 'Ausbruch des offenen Bürgerkriegs gegen Pompeius und den Senat',
+        },
+        {
+          id: 'ce-caesar-3',
+          cause: 'Versatz des vor-julianischen Kalenders gegenüber dem Sonnenjahr',
+          effect: 'Einführung des sonnenbasierten Julianischen Kalenders ab 46/45 v. Chr.',
+        },
+        {
+          id: 'ce-caesar-4',
+          cause: 'Caesars Bellum Civile spart Flussname und Würfelzitat aus',
+          effect: 'Spätere Biografien (Sueton, Plutarch) prägen das Bild der Szene',
+        },
+      ],
+      explanation:
+        'Die vier Paare verknüpfen politische Eskalation, Kriegsausbruch, Kalenderreform und Überlieferungsgeschichte rund um den Januar 49 v. Chr.',
+      sourceIds: ['src-caesar-bc', 'src-caesar-sueton', 'src-caesar-plutarch'],
+      xpReward: 30,
+    },
+  ],
+};
