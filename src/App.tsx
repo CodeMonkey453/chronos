@@ -10,6 +10,7 @@ import {
   useParams,
 } from 'react-router';
 import { AppShell } from './components/AppShell.tsx';
+import { PwaUpdateBanner } from './components/PwaUpdateBanner.tsx';
 import {
   ARTIFACTS,
   CIVILIZATIONS,
@@ -569,6 +570,7 @@ export function App() {
           />
         ) : null}
         <ChronosRoutes chronos={chronos} />
+        <PwaUpdateBanner />
       </HashRouter>
     </MotionConfig>
   );

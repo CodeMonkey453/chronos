@@ -1,12 +1,92 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  test: {
-    environment: 'jsdom',
-    globals: false,
-    setupFiles: './src/test/setup.ts',
-  },
+const pwaRegisterStubPath = decodeURIComponent(
+  new URL('./src/test/pwaRegisterStub.ts', import.meta.url).pathname,
+).replace(/^\/([A-Za-z]:\/)/, '$1');
+
+export default defineConfig(({ mode }) => {
+  const isTest = mode === 'test';
+
+  return {
+    base: mode === 'production' ? '/chronos/' : '/',
+    resolve: isTest
+      ? {
+          alias: {
+            'virtual:pwa-register': pwaRegisterStubPath,
+          },
+        }
+      : undefined,
+    plugins: [
+      react(),
+      tailwindcss(),
+      ...(isTest
+        ? []
+        : [
+            VitePWA({
+              registerType: 'prompt',
+              includeAssets: ['favicon.svg', 'icons/*.png'],
+              manifest: {
+                name: 'Chronos – Geschichte lernen',
+                short_name: 'Chronos',
+                description:
+                  'Moderne, offline-fähige Geschichte-Lern-App auf Deutsch.',
+                lang: 'de',
+                display: 'standalone',
+                orientation: 'portrait',
+                theme_color: '#FBF9F5',
+                background_color: '#FBF9F5',
+                icons: [
+                  {
+                    src: 'icons/icon-192.png',
+                    sizes: '192x192',
+                    type: 'image/png',
+                    purpose: 'any',
+                  },
+                  {
+                    src: 'icons/icon-512.png',
+                    sizes: '512x512',
+                    type: 'image/png',
+                    purpose: 'any',
+                  },
+                  {
+                    src: 'icons/icon-512-maskable.png',
+                    sizes: '512x512',
+                    type: 'image/png',
+                    purpose: 'maskable',
+                  },
+                ],
+              },
+              workbox: {
+                globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+                cleanupOutdatedCaches: true,
+                runtimeCaching: [
+                  {
+                    urlPattern: /\.mp3$/i,
+                    handler: 'CacheFirst',
+                    options: {
+                      cacheName: 'chronos-audio-mp3',
+                      rangeRequests: true,
+                      cacheableResponse: {
+                        statuses: [200],
+                      },
+                      expiration: {
+                        maxEntries: 60,
+                        maxAgeSeconds: 60 * 60 * 24 * 90,
+                      },
+                    },
+                  },
+                ],
+              },
+            }),
+          ]),
+    ],
+    test: {
+      environment: 'jsdom',
+      globals: false,
+      setupFiles: './src/test/setup.ts',
+    },
+  };
 });

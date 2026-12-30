@@ -406,11 +406,14 @@ export function AudioNarrationBar({
             aria-label="Wiedergabetempo"
             value={selectedPresetRate}
             onChange={handleRateChange}
-            className="min-h-12 min-w-12 appearance-none rounded-xl border bg-transparent py-2 pr-8 pl-3 text-sm font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="chronos-select min-h-12 min-w-12 appearance-none rounded-xl border bg-transparent py-2 pr-9 pl-3.5 text-sm font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               borderColor: AUDIO_THEME.border,
               color: AUDIO_THEME.ink,
               outlineColor: AUDIO_THEME.accent,
+              appearance: 'none',
+              WebkitAppearance: 'none',
+              backgroundImage: 'none',
             }}
           >
             {PLAYBACK_RATES.map((rate) => (
@@ -420,7 +423,7 @@ export function AudioNarrationBar({
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-2.5 h-4 w-4 shrink-0"
+            className="pointer-events-none absolute right-3 h-4 w-4 shrink-0"
             style={{ color: AUDIO_THEME.inkMuted }}
             aria-hidden="true"
           />

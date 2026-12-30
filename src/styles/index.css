@@ -31,3 +31,14 @@ body {
   margin: 0;
   text-rendering: optimizeLegibility;
 }
+
+select.chronos-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: none;
+}
+
+select.chronos-select::-ms-expand {
+  display: none;
+}
