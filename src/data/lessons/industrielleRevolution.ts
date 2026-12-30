@@ -350,5 +350,23 @@ export const INDUSTRIELLE_REVOLUTION_LESSON: Lesson = {
       sourceIds: ['src-ind-allen'],
       xpReward: 20,
     },
+    {
+      id: 'ind-q-8',
+      lessonId: 'industrielle-revolution',
+      type: 'odd_one_out',
+      prompt: 'Welches Merkmal passt nicht zu den Kernfaktoren der frühen britischen Industrialisierung?',
+      categoryHint: 'Wirtschaftlicher Umbruch ab ca. 1760',
+      options: [
+        { id: 'a', text: 'Günstige Steinkohle' },
+        { id: 'b', text: 'Dampfmaschinen von Boulton & Watt' },
+        { id: 'c', text: 'Mechanische Spinnmaschinen' },
+        { id: 'd', text: 'Leibeigenschaft des Frühmittelalters' },
+      ],
+      oddOptionId: 'd',
+      explanation:
+        'Billige Steinkohle, Dampfkraft und mechanisierte Textiltechnik trieben die Industrialisierung Großbritanniens an. Die frühmittelalterliche Leibeigenschaft gehörte zu einer grundherrschaftlichen Agrarordnung.',
+      sourceIds: ['src-ind-allen', 'src-ind-engels'],
+      xpReward: 20,
+    },
   ],
 };

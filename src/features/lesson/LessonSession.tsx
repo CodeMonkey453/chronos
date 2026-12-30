@@ -1,5 +1,12 @@
 import { MotionConfig } from 'framer-motion';
-import { ArrowRight, CheckCircle2, CircleAlert, X, XCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  CircleAlert,
+  RotateCcw,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import type {
   BriefingCard,
@@ -70,7 +77,7 @@ function buildLessonResult(
 
 /**
  * Vollständiger, thematisch gekapselter Lektions-Container mit
- * Briefing-Karten, 9 wiederverwendbaren Fragetypen, einmaligem In-Session-Retry
+ * Briefing-Karten, 11 wiederverwendbaren Fragetypen, einmaligem In-Session-Retry
  * (ohne Extra-XP; Erstfehler bleiben in LessonResult.wrongQuestionIds) und Abschlussübersicht.
  */
 export function LessonSession({
@@ -287,14 +294,15 @@ export function LessonSession({
               {currentEntry.isRetry ? (
                 <div className="flex justify-center">
                   <span
-                    className="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold"
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold"
                     style={{
                       backgroundColor: LESSON_VARS.accentSoft,
                       borderColor: LESSON_VARS.accent,
                       color: LESSON_VARS.ink,
                     }}
                   >
-                    Noch einmal üben (ohne Extra-XP)
+                    <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Wiederholung aus dieser Runde · Jetzt nochmal (0 Extra-XP)</span>
                   </span>
                 </div>
               ) : null}

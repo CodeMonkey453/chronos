@@ -352,5 +352,43 @@ export const POMPEJI_VESUV_LESSON: Lesson = {
       sourceIds: ['src-pompeji-mosaik-lit'],
       xpReward: 20,
     },
+    {
+      id: 'pompeji-q-8',
+      lessonId: 'pompeji-vesuv',
+      type: 'quote_detective',
+      prompt: 'Wer beschrieb den Ausbruch des Vesuvs von 79 n. Chr. mit diesem Bild?',
+      quote:
+        'Eine Wolke stieg auf … deren Ähnlichkeit und Gestalt kein anderer Baum besser veranschaulicht als eine Pinie.',
+      quoteContext: 'Deutsche Übersetzung nach Epistulae 6,16 (79/100 n. Chr.)',
+      options: [
+        { id: 'a', text: 'Plinius der Jüngere in einem Brief an Tacitus' },
+        { id: 'b', text: 'Gaius Iulius Caesar im Bellum Civile' },
+        { id: 'c', text: 'Einhard in seiner Biografie Karls des Großen' },
+        { id: 'd', text: 'Giovanni Boccaccio in der Einleitung des Decamerone' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Plinius der Jüngere schilderte den Vesuvausbruch im Brief 6,16 für den Historiker Tacitus. Nach dieser präzisen Beschreibung heißt eine vergleichbare Eruptionswolke in der Vulkanologie bis heute „plinianisch“.',
+      sourceIds: ['src-pompeji-plinius'],
+      xpReward: 20,
+    },
+    {
+      id: 'pompeji-q-9',
+      lessonId: 'pompeji-vesuv',
+      type: 'odd_one_out',
+      prompt: 'Welcher Eintrag passt nicht zum Vesuvausbruch von 79 n. Chr.?',
+      categoryHint: 'Zeitraum & Quellenbestand',
+      options: [
+        { id: 'a', text: 'Plinius-Briefe an Tacitus' },
+        { id: 'b', text: 'Verschüttung von Herculaneum' },
+        { id: 'c', text: 'Kohleinschrift in Regio V' },
+        { id: 'd', text: 'Höhlenmalereien von Lascaux' },
+      ],
+      oddOptionId: 'd',
+      explanation:
+        'Die Plinius-Briefe, Herculaneum und die datierte Kohleinschrift in Regio V gehören unmittelbar zum Vesuvausbruch 79 n. Chr. Die Malereien von Lascaux sind rund 15.000 bis 19.000 Jahre älter (Jungpaläolithikum).',
+      sourceIds: ['src-pompeji-plinius', 'src-pompeji-parco'],
+      xpReward: 20,
+    },
   ],
 };

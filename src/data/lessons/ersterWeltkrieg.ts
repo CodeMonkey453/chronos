@@ -394,5 +394,25 @@ export const ERSTER_WELTKRIEG_LESSON: Lesson = {
       sourceIds: ['src-ww1-versailles'],
       xpReward: 20,
     },
+    {
+      id: 'ww1-q-9',
+      lessonId: 'erster-weltkrieg',
+      type: 'quote_detective',
+      prompt: 'Aus welchem historischen Dokument stammt dieser oft als „Kriegsschuldartikel“ gedeutete Satz?',
+      quote:
+        'Die alliierten und assoziierten Regierungen erklären, und Deutschland erkennt an, daß Deutschland und seine Verbündeten als Urheber für alle Verluste und Schäden verantwortlich sind …',
+      quoteContext: 'Vertragstext, 28. Juni 1919 (amtliche deutsche Übersetzung)',
+      options: [
+        { id: 'a', text: 'Artikel 231 des Friedensvertrags von Versailles' },
+        { id: 'b', text: 'Woodrow Wilsons 14-Punkte-Programm (Januar 1918)' },
+        { id: 'c', text: 'Schlussakte des Wiener Kongresses (1815)' },
+        { id: 'd', text: 'Weimarer Reichsverfassung, Artikel 48 (August 1919)' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Artikel 231 begründete juristisch die alliierten Reparationsforderungen. Bemerkenswert: Der Begriff „Schuld“ kommt im eigentlichen Vertragswortlaut gar nicht vor — er entstand vor allem in der politischen Debatte in Deutschland.',
+      sourceIds: ['src-ww1-versailles'],
+      xpReward: 20,
+    },
   ],
 };

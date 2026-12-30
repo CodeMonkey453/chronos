@@ -9,8 +9,10 @@ import type {
   Lesson,
   LessonResult,
   MultipleChoiceQuestion,
+  OddOneOutQuestion,
   PairMatchingQuestion,
   QuestionEvaluation,
+  QuoteDetectiveQuestion,
   ReviewResult,
   SourceReference,
   TimelineOrderQuestion,
@@ -30,8 +32,10 @@ import {
   ImageChoiceView,
   LessonSession,
   MultipleChoiceView,
+  OddOneOutView,
   PairMatchingView,
   QuestionRenderer,
+  QuoteDetectiveView,
   ReviewSession,
   sliderValueToHistoricalYear,
   TimelineOrderView,
@@ -512,7 +516,7 @@ describe('LessonSession', () => {
     // In-Session-Retry: Wiederholung ohne Extra-XP
     expect(screen.getByText(/Wiederholung · 1 von 1/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Noch einmal üben \(ohne Extra-XP\)/i),
+      screen.getByText(/Wiederholung aus dieser Runde · Jetzt nochmal \(0 Extra-XP\)/i),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Fakt' }));
     fireEvent.click(screen.getByRole('button', { name: 'Abschließen' }));
@@ -885,6 +889,184 @@ describe('Seeded Shuffle & 3 neue Übungstypen', () => {
     expect(onAnswer).toHaveBeenCalledWith(
       expect.objectContaining({
         questionId: 'q-match-1',
+        isCorrect: false,
+        scoreRatio: 0,
+        earnedXp: 0,
+      }),
+    );
+  });
+
+  it('OddOneOutView mischt deterministisch, markiert Ausreißer & Geschwister und wertet aus', () => {
+    const q: OddOneOutQuestion = {
+      id: 'q-odd-1',
+      lessonId: 'les-rom-1',
+      type: 'odd_one_out',
+      prompt: 'Welcher Begriff passt nicht dazu?',
+      categoryHint: 'Architektur der Gotik',
+      options: [
+        { id: 'a', text: 'Spitzbogen' },
+        { id: 'b', text: 'Kreuzrippengewölbe' },
+        { id: 'c', text: 'Strebewerk' },
+        { id: 'd', text: 'Stahlbeton-Skelettbau' },
+      ],
+      oddOptionId: 'd',
+      explanation: 'Stahlbeton gehört in die Moderne.',
+      sourceIds: ['src-caesar'],
+      xpReward: 20,
+    };
+    const expectedOrder = getShuffledChoiceOptions(q.options, q.id);
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+
+    render(
+      <QuestionRenderer
+        question={q}
+        sources={SAMPLE_SOURCES}
+        hapticsEnabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+
+    expect(screen.getByText('Wer passt nicht?')).toBeInTheDocument();
+    expect(screen.getByText('Architektur der Gotik')).toBeInTheDocument();
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((el) => el.textContent?.slice(1))).toEqual(
+      expectedOrder.map((opt) => opt.text),
+    );
+
+    fireEvent.click(screen.getByRole('radio', { name: /Stahlbeton-Skelettbau/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-odd-1',
+        isCorrect: true,
+        scoreRatio: 1,
+        earnedXp: 20,
+      }),
+    );
+    expect(screen.getByText('Passt nicht dazu')).toBeInTheDocument();
+    expect(screen.getAllByText('Gehört zusammen')).toHaveLength(3);
+  });
+
+  it('OddOneOutView vergibt bei falscher Wahl 0 XP und zeigt Ausreißer trotzdem', () => {
+    const q: OddOneOutQuestion = {
+      id: 'q-odd-2',
+      lessonId: 'les-rom-1',
+      type: 'odd_one_out',
+      prompt: 'Was fällt heraus?',
+      options: [
+        { id: 'a', text: 'Saturn V' },
+        { id: 'b', text: 'Eagle' },
+        { id: 'c', text: 'Mare Tranquillitatis' },
+        { id: 'd', text: 'ISS' },
+      ],
+      oddOptionId: 'd',
+      explanation: 'ISS kam erst ab 1998.',
+      sourceIds: ['src-caesar'],
+      xpReward: 20,
+    };
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(<OddOneOutView question={q} onAnswer={onAnswer} />);
+
+    fireEvent.click(screen.getByRole('radio', { name: /Saturn V/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-odd-2',
+        isCorrect: false,
+        scoreRatio: 0,
+        earnedXp: 0,
+      }),
+    );
+    expect(screen.getByText('Passt nicht dazu')).toBeInTheDocument();
+  });
+
+  it('QuoteDetectiveView rendert Zitat-Block, mischt A–D deterministisch und wertet über QuestionRenderer', () => {
+    const q: QuoteDetectiveQuestion = {
+      id: 'q-quote-1',
+      lessonId: 'les-rom-1',
+      type: 'quote_detective',
+      prompt: 'Aus welchem Dokument stammt dieser Satz?',
+      quote: 'Le Congrès ne marche pas, il danse.',
+      quoteContext: 'Überliefertes Bonmot, 1814',
+      options: [
+        { id: 'a', text: 'Charles-Joseph de Ligne' },
+        { id: 'b', text: 'Otto von Bismarck' },
+        { id: 'c', text: 'Napoleon Bonaparte' },
+        { id: 'd', text: 'Heinrich von Gagern' },
+      ],
+      correctOptionId: 'a',
+      explanation: 'De Ligne prägte das spöttische Wort über die Wiener Bälle.',
+      uncertainty: {
+        summary: 'Kein stenografischer Erstbeleg erhalten.',
+      },
+      sourceIds: ['src-caesar'],
+      xpReward: 20,
+    };
+    const expectedOrder = getShuffledChoiceOptions(q.options, q.id);
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+
+    render(
+      <QuestionRenderer
+        question={q}
+        sources={SAMPLE_SOURCES}
+        hapticsEnabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+
+    expect(screen.getByText('Zitat-Detektiv')).toBeInTheDocument();
+    expect(screen.getByText('Überliefertes Bonmot, 1814')).toBeInTheDocument();
+    expect(
+      screen.getByText('„Le Congrès ne marche pas, il danse.“'),
+    ).toBeInTheDocument();
+
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((el) => el.textContent?.slice(1))).toEqual(
+      expectedOrder.map((opt) => opt.text),
+    );
+
+    fireEvent.click(screen.getByRole('radio', { name: /Charles-Joseph de Ligne/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-quote-1',
+        isCorrect: true,
+        scoreRatio: 1,
+        earnedXp: 20,
+      }),
+    );
+    expect(
+      screen.getByText('Kein stenografischer Erstbeleg erhalten.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Quellen \(1\)/ })).toBeInTheDocument();
+  });
+
+  it('QuoteDetectiveView wertet falsche Auswahl mit 0 XP', () => {
+    const q: QuoteDetectiveQuestion = {
+      id: 'q-quote-2',
+      lessonId: 'les-rom-1',
+      type: 'quote_detective',
+      prompt: 'Wer sprach diesen Satz?',
+      quote: 'That’s one small step for [a] man, one giant leap for mankind.',
+      options: [
+        { id: 'a', text: 'Neil Armstrong' },
+        { id: 'b', text: 'John F. Kennedy' },
+        { id: 'c', text: 'Juri Gagarin' },
+      ],
+      correctOptionId: 'a',
+      explanation: 'Armstrong am 21. Juli 1969.',
+      sourceIds: ['src-caesar'],
+      xpReward: 20,
+    };
+    const onAnswer = vi.fn<(evaluation: QuestionEvaluation) => void>();
+    render(<QuoteDetectiveView question={q} onAnswer={onAnswer} />);
+
+    fireEvent.click(screen.getByRole('radio', { name: /Juri Gagarin/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Prüfen' }));
+    expect(onAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        questionId: 'q-quote-2',
         isCorrect: false,
         scoreRatio: 0,
         earnedXp: 0,

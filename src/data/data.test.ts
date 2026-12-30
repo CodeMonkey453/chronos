@@ -76,6 +76,10 @@ function getQuestionFingerprint(question: Question): string {
       return `${question.leftLabel} ${question.rightLabel} ${question.pairs
         .map((p) => `${p.left} ${p.right}`)
         .join(' ')}`;
+    case 'odd_one_out':
+      return `${question.prompt} ${question.options.map((o) => o.text).join(' ')}`;
+    case 'quote_detective':
+      return `${question.prompt} ${question.quote}`;
     default:
       return question.prompt;
   }
@@ -348,6 +352,43 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
           }
         }
 
+        if (question.type === 'odd_one_out') {
+          expect(question.options).toHaveLength(4);
+          const optionIds = new Set(question.options.map((opt) => opt.id));
+          expect(optionIds.size).toBe(4);
+          expect(optionIds.has(question.oddOptionId)).toBe(true);
+          if (question.categoryHint !== undefined) {
+            expect(question.categoryHint.trim().length).toBeGreaterThan(0);
+            expect(question.categoryHint.length).toBeLessThanOrEqual(80);
+          }
+          for (const opt of question.options) {
+            expect(opt.text.trim().length).toBeGreaterThan(0);
+            expect(
+              opt.text.length,
+              `Odd-One-Out-Option zu lang (${question.id}/${opt.id})`,
+            ).toBeLessThanOrEqual(120);
+          }
+        }
+
+        if (question.type === 'quote_detective') {
+          expect(question.quote.trim().length).toBeGreaterThan(10);
+          expect(
+            question.quote.length,
+            `Zitat zu lang (${question.id})`,
+          ).toBeLessThanOrEqual(320);
+          expect(question.options.length).toBeGreaterThanOrEqual(3);
+          const optionIds = new Set(question.options.map((opt) => opt.id));
+          expect(optionIds.size).toBe(question.options.length);
+          expect(optionIds.has(question.correctOptionId)).toBe(true);
+          for (const opt of question.options) {
+            expect(opt.text.trim().length).toBeGreaterThan(0);
+            expect(
+              opt.text.length,
+              `Zitat-Option zu lang (${question.id}/${opt.id})`,
+            ).toBeLessThanOrEqual(180);
+          }
+        }
+
         if (question.type === 'fact_or_myth') {
           if (question.isFact) {
             factCount += 1;
@@ -422,11 +463,13 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(allQuestions.filter((q) => q.type === 'cloze_chips')).toHaveLength(13);
     expect(allQuestions.filter((q) => q.type === 'two_bucket_sort')).toHaveLength(13);
     expect(allQuestions.filter((q) => q.type === 'pair_matching')).toHaveLength(13);
+    expect(allQuestions.filter((q) => q.type === 'odd_one_out')).toHaveLength(6);
+    expect(allQuestions.filter((q) => q.type === 'quote_detective')).toHaveLength(6);
 
     expect([...epochsSeen].sort()).toEqual([...ALL_EPOCH_IDS].sort());
     expect([...themesSeen].sort()).toEqual([...ALL_THEME_IDS].sort());
     expect(totalQuestions).toBeGreaterThanOrEqual(100);
-    expect(totalQuestions).toBe(193);
+    expect(totalQuestions).toBe(205);
     expect(totalImageChoice).toBe(38);
     expect(factCount).toBeGreaterThanOrEqual(5);
     expect(mythCount).toBeGreaterThanOrEqual(5);
@@ -439,19 +482,30 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     let total = 0;
 
     for (const { question } of getAllQuestions()) {
-      if (question.type !== 'multiple_choice' && question.type !== 'image_choice') {
+      let options: ReadonlyArray<{ id: string; text: string }> | undefined;
+      let targetId: string | undefined;
+      if (
+        question.type === 'multiple_choice' ||
+        question.type === 'image_choice' ||
+        question.type === 'quote_detective'
+      ) {
+        options = question.options;
+        targetId = question.correctOptionId;
+      } else if (question.type === 'odd_one_out') {
+        options = question.options;
+        targetId = question.oddOptionId;
+      }
+      if (!options || !targetId) {
         continue;
       }
-      const ordered = getShuffledChoiceOptions(question.options, question.id);
-      const correctIndex = ordered.findIndex(
-        (opt) => opt.id === question.correctOptionId,
-      );
+      const ordered = getShuffledChoiceOptions(options, question.id);
+      const correctIndex = ordered.findIndex((opt) => opt.id === targetId);
       expect(correctIndex).toBeGreaterThanOrEqual(0);
       counts.set(correctIndex, (counts.get(correctIndex) ?? 0) + 1);
       total += 1;
     }
 
-    expect(total).toBe(62);
+    expect(total).toBe(74);
     expect(counts.size).toBeGreaterThanOrEqual(3);
     for (const [position, count] of counts.entries()) {
       const ratio = count / total;
@@ -500,14 +554,27 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     }
   });
 
-  it('schließt mp3 und mp4 in workbox.globPatterns aus (webp bleibt enthalten)', () => {
+  it('lagert mp3, mp4 und Inhaltsbilder in workbox.runtimeCaching aus (kein Catch-All-Precache)', () => {
     const viteConfig = readFileSync(resolve(process.cwd(), 'vite.config.ts'), 'utf8');
     const match = viteConfig.match(/globPatterns:\s*(\[[\s\S]*?\])/);
     expect(match, 'globPatterns nicht gefunden in vite.config.ts').not.toBeNull();
     const block = match![1];
-    expect(block).toContain('webp');
     expect(block.toLowerCase()).not.toContain('mp3');
     expect(block.toLowerCase()).not.toContain('mp4');
+    expect(block).not.toMatch(/\{[^}]*webp[^}]*\}/i);
+    expect(block).not.toContain('**/*.webp');
+    expect(block).toContain('images/textures/*.webp');
+    expect(block).toContain('images/scenes/*.webp');
+    expect(block).toContain('images/chronos-intro-poster.webp');
+    expect(block).toContain('images/hero-astrolabe-poster.webp');
+    expect(block).not.toContain('images/motifs');
+
+    const runtimeBlock = viteConfig.match(/runtimeCaching:\s*(\[[\s\S]*?\n\s*\])/);
+    expect(runtimeBlock, 'runtimeCaching nicht gefunden').not.toBeNull();
+    expect(runtimeBlock![1]).toContain('\\.webp$');
+    expect(runtimeBlock![1]).toContain('chronos-images-webp');
+    expect(runtimeBlock![1]).toContain("handler: 'CacheFirst'");
+    expect(runtimeBlock![1]).toContain('maxEntries: 200');
   });
 
   it('erfüllt alle Pflichtquellen, Slider-Grenzen und Unsicherheits-Vermerke für Caesar', () => {
@@ -666,7 +733,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     ]);
     expect(getLessonsForCivilization('unbekannt')).toEqual([]);
 
-    expect(getAllQuestions()).toHaveLength(193);
+    expect(getAllQuestions()).toHaveLength(205);
 
     const caesarSlider = getQuestionById('caesar-q-4');
     expect(caesarSlider?.lesson).toBe(CAESAR_RUBIKON_LESSON);

@@ -378,5 +378,49 @@ export const WIKINGER_SEEFAHRT_LESSON: Lesson = {
       sourceIds: ['src-wikinger-jelling', 'src-wikinger-adam'],
       xpReward: 20,
     },
+    {
+      id: 'wikinger-q-8',
+      lessonId: 'wikinger-seefahrt',
+      type: 'quote_detective',
+      prompt: 'Auf welchem Monument ist diese Inschrift (sinngemäß übersetzt) überliefert?',
+      quote:
+        'König Harald ließ diese Denkmäler errichten für Gorm, seinen Vater, und für Thyra, seine Mutter — jener Harald, der sich ganz Dänemark und Norwegen unterwarf und die Dänen zu Christen machte.',
+      quoteContext: 'Runeninschrift des 10. Jahrhunderts (DR 42)',
+      options: [
+        { id: 'a', text: 'Großer Runenstein von Jelling (ca. 965 n. Chr.)' },
+        { id: 'b', text: 'Angelsächsische Chronik zum Überfall auf Lindisfarne (793)' },
+        { id: 'c', text: 'Capitulare Francofurtense Karls des Großen (794)' },
+        { id: 'd', text: 'Bauhüttenbuch des Villard de Honnecourt (13. Jh.)' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Die Inschrift stammt vom Großen Runenstein in Jelling (Dänemark) im Auftrag von König Harald Blauzahn. Sie verknüpft Ahnengedenken mit herrscherlicher Selbstdarstellung.',
+      uncertainty: {
+        summary: 'Herrschafts- und Christianisierungsanspruch sind politisch stilisiert.',
+        details:
+          'Eine monumentale Königsinschrift belegt vor allem den Anspruch Haralds, nicht automatisch eine sofortige und vollständige Durchsetzung in allen Landesteilen.',
+        sourceIds: ['src-wikinger-jelling', 'src-wikinger-adam'],
+      },
+      sourceIds: ['src-wikinger-jelling', 'src-wikinger-adam'],
+      xpReward: 20,
+    },
+    {
+      id: 'wikinger-q-9',
+      lessonId: 'wikinger-seefahrt',
+      type: 'odd_one_out',
+      prompt: 'Was passt nicht zu den archäologischen Befunden der Wikingerzeit?',
+      categoryHint: 'Beleg vs. späterer Mythos',
+      options: [
+        { id: 'a', text: 'Klinkerbauweise bei Schiffen' },
+        { id: 'b', text: 'L’Anse aux Meadows (1021 n. Chr.)' },
+        { id: 'c', text: 'Runenstein von Jelling' },
+        { id: 'd', text: 'Gehörnte Kampfhelme in Gräbern' },
+      ],
+      oddOptionId: 'd',
+      explanation:
+        'Klinkerschiffe, die Holzdatierung von L’Anse aux Meadows (1021) und der Jelling-Stein sind gesicherte Befunde. Gehörnte Kampfhelme sind hingegen eine Erfindung der Romantik und des Operntheaters des 19. Jahrhunderts.',
+      sourceIds: ['src-wikinger-jelling', 'src-wikinger-kuitems'],
+      xpReward: 20,
+    },
   ],
 };

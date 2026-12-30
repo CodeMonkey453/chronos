@@ -206,6 +206,21 @@ export interface PairMatchingQuestion extends QuestionBase {
   pairs: readonly MatchingPair[];
 }
 
+export interface OddOneOutQuestion extends QuestionBase {
+  type: 'odd_one_out';
+  categoryHint?: string;
+  options: readonly MultipleChoiceOption[];
+  oddOptionId: string;
+}
+
+export interface QuoteDetectiveQuestion extends QuestionBase {
+  type: 'quote_detective';
+  quote: string;
+  quoteContext?: string;
+  options: readonly MultipleChoiceOption[];
+  correctOptionId: string;
+}
+
 export type Question =
   | MultipleChoiceQuestion
   | FactOrMythQuestion
@@ -215,7 +230,9 @@ export type Question =
   | ImageChoiceQuestion
   | ClozeChipsQuestion
   | TwoBucketSortQuestion
-  | PairMatchingQuestion;
+  | PairMatchingQuestion
+  | OddOneOutQuestion
+  | QuoteDetectiveQuestion;
 
 export type QuestionType = Question['type'];
 

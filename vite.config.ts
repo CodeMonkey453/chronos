@@ -20,6 +20,36 @@ export default defineConfig(({ mode }) => {
           },
         }
       : undefined,
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-react',
+                test: /[\\/]node_modules[\\/](?:react|react-dom|react-router|scheduler)[\\/]/,
+                priority: 30,
+              },
+              {
+                name: 'vendor-motion',
+                test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
+                priority: 20,
+              },
+              {
+                name: 'vendor-icons',
+                test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
+                priority: 20,
+              },
+              {
+                name: 'chronos-data',
+                test: /[\\/]src[\\/]data[\\/]/,
+                priority: 10,
+              },
+            ],
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -70,10 +100,30 @@ export default defineConfig(({ mode }) => {
                 ],
               },
               workbox: {
-                globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
+                globPatterns: [
+                  '**/*.{js,css,html,ico,png,svg,woff2}',
+                  'images/textures/*.webp',
+                  'images/scenes/*.webp',
+                  'images/chronos-intro-poster.webp',
+                  'images/hero-astrolabe-poster.webp',
+                ],
                 globIgnores: ['icons/chronos-source.png'],
                 cleanupOutdatedCaches: true,
                 runtimeCaching: [
+                  {
+                    urlPattern: /\.webp$/i,
+                    handler: 'CacheFirst',
+                    options: {
+                      cacheName: 'chronos-images-webp',
+                      cacheableResponse: {
+                        statuses: [200],
+                      },
+                      expiration: {
+                        maxEntries: 200,
+                        maxAgeSeconds: 60 * 60 * 24 * 90,
+                      },
+                    },
+                  },
                   {
                     urlPattern: /\.mp3$/i,
                     handler: 'CacheFirst',

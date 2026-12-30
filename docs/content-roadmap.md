@@ -1,8 +1,8 @@
 # Chronos Content-Roadmap & Qualitätssystem
 
-> Stand: **Chronos 2.0 (Batch 2)** (23 Lektionen, **193 Fragen**, 20 Völker, 18 Museums-Artefakte, 6 Epochen, 46 lokale Bilder, 90 Vorlese-MP3s + 3 UI-SFX, 1 Intro-Video).
+> Stand: **Chronos 2.0 (Technik- & Duolingo-Sprint)** (23 Lektionen, **205 Fragen**, **11 Fragetypen**, 20 Völker, 18 Museums-Artefakte, 6 Epochen, 46 lokale Bilder via `CacheFirst`, 90 Vorlese-MP3s + 3 UI-SFX, 1 Intro-Video).
 > Verbindliche Inhaltsregeln: siehe `.agents/rules/history-content.md` (Quellenpflicht, Unsicherheiten explizit markieren, kein Jahr `0`, nichts erfinden).
-> **NotebookLM-Regel (verbindlich für alle Epochen):** Audio-Zusammenfassung im Studio auf **Länge: `Kurz`** (statt `Standard`; `max. 5–7 Minuten`, pro Thema **1 gesicherter Kernbefund + 1 Mythos/Unsicherheit**, kein Ausufern — bzw. Format **`Kurzfassung`**, ca. 2–3 Min., falls `Detaillierte Analyse + Kurz` über ~8–10 Min. liegt).
+> **NotebookLM-Regel (verbindlich für alle Epochen):** In der deutschen NotebookLM-UI bietet Audio **nur `Kurz` und `Standard`** (kein `Kürzer`/`Länger`). Immer **`Kurz`** wählen (`max. 5–7 Minuten`, pro Thema **1 gesicherter Kernbefund + 1 Mythos/Unsicherheit**, kein Ausufern). Praxis-Beleg *Antike*: `Pyramiden Cäsar und Pompeji im Faktencheck` = **`6:07`** (Video `Antike: Mythos vs. Realität` = **`6:52`**; altes `28:11`-Audio verworfen).
 
 ---
 
@@ -13,25 +13,25 @@
 | Höhlenkunst von Lascaux | Ur- und Frühgeschichte | Live | **10** (2 Bild, 3 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-10` Web Speech · Podcast offen |
 | Neolithische Revolution | Ur- und Frühgeschichte | Live | **9** (2 Bild, 2 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Podcast offen |
 | Göbekli Tepe | Ur- und Frühgeschichte | Live (Batch 1) | **9** (alle 9 Typen) | Ja (Cover + Relief) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
-| Pyramiden von Gizeh | Antike | Live | **10** (2 Bild, 3 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-10` Web Speech · Pilot: Video fertig (`6:52`), kurzes Audio läuft |
-| Demokratie in Athen | Antike | Live | **9** (2 Bild, 2 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Pilot: Video fertig (`6:52`), kurzes Audio läuft |
-| Caesar und der Rubikon | Antike | Live | **10** (2 Bild, 3 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-10` Web Speech · Pilot: Video fertig (`6:52`), kurzes Audio läuft |
-| Pompeji und der Vesuv | Antike | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Pilot: Video fertig (`6:52`), kurzes Audio läuft |
+| Pyramiden von Gizeh | Antike | Live | **10** (2 Bild, 3 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-10` Web Speech · Pilot fertig (Audio `6:07`, Video `6:52`, noch nicht eingebaut) |
+| Demokratie in Athen | Antike | Live | **9** (2 Bild, 2 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Pilot fertig (Audio `6:07`, Video `6:52`, noch nicht eingebaut) |
+| Caesar und der Rubikon | Antike | Live | **10** (2 Bild, 3 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-10` Web Speech · Pilot fertig (Audio `6:07`, Video `6:52`, noch nicht eingebaut) |
+| Pompeji und der Vesuv | Antike | Live | **9** (2 Bild, `quote_detective`, `odd_one_out`) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Pilot fertig (Audio `6:07`, Video `6:52`) |
 | Karl der Große | Mittelalter | Live | **9** (2 Bild, 2 neue Typen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Podcast offen |
-| Wikinger und Seefahrt | Mittelalter | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
-| Kathedralen und Städte | Mittelalter | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
-| Pest im Spätmittelalter | Mittelalter | Live (Batch 2) | **9** (alle 9 Typen) | Ja (Tournai 1353 + Stich 1656) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
-| Gutenberg und der Buchdruck | Frühe Neuzeit | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
-| Leonardo da Vinci | Frühe Neuzeit | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
-| Reformation 1517 | Frühe Neuzeit | Live (Batch 1) | **9** (alle 9 Typen) | Ja (Cranach + Druck 1522) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
-| Kolumbus & die Amerikas (1492) | Frühe Neuzeit | Live (Batch 2) | **9** (alle 9 Typen) | Ja (Waldseemüller 1507 + Holzschnitt 1493) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
-| Die Industrielle Revolution | 19. Jahrhundert | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
-| Französische Revolution | 19. Jahrhundert | Live (Batch 2) | **9** (alle 9 Typen) | Ja (Bastille + Menschenrechte 1789) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
-| Wiener Kongress und 1848 | 19. Jahrhundert | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
-| Kolonialismus & Berliner Konferenz | 19. Jahrhundert | Live (Batch 1) | **9** (alle 9 Typen) | Ja (Rößler 1884 + Karte 1913) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
-| Der Erste Weltkrieg | 20. Jahrhundert | Live | 8 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
-| Weimarer Republik | 20. Jahrhundert | Live (Batch 1) | **9** (alle 9 Typen) | Ja (Wärmehalle 1931 + Schein 1923) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
-| Die Mondlandung 1969 | 20. Jahrhundert | Live | 7 (2 Bildfragen) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · Podcast offen |
+| Wikinger und Seefahrt | Mittelalter | Live | **9** (2 Bild, `quote_detective`, `odd_one_out`) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Podcast offen |
+| Kathedralen und Städte | Mittelalter | Live | **8** (2 Bild, `odd_one_out`) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8` Web Speech · Podcast offen |
+| Pest im Spätmittelalter | Mittelalter | Live (Batch 2) | **9** (alle 9 Basis-/Duolingo-Typen) | Ja (Tournai 1353 + Stich 1656) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
+| Gutenberg und der Buchdruck | Frühe Neuzeit | Live | **8** (2 Bild, `quote_detective`) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8` Web Speech · Podcast offen |
+| Leonardo da Vinci | Frühe Neuzeit | Live | **8** (2 Bild, `odd_one_out`) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8` Web Speech · Podcast offen |
+| Reformation 1517 | Frühe Neuzeit | Live (Batch 1) | **9** (alle 9 Basis-/Duolingo-Typen) | Ja (Cranach + Druck 1522) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
+| Kolumbus & die Amerikas (1492) | Frühe Neuzeit | Live (Batch 2) | **9** (alle 9 Basis-/Duolingo-Typen) | Ja (Waldseemüller 1507 + Holzschnitt 1493) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
+| Die Industrielle Revolution | 19. Jahrhundert | Live | **8** (2 Bild, `odd_one_out`) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8` Web Speech · Podcast offen |
+| Französische Revolution | 19. Jahrhundert | Live (Batch 2) | **9** (alle 9 Basis-/Duolingo-Typen) | Ja (Bastille + Menschenrechte 1789) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
+| Wiener Kongress und 1848 | 19. Jahrhundert | Live | **8** (2 Bild, `quote_detective`) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8` Web Speech · Podcast offen |
+| Kolonialismus & Berliner Konferenz | 19. Jahrhundert | Live (Batch 1) | **9** (alle 9 Basis-/Duolingo-Typen) | Ja (Rößler 1884 + Karte 1913) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
+| Der Erste Weltkrieg | 20. Jahrhundert | Live | **9** (2 Bild, `quote_detective`) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-9` Web Speech · Podcast offen |
+| Weimarer Republik | 20. Jahrhundert | Live (Batch 1) | **9** (alle 9 Basis-/Duolingo-Typen) | Ja (Wärmehalle 1931 + Schein 1923) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
+| Die Mondlandung 1969 | 20. Jahrhundert | Live | **9** (2 Bild, `quote_detective`, `odd_one_out`) | Ja (Cover + Bilder) | 4/4 Karten-MP3 · `q-8..q-9` Web Speech · Podcast offen |
 | Berliner Mauer (1961–1989) | 20. Jahrhundert | Live (Batch 2) | **9** (alle 9 Typen) | Ja (Mauerfall 1989 + Bau 1961) | Web-Speech-Fallback (`de-DE`) · Podcast offen |
 
 **Übergreifende Audio-/Medienabdeckung:**
@@ -42,11 +42,13 @@
 - UI-Soundeffekte: **3 / 3** MP3s (`public/audio/sfx-*.mp3`)
 - Lokale historische Bilder: **46** `.webp`-Dateien in `public/images/` (zzgl. Texturen/Szenen/Poster)
 - Vorstellungsvideo: `public/media/chronos-intro.mp4` (**KI-generiertes Vorstellungsvideo**, 12 s, 720p, außerhalb Workbox-Precache)
-- Aufgaben + Erklärungen (**193 Fragen**, inkl. je 13 Fragen der Typen `cloze_chips`, `two_bucket_sort`, `pair_matching`): bewusst *ohne* MP3 erzeugt (nutzen bei Bedarf kostenlos Web Speech `de-DE`).
-  - **Neu hinzugefügte Frage-IDs (Start-Paket + Batch 1 + Batch 2):**
+- Aufgaben + Erklärungen (**205 Fragen**, inkl. je 13× `cloze_chips`/`two_bucket_sort`/`pair_matching`, je **6×** `odd_one_out` & `quote_detective`): bewusst *ohne* MP3 erzeugt (nutzen bei Bedarf kostenlos Web Speech `de-DE`).
+  - **Neu hinzugefügte Frage-IDs (Start-Paket + Batch 1 + Batch 2 + Duolingo-Sprint):**
     - `cloze_chips` (13): `lascaux-q-8`, `neo-q-8`, `egypt-q-8`, `caesar-q-8`, `karl-q-8`, `gt-q-7`, `ref-q-7`, `kol-q-7`, `wei-q-7`, `pest-q-7`, `kolu-q-7`, `frrev-q-7`, `mauer-q-7`
     - `two_bucket_sort` (13): `lascaux-q-9`, `neo-q-9`, `egypt-q-9`, `athen-q-8`, `caesar-q-9`, `gt-q-8`, `ref-q-8`, `kol-q-8`, `wei-q-8`, `pest-q-8`, `kolu-q-8`, `frrev-q-8`, `mauer-q-8`
     - `pair_matching` (13): `lascaux-q-10`, `egypt-q-10`, `athen-q-9`, `caesar-q-10`, `karl-q-9`, `gt-q-9`, `ref-q-9`, `kol-q-9`, `wei-q-9`, `pest-q-9`, `kolu-q-9`, `frrev-q-9`, `mauer-q-9`
+    - `odd_one_out` (6): `pompeji-q-9`, `wikinger-q-9`, `hochma-q-8`, `leonardo-q-8`, `ind-q-8`, `apollo-q-9`
+    - `quote_detective` (6): `pompeji-q-8`, `wikinger-q-8`, `gutenberg-q-8`, `wk-q-8`, `ww1-q-9`, `apollo-q-8`
 
 ---
 
@@ -96,11 +98,11 @@
 - Alle 6 Epochen, 20 Völker, 23 Lektionen, 18 Artefakte eindeutig (keine doppelten IDs) und referenziell konsistent (`epochId`, `civilizationId`, `sourceIds`).
 - Kein Jahr `0` in `year`, `startYear`, `endYear`, `minYear`, `maxYear`, `correctYear`.
 - `fact_or_myth`-Balance: mindestens je `5×` *Fakt* und `5×` *Mythos* (aktuell **11 Fakt / 12 Mythos**).
-- **Deterministisches Mischen & Positionsverteilung:** `getShuffledChoiceOptions` mischt `multiple_choice` und `image_choice` stabil nach Frage-ID; Test prüft **62/62** Auswahlfragen auf ≤ 40 % pro Position.
-- **Duplikat-/Ähnlichkeitscheck:** Exakte Normalisierung & paarweiser Token-Jaccard (`< 0,65`) über alle **193** Fragen.
-- **Textlängen-Check für `360×740`:** Limits für `prompt`, Auswahloptionen, Chips, Körbe, Sortierkarten und Matching-Spalten.
-- **Struktur-Checks für die 3 neuen Fragetypen:** `cloze_chips`, `two_bucket_sort`, `pair_matching` (jeweils 13 Aufgaben, gültige Lücken/Chips/Körbe/Paare & Quellen).
-- **Workbox-Precache-Schutz:** `vite.config.ts` enthält `webp`, aber weder `mp3` noch `mp4` in `globPatterns`.
+- **Deterministisches Mischen & Positionsverteilung:** `getShuffledChoiceOptions` mischt `multiple_choice`, `image_choice`, `odd_one_out` und `quote_detective` stabil nach Frage-ID; Test prüft **74/74** Auswahlfragen auf ≤ 40 % pro Position.
+- **Duplikat-/Ähnlichkeitscheck:** Exakte Normalisierung & paarweiser Token-Jaccard (`< 0,65`) über alle **205** Fragen.
+- **Textlängen-Check für `360×740`:** Limits für `prompt`, Auswahloptionen, Chips, Körbe, Sortierkarten, Matching-Spalten, `odd_one_out` und `quote_detective`.
+- **Struktur-Checks für die 5 Duolingo-Fragetypen:** `cloze_chips`, `two_bucket_sort`, `pair_matching` (je 13), `odd_one_out` (6), `quote_detective` (6).
+- **Workbox-Precache-Schutz:** `vite.config.ts` schließt `.mp3`, `.mp4` und Inhalts-/Motiv-`.webp`s aus dem sofortigen Precache aus und cached Inhalts-`.webp`s per `CacheFirst` (`chronos-images-webp`, `maxEntries: 200`, 90 Tage).
 - Jedes lokale `imageSrc` (Lektion, Artefakt, `image_choice`) existiert physisch in `public/images/` und trägt `credit`, `license` und `sourceUrl`.
 - Jedes definierte lokale `audioSrc` (90 bestehende MP3s: Epochen-Intros, Karten, Artefakte, Völker; Batch 1 & 2 bewusst ohne MP3 mit Web-Speech-Fallback) sowie UI-SFX, Texturen, Szenenbilder und das komprimierte Intro-Video (`< 3.5 MB`) existieren physisch in `public/`.
 

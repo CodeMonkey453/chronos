@@ -343,5 +343,31 @@ export const WIENER_KONGRESS_1848_LESSON: Lesson = {
       sourceIds: ['src-wk-paulskirche'],
       xpReward: 20,
     },
+    {
+      id: 'wk-q-8',
+      lessonId: 'wiener-kongress-1848',
+      type: 'quote_detective',
+      prompt: 'Wem wird dieser spöttische Satz über den Wiener Kongress (1814) historisch zugeschrieben?',
+      quote:
+        'Le Congrès ne marche pas, il danse. (Der Kongress kommt nicht voran, er tanzt.)',
+      quoteContext: 'Überliefertes Bonmot, Ende 1814',
+      options: [
+        { id: 'a', text: 'Fürst Charles-Joseph de Ligne (oft falsch Metternich zugeschrieben)' },
+        { id: 'b', text: 'Otto von Bismarck bei der Berliner Konferenz 1884' },
+        { id: 'c', text: 'Heinrich von Gagern in der Frankfurter Paulskirche 1848' },
+        { id: 'd', text: 'Napoleon Bonaparte nach seinem Staatsstreich 1799' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Das Bonmot wird dem österreichischen Feldmarschall und Beobachter Charles-Joseph de Ligne zugeschrieben, der Ende 1814 in Wien starb. Es verspottete die zahllosen Bälle neben zähen Verhandlungen.',
+      uncertainty: {
+        summary: 'Ein exakter stenografischer Erstbeleg fehlt; Fehlzuschreibungen sind häufig.',
+        details:
+          'Im populären Gedächtnis wird der Satz teils verkürzt („Der Kongress tanzt“) oder fälschlich Klemens von Metternich bzw. Charles-Maurice de Talleyrand in den Mund gelegt.',
+        sourceIds: ['src-wk-akte'],
+      },
+      sourceIds: ['src-wk-akte'],
+      xpReward: 20,
+    },
   ],
 };

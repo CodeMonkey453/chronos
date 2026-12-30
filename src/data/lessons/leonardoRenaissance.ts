@@ -357,5 +357,23 @@ export const LEONARDO_RENAISSANCE_LESSON: Lesson = {
       sourceIds: ['src-leonardo-msb'],
       xpReward: 20,
     },
+    {
+      id: 'leonardo-q-8',
+      lessonId: 'leonardo-renaissance',
+      type: 'odd_one_out',
+      prompt: 'Welcher Punkt passt nicht zu den historisch belegten Arbeitsfeldern Leonardo da Vincis?',
+      categoryHint: 'Skizzen & Wirkungsbereiche (um 1480–1519)',
+      options: [
+        { id: 'a', text: 'Anatomische Zeichnungen' },
+        { id: 'b', text: 'Festungs- und Wasserbau' },
+        { id: 'c', text: 'Notizbücher in Spiegelschrift' },
+        { id: 'd', text: 'Erfindung der Dampflokomotive' },
+      ],
+      oddOptionId: 'd',
+      explanation:
+        'Anatomie, Wasser- und Festungsbau sowie seine Spiegelschrift-Notizen sind in erhaltenen Manuskripten dokumentiert. Die Dampflokomotive entstand erst im frühen 19. Jahrhundert (u. a. Trevithick und Stephenson).',
+      sourceIds: ['src-leonardo-msb', 'src-leonardo-vasari'],
+      xpReward: 20,
+    },
   ],
 };

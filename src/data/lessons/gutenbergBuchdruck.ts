@@ -354,5 +354,25 @@ export const GUTENBERG_BUCHDRUCK_LESSON: Lesson = {
       sourceIds: ['src-gutenberg-amman'],
       xpReward: 20,
     },
+    {
+      id: 'gutenberg-q-8',
+      lessonId: 'gutenberg-buchdruck',
+      type: 'quote_detective',
+      prompt: 'Über welches Druckwerk urteilte der spätere Papst Pius II. im März 1455 so begeistert?',
+      quote:
+        'Die Schrift war überaus sauber und fehlerfrei … Euer Hochwürden könnten sie ganz ohne Mühe und ohne Brille lesen.',
+      quoteContext: 'Enea Silvio Piccolomini an Kardinal Carvajal, 12. März 1455 (sinngemäß)',
+      options: [
+        { id: 'a', text: 'Lagen von Gutenbergs 42-zeiliger Bibel' },
+        { id: 'b', text: 'Eine Ausgabe der Schedelschen Weltchronik (1493)' },
+        { id: 'c', text: 'Ein Wittenberger Druck von Luthers 95 Thesen (1522)' },
+        { id: 'd', text: 'Die Erstausgabe von Waldseemüllers Weltkarte (1507)' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Am 12. März 1455 berichtete Enea Silvio Piccolomini aus Wiener Neustadt an Kardinal Juan de Carvajal über gedruckte Lagen einer lateinischen Bibel — der früheste sicher datierte Bericht zur Mainzer 42-zeiligen Bibel.',
+      sourceIds: ['src-gutenberg-piccolomini'],
+      xpReward: 20,
+    },
   ],
 };

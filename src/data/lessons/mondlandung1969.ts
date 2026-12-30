@@ -342,5 +342,48 @@ export const MONDLANDUNG_1969_LESSON: Lesson = {
       sourceIds: ['src-apollo-nasa'],
       xpReward: 20,
     },
+    {
+      id: 'apollo-q-8',
+      lessonId: 'mondlandung-1969',
+      type: 'quote_detective',
+      prompt: 'Wer sprach diesen Satz am 21. Juli 1969 (UTC) beim Betreten der Mondoberfläche?',
+      quote: 'That’s one small step for [a] man, one giant leap for mankind.',
+      quoteContext: 'NASA-Funkübertragung, 21. Juli 1969 (02:56 UTC)',
+      options: [
+        { id: 'a', text: 'Neil Armstrong beim Ausstieg aus der „Eagle“' },
+        { id: 'b', text: 'John F. Kennedy in seiner Kongressrede von 1961' },
+        { id: 'c', text: 'Juri Gagarin während des Wostok-1-Flugs 1961' },
+        { id: 'd', text: 'Michael Collins im Kommandomodul „Columbia“' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'Neil Armstrong sprach die Worte, als er seinen linken Fuß auf den Mondboden setzte. Das Zitat verdichtet den Schritt eines Einzelnen zu einem Symbol für die Menschheit.',
+      uncertainty: {
+        summary: 'Ob das unbestimmte „a“ vor „man“ mitgesprochen wurde, ist akustisch umstritten.',
+        details:
+          'Im Live-Funkmitschnitt ist das „a“ praktisch nicht zu hören; Armstrong betonte später, er habe „for a man“ gesagt. Sprachanalysen diskutieren, ob das Wort im rauschenden Übertragungskanal oder durch schnelles Sprechen verschluckt wurde.',
+        sourceIds: ['src-apollo-alsj', 'src-apollo-nasa'],
+      },
+      sourceIds: ['src-apollo-alsj', 'src-apollo-nasa'],
+      xpReward: 20,
+    },
+    {
+      id: 'apollo-q-9',
+      lessonId: 'mondlandung-1969',
+      type: 'odd_one_out',
+      prompt: 'Welcher Begriff gehört nicht zur historischen Apollo-11-Mission von 1969?',
+      categoryHint: 'Raumfahrtmission Juli 1969',
+      options: [
+        { id: 'a', text: 'Saturn-V-Trägerrakete' },
+        { id: 'b', text: 'Mondlandefähre „Eagle“' },
+        { id: 'c', text: 'Landeplatz Mare Tranquillitatis' },
+        { id: 'd', text: 'Internationale Raumstation ISS' },
+      ],
+      oddOptionId: 'd',
+      explanation:
+        'Saturn V, die Landefähre „Eagle“ und das Meer der Ruhe (Mare Tranquillitatis) gehörten unmittelbar zu Apollo 11 im Juli 1969. Der Aufbau der Internationalen Raumstation ISS begann erst fast drei Jahrzehnte später (1998).',
+      sourceIds: ['src-apollo-nasa', 'src-apollo-alsj'],
+      xpReward: 20,
+    },
   ],
 };

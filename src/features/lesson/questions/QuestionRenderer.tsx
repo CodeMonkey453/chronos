@@ -15,7 +15,9 @@ import { ClozeChipsView } from './ClozeChipsView.tsx';
 import { FactOrMythView } from './FactOrMythView.tsx';
 import { ImageChoiceView } from './ImageChoiceView.tsx';
 import { MultipleChoiceView } from './MultipleChoiceView.tsx';
+import { OddOneOutView } from './OddOneOutView.tsx';
 import { PairMatchingView } from './PairMatchingView.tsx';
+import { QuoteDetectiveView } from './QuoteDetectiveView.tsx';
 import { TimelineOrderView } from './TimelineOrderView.tsx';
 import { TwoBucketSortView } from './TwoBucketSortView.tsx';
 import { YearSliderView } from './YearSliderView.tsx';
@@ -36,6 +38,8 @@ const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   cloze_chips: 'Lückentext',
   two_bucket_sort: 'Zuordnen',
   pair_matching: 'Paare verbinden',
+  odd_one_out: 'Wer passt nicht?',
+  quote_detective: 'Zitat-Detektiv',
 };
 
 function assertUnreachable(value: never): never {
@@ -120,6 +124,10 @@ function QuestionRendererInner({
         return <TwoBucketSortView question={question} {...sharedProps} />;
       case 'pair_matching':
         return <PairMatchingView question={question} {...sharedProps} />;
+      case 'odd_one_out':
+        return <OddOneOutView question={question} {...sharedProps} />;
+      case 'quote_detective':
+        return <QuoteDetectiveView question={question} {...sharedProps} />;
       default:
         return assertUnreachable(question);
     }

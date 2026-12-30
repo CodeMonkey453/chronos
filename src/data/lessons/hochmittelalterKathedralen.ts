@@ -349,5 +349,23 @@ export const HOCHMITTELALTER_KATHEDRALEN_LESSON: Lesson = {
       sourceIds: ['src-hochma-schedel'],
       xpReward: 20,
     },
+    {
+      id: 'hochma-q-8',
+      lessonId: 'hochmittelalter-kathedralen',
+      type: 'odd_one_out',
+      prompt: 'Welches Bauelement passt nicht zur Konstruktion gotischer Kathedralen?',
+      categoryHint: 'Architektur des Hochmittelalters',
+      options: [
+        { id: 'a', text: 'Spitzbogen' },
+        { id: 'b', text: 'Kreuzrippengewölbe' },
+        { id: 'c', text: 'Außenliegendes Strebewerk' },
+        { id: 'd', text: 'Stahlbeton-Skelettbau' },
+      ],
+      oddOptionId: 'd',
+      explanation:
+        'Spitzbogen, Kreuzrippengewölbe und Strebewerk leiteten die Gewölbelasten gezielt nach außen ab und ermöglichten große Fensterflächen. Der Stahlbeton-Skelettbau gehört in das späte 19. und 20. Jahrhundert.',
+      sourceIds: ['src-hochma-suger', 'src-hochma-villard'],
+      xpReward: 20,
+    },
   ],
 };
