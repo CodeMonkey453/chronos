@@ -125,13 +125,19 @@ export const ITALIEN_KULTUR_MEDIA_PACK: TopicMediaPack = {
 
 export const MITTELALTER_MEDIA_PACK: TopicMediaPack = {
   id: 'media-mittelalter',
-  title: 'Mittelalter — Hörfolge im Überblick',
+  title: 'Mittelalter — Hörfolge & Erklärvideo',
   subtitle: 'Karl der Große, Wikinger, Kathedralen und der „Schwarze Tod“',
   status: 'available',
   audio: {
     src: 'audio/podcasts/mittelalter-ueberblick.mp3',
     durationLabel: '6:49',
     fileSizeLabel: '3,1 MiB',
+  },
+  video: {
+    src: 'media/mittelalter-ueberblick.mp4',
+    durationLabel: '9:54',
+    fileSizeLabel: '11,8 MiB',
+    posterSrc: 'images/mittelalter-ueberblick-poster.webp',
   },
   summaryBullets: [
     'Karl der Große: Reformen & Kaiserkrönung 800 — unsicheres Geburtsjahr 747/748.',
@@ -2140,19 +2146,141 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
     coverImageSrc: 'images/ww1-schuetzengraben.webp',
     coverImageAlt: 'Soldaten in einem Schützengraben des Ersten Weltkriegs',
     summary:
-      'Vom Stellungskrieg 1914–1918 über das Ende der Kaiserreiche in die Chancen und Krisen der Weimarer Republik.',
-    expansionNote: 'Wird weiter ausgebaut',
+      'Voll ausgebauter Pfad: Vom Stellungskrieg 1914–1918 und dem Versailler Vertrag bis zu den Aufbrüchen und Krisen der Weimarer Republik.',
     bossMixQuestionCount: 6,
     stations: [
       {
         lessonId: 'erster-weltkrieg',
         teaser: 'Allianzen, Schützengräben, Heimatfront und die Neuordnung 1919.',
-        rewardArtifactIds: [],
+        rewardArtifactIds: ['art-versailler-vertrag-1919'],
+        everydayFact: {
+          id: 'fact-jh20-ww1-feldpost',
+          title: 'Feldpost zwischen Front und Heimat',
+          body: 'Millionen Briefe und Postkarten verbanden Soldaten an der Front mit ihren Familien. Gleichzeitig prüfte die militärische Zensur Sendungen auf Truppenbewegungen und Stimmung.',
+          source: {
+            id: 'src-fact-jh20-ww1',
+            author: 'Deutsches Historisches Museum (LeMO)',
+            title: 'Feldpost und Militärzensur im Ersten Weltkrieg',
+            yearOrPeriod: 'aktuelle Darstellung',
+          },
+          uncertainty: {
+            summary: 'Feldpostbriefe spiegeln wegen Zensur und Selbstzensur nicht ungefiltert jede Erfahrung wider.',
+          },
+        },
+        dilemma: {
+          id: 'dil-jh20-ww1-1914',
+          stationLessonId: 'erster-weltkrieg',
+          title: 'Eskalation stoppen oder Bündnis stützen?',
+          roleLabel: 'Du bist Ende Juli 1914 ein diplomatischer Berater in einer europäischen Hauptstadt.',
+          situation:
+            'Nach dem Attentat von Sarajevo (28. Juni 1914) droht der Balkankonflikt zwischen den Bündnisblöcken außer Kontrolle zu geraten. Die Mobilmachungspläne drängen zur Eile. Welchen Kurs empfiehlst du?',
+          options: [
+            {
+              id: 'konferenz',
+              label: 'Sofort eine internationale Botschafterkonferenz anregen, um Zeit zu gewinnen',
+              perspective: 'Diplomatische Deeskalation',
+              historicalOutcome:
+                'Ähnliche Vermittlungsvorschläge aus London scheiterten Ende Juli 1914 an mangelndem Vertrauen und dem Druck der Militärpläne.',
+            },
+            {
+              id: 'buendnis',
+              label: 'Dem Verbündeten uneingeschränkte Rückendeckung zusagen, um Abschreckung zu wahren',
+              perspective: 'Bündnistreue und Risikopolitik',
+              historicalOutcome:
+                'Genau diese Strategie — etwa im deutschen „Blankoscheck“ an Wien — stärkte die Eskalationsbereitschaft statt sie zu dämpfen.',
+            },
+            {
+              id: 'mobilmachung',
+              label: 'Die eigene Teil-Mobilmachung verzögern, um kein Signal für einen Präventivschlag zu geben',
+              perspective: 'Militärische Zurückhaltung',
+              historicalOutcome:
+                'Regierungen fürchteten im Sommer 1914 genau dabei einen zeitlichen Nachteil gegenüber den Nachbararmeen.',
+            },
+          ],
+          historicalContext:
+            'Innerhalb von fünf Wochen nach dem 28. Juni 1914 versagte die Krisendiplomatie — Bündniszwänge, Mobilmachungsautomatismen und Fehleinschätzungen führten in den Ersten Weltkrieg.',
+          uncertainty: {
+            summary: 'Die Gewichtung der Verantwortung einzelner Großmächte bleibt seit der Fischer-Kontroverse umstritten.',
+            details:
+              'Während Fritz Fischer (1961) eine maßgebliche deutsche Verantwortung betonte, hob Christopher Clark (2013) die verflochtenen Entscheidungen aller Großmächte hervor.',
+          },
+          sources: [
+            {
+              id: 'src-dil-jh20-ww1-fischer',
+              author: 'Fritz Fischer',
+              title: 'Griff nach der Weltmacht (1961)',
+              passage: 'Kap. 1–2',
+            },
+            {
+              id: 'src-dil-jh20-ww1-clark',
+              author: 'Christopher Clark',
+              title: 'Die Schlafwandler (2013)',
+              passage: 'Einleitung und Schlusskapitel',
+            },
+          ],
+        },
       },
       {
         lessonId: 'weimarer-republik-krise',
         teaser: 'Verfassung 1919, Hyperinflation 1923 und Weltwirtschaftskrise ab 1929.',
         rewardArtifactIds: ['art-weimar-banknote-1923'],
+        everydayFact: {
+          id: 'fact-jh20-weimar-lohn',
+          title: 'Lohn sofort ausgeben — Herbst 1923',
+          body: 'Auf dem Höhepunkt der Hyperinflation verloren Papiermark-Scheine teils binnen Stunden an Kaufkraft. Viele Betriebe zahlten Löhne täglich aus, und Haushalte tauschten direkt gegen Lebensmittel.',
+          source: {
+            id: 'src-fact-jh20-wei',
+            author: 'Deutsches Historisches Museum (LeMO)',
+            title: 'Die Hyperinflation 1923 und der Alltag',
+            yearOrPeriod: 'aktuelle Darstellung',
+          },
+        },
+        dilemma: {
+          id: 'dil-jh20-weimar-1930',
+          stationLessonId: 'weimarer-republik-krise',
+          title: 'Koalition halten oder Notverordnung?',
+          roleLabel: 'Du bist im März 1930 Abgeordneter einer Regierungspartei im Deutschen Reichstag.',
+          situation:
+            'Die Weltwirtschaftskrise treibt die Arbeitslosenzahlen steil nach oben. Die Große Koalition unter Hermann Müller ringt um eine knappe Beitragserhöhung bei der Arbeitslosenversicherung — platzt sie, drohen Präsidialkabinette per Artikel 48. Wie stimmst du ab?',
+          options: [
+            {
+              id: 'kompromiss',
+              label: 'Einem Kompromiss zustimmen, um das Parlament handlungsfähig zu halten',
+              perspective: 'Demokratische Stabilität vor Parteipolitik',
+              historicalOutcome:
+                'Genau dieser Ausgleich scheiterte am 27. März 1930 — mit dem Rücktritt Müllers endete die letzte von einer stabilen Reichstagsmehrheit getragene Regierung.',
+            },
+            {
+              id: 'ablehnen',
+              label: 'Die Vorlage ablehnen, um soziale Belastungen der eigenen Wähler abzuwenden',
+              perspective: 'Interessenvertretung in der Krise',
+              historicalOutcome:
+                'Beide Flügel der Koalition (Gewerkschafts- und Wirtschaftsflügel) fürchteten Gesichtsverlust; der Bruch öffnete den Weg in Notverordnungen.',
+            },
+            {
+              id: 'neuwahl',
+              label: 'Offen eine parlamentarische Neuwahl oder Klärung durch den Reichspräsidenten ansteuern',
+              perspective: 'Klares Mandat suchen',
+              historicalOutcome:
+                'In der folgenden Reichstagswahl im September 1930 gewannen jedoch gerade die radikalen Gegner der Republik massiv an Stimmen.',
+            },
+          ],
+          historicalContext:
+            'Mit dem Bruch der Großen Koalition im März 1930 begann die Phase der Präsidialkabinette, in der Reichspräsident Hindenburg zunehmend über Artikel 48 am Reichstag vorbei regierte.',
+          sources: [
+            {
+              id: 'src-dil-jh20-wei-wrv',
+              author: 'Verfassunggebende Deutsche Nationalversammlung',
+              title: 'Weimarer Reichsverfassung (Art. 48)',
+              yearOrPeriod: '11. August 1919',
+            },
+            {
+              id: 'src-dil-jh20-wei-bpb',
+              author: 'DHM LeMO / Bundeszentrale für politische Bildung (bpb)',
+              title: 'Bruch der Großen Koalition März 1930 und Ende von Weimar',
+            },
+          ],
+        },
       },
     ],
   },
@@ -2166,19 +2294,137 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
     coverImageSrc: 'images/apollo11-aldrin.webp',
     coverImageAlt: 'Buzz Aldrin während der Apollo-11-Mondlandung 1969',
     summary:
-      'Blockkonfrontation zwischen Erde und Orbit: vom Bau und Fall der Berliner Mauer bis zur Mondlandung 1969.',
-    expansionNote: 'Wird weiter ausgebaut',
+      'Voll ausgebauter Pfad: Von der Abriegelung und Öffnung der Berliner Mauer bis zum Systemwettlauf im Orbit und Apollo 11.',
     bossMixQuestionCount: 6,
     stations: [
       {
         lessonId: 'kalter-krieg-berliner-mauer',
         teaser: 'Abriegelung 1961, Grenzregime und die Friedliche Revolution 1989.',
-        rewardArtifactIds: [],
+        rewardArtifactIds: ['art-berliner-mauer-segment'],
+        everydayFact: {
+          id: 'fact-jh20-mauer-ubahn',
+          title: '„Geisterbahnhöfe“ unter Ost-Berlin',
+          body: 'Nach dem Mauerbau fuhren einzelne West-Berliner U- und S-Bahn-Linien ohne Halt unter Ost-Berlin hindurch — die Bahnsteige lagen im Dunkeln, bewacht von DDR-Grenzposten.',
+          source: {
+            id: 'src-fact-jh20-mauer',
+            author: 'Stiftung Berliner Mauer',
+            title: 'Geisterbahnhöfe und Grenzregime 1961–1989',
+            yearOrPeriod: 'aktuelle Dokumentation',
+          },
+        },
+        dilemma: {
+          id: 'dil-jh20-mauer-1989',
+          stationLessonId: 'kalter-krieg-berliner-mauer',
+          title: 'Schlagbaum öffnen oder Befehl abwarten?',
+          roleLabel: 'Du leitest am späten Abend des 9. November 1989 die Passkontrolle an der Bornholmer Straße.',
+          situation:
+            'Nach Schabowskis Pressekonferenz drängen Tausende Menschen vor die Schranke. Die politische Führung gibt keine klare Weisung, die Stimmung wird angespannt. Wie entscheidest du?',
+          options: [
+            {
+              id: 'oeffnen',
+              label: 'Den Übergang ohne Kontrolle öffnen, um eine Eskalation und Gewalt zu verhindern',
+              perspective: 'Deeskalation und Menschenleben schützen',
+              historicalOutcome:
+                'So entschied Harald Jäger am späten Abend des 9. November 1989 — ohne Rückendeckung aus der SED-Führung; die Mauer fiel friedlich.',
+            },
+            {
+              id: 'warten',
+              label: 'Auf einen eindeutigen schriftlichen Befehl der vorgesetzten Stelle bestehen',
+              perspective: 'Strenge Befehlskette wahren',
+              historicalOutcome:
+                'Telefonate mit Vorgesetzten blieben in jener Nacht jedoch ohne klare Entscheidung — die Lage vor dem Schlagbaum verschärfte sich rasch.',
+            },
+            {
+              id: 'einzeln',
+              label: 'Einzelne Menschen kontrolliert passieren lassen, um den Druck schrittweise zu mindern',
+              perspective: 'Zeit gewinnen durch Teilöffnung',
+              historicalOutcome:
+                'Tatsächlich versuchten die Posten zunächst genau dies („Ausreisen“ mit entwertetem Ausweis) — erst als immer mehr Menschen nachrückten, hoben sie die Kontrolle ganz auf.',
+            },
+          ],
+          historicalContext:
+            'Schabowskis Satz war nur der Auslöser — entscheidend waren monatelange Montagsdemonstrationen und besonnenes Handeln vor Ort, das Blutvergießen verhinderte.',
+          uncertainty: {
+            summary: 'Die genaue Minute der vollständigen Öffnung variiert je nach Augenzeugenbericht.',
+            details:
+              'Zwischen ersten kontrollierten Durchlässen und dem völligen Wegfall der Kontrollen an der Bornholmer Straße nennen Quellen Zeiten zwischen ca. 22:45 und 23:30 Uhr.',
+          },
+          sources: [
+            {
+              id: 'src-dil-jh20-mauer-stiftung',
+              author: 'Stiftung Berliner Mauer',
+              title: 'Chronik der Mauer — 9. November 1989, Bornholmer Straße',
+            },
+            {
+              id: 'src-dil-jh20-mauer-dhm',
+              author: 'DHM LeMO / Bundeszentrale für politische Bildung (bpb)',
+              title: 'Friedliche Revolution und Mauerfall 1989',
+            },
+          ],
+        },
       },
       {
         lessonId: 'mondlandung-1969',
         teaser: 'Systemwettlauf, Saturn V und die Originaldokumente von Apollo 11.',
         rewardArtifactIds: ['art-apollo11-aufnahme'],
+        everydayFact: {
+          id: 'fact-jh20-apollo-ram',
+          title: 'Weniger Speicher als ein Taschenrechner',
+          body: 'Der Apollo Guidance Computer (AGC) besaß nur rund 72 KB Festwertspeicher (Core Rope Memory) und etwa 4 KB Arbeitsspeicher — Margaret Hamiltons Team priorisierte die Lande-Prozesse im Notfall automatisch.',
+          source: {
+            id: 'src-fact-jh20-apollo',
+            author: 'NASA / MIT Instrumentation Laboratory',
+            title: 'Apollo 11 Mission Report (NASA SP-238)',
+            yearOrPeriod: '1971',
+          },
+        },
+        dilemma: {
+          id: 'dil-jh20-apollo-1969',
+          stationLessonId: 'mondlandung-1969',
+          title: 'Alarm 1202 — Abbrechen oder weiterfliegen?',
+          roleLabel: 'Du sitzt am 20. Juli 1969 (UTC) in der Flugkontrolle in Houston.',
+          situation:
+            'Kurz vor dem Aufsetzen meldet der Bordcomputer der „Eagle“ den Überlastungsalarm 1202 (und wenig später 1201). Die Radar-Daten überfordern die CPU, der Treibstoff wird knapper. Was gibst du an Flight Director Gene Kranz weiter?',
+          options: [
+            {
+              id: 'go',
+              label: '„GO“ geben, solange das System weiter erfolgreich die wichtigen Landedaten berechnet',
+              perspective: 'Vertrauen auf getestete Prioritätslogik',
+              historicalOutcome:
+                'Genau so entschied Guidance Officer Steve Bales: Weil die Alarme keine dauerhaften Ausfälle zeigten, landeten Armstrong und Aldrin sicher im Mare Tranquillitatis.',
+            },
+            {
+              id: 'abort',
+              label: 'Sofortigen Abbruch („ABORT“) empfehlen, um die Besatzung nicht zu gefährden',
+              perspective: 'Maximale Vorsicht vor Computer-Risiko',
+              historicalOutcome:
+                'Ein Abbruch hätte die Crew wohl gerettet, aber die einzige Landechance von Apollo 11 beendet — ohne dass ein echter Steuerungsausfall vorlag.',
+            },
+            {
+              id: 'daten',
+              label: 'Erst weitere Telemetrie-Prüfungen abwarten, bevor die Freigabe erteilt wird',
+              perspective: 'Zusätzliche Verifikation',
+              historicalOutcome:
+                'Im Sinkflug blieben nur Sekunden — zögerliches Abwarten hätte Treibstoff für die eigentliche Landeplatzwahl gekostet.',
+            },
+          ],
+          historicalContext:
+            'Das Prioritätssystem der Bordsoftware (mitentwickelt unter Margaret Hamilton am MIT) verwarf weniger wichtige Aufgaben und hielt die Landefähre stabil auf Kurs.',
+          sources: [
+            {
+              id: 'src-dil-jh20-apollo-nasa',
+              author: 'NASA',
+              title: 'Apollo 11 Mission Report (NASA SP-238)',
+              passage: 'EVA / Lunar Descent Anomalies (Alarm 1201/1202)',
+              yearOrPeriod: '1971',
+            },
+            {
+              id: 'src-dil-jh20-apollo-alsj',
+              author: 'Eric M. Jones (Hrsg., NASA)',
+              title: 'Apollo 11 Lunar Surface Journal',
+            },
+          ],
+        },
       },
     ],
   },

@@ -31,6 +31,7 @@ import {
   getQuestionById,
   getTopicPathById,
 } from './index.ts';
+import { PATH_TAGS } from './taxonomyTags.ts';
 import { CAESAR_RUBIKON_LESSON } from './lessons/caesarRubikon.ts';
 import { KARL_DER_GROSSE_LESSON } from './lessons/karlDerGrosse.ts';
 
@@ -658,8 +659,8 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(uncertaintyText).toContain('4.500');
   });
 
-  it('validiert alle 29 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
-    expect(ARTIFACTS).toHaveLength(29);
+  it('validiert alle 31 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
+    expect(ARTIFACTS).toHaveLength(31);
     const coveredEpochs = new Set<EpochId>();
 
     for (const artifact of ARTIFACTS) {
@@ -726,7 +727,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     ).toBe(true);
   });
 
-  it('liefert konsistente Helper-Ergebnisse und sammelt alle 72 Bildnachweise ohne Duplikate', () => {
+  it('liefert konsistente Helper-Ergebnisse und sammelt alle 74 Bildnachweise ohne Duplikate', () => {
     expect(getEpochById('antike')?.name).toBe('Antike');
     expect(getCivilizationById('rom_republik')?.name).toBe('Römische Republik');
     expect(getCivilizationById('unbekannt')).toBeUndefined();
@@ -759,7 +760,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(getQuestionById('gibt-es-nicht')).toBeUndefined();
 
     const credits = collectImageCredits(LESSONS, ARTIFACTS);
-    expect(credits).toHaveLength(72);
+    expect(credits).toHaveLength(74);
     for (const entry of credits) {
       expect(entry.credit.trim().length).toBeGreaterThan(0);
       expect(entry.license.trim().length).toBeGreaterThan(0);
@@ -932,6 +933,21 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(j19?.stations.every((s) => Boolean(s.everydayFact))).toBe(true);
     expect(j19?.stations.every((s) => s.rewardArtifactIds.length > 0)).toBe(true);
     expect(j19?.countries?.length ?? 0).toBeGreaterThan(0);
+
+    // Regressionstest: Alle 9 Pfad-IDs sind exakt als Keys in PATH_TAGS gepflegt
+    expect(Object.keys(PATH_TAGS).sort()).toEqual(
+      TOPIC_PATHS.map((p) => p.id).sort(),
+    );
+    for (const path of TOPIC_PATHS) {
+      expect(path.expansionNote).toBeUndefined();
+      expect(path.countries?.length ?? 0).toBeGreaterThan(0);
+      expect(path.themes?.length ?? 0).toBeGreaterThan(0);
+      expect(path.stations.every((s) => Boolean(s.dilemma))).toBe(true);
+      expect(path.stations.every((s) => Boolean(s.everydayFact))).toBe(true);
+      if (path.id !== 'italien-kultur') {
+        expect(path.stations.every((s) => s.rewardArtifactIds.length > 0)).toBe(true);
+      }
+    }
 
     const italy = getTopicPathById('italien-kultur');
     expect(italy).toBeDefined();

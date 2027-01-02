@@ -265,6 +265,14 @@ export const ARTIFACT_TAGS: Readonly<Record<string, ContentTagEntry>> = {
     countries: ['deutschland_oesterreich', 'global'],
     themes: ['geschichte'],
   },
+  'art-versailler-vertrag-1919': {
+    countries: ['deutschland_oesterreich', 'frankreich', 'grossbritannien', 'global'],
+    themes: ['geschichte'],
+  },
+  'art-berliner-mauer-segment': {
+    countries: ['deutschland_oesterreich'],
+    themes: ['geschichte', 'sehenswuerdigkeiten'],
+  },
 };
 
 export const PATH_TAGS: Readonly<Record<string, ContentTagEntry>> = {

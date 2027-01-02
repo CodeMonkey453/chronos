@@ -1437,4 +1437,102 @@ export const ARTIFACTS: readonly Artifact[] = [
       },
     ],
   },
+  {
+    id: 'art-versailler-vertrag-1919',
+    title: 'Friedensvertrag von Versailles (Ausgabe 1919)',
+    subtitle: 'Gedruckte britische Vertragsausgabe vom 28. Juni 1919',
+    epochId: 'jh20',
+    civilizationId: 'weltkriege_europa',
+    lessonId: 'erster-weltkrieg',
+    dateLabel: '28. Juni 1919',
+    year: 1919,
+    material: 'Gedruckte Broschur / amtliche englische Ausgabe (HMSO, London)',
+    catalogRef: 'Treaty of Peace, London 1919 (Price 21s. Net.)',
+    origin: 'Unterzeichnet in Versailles; abgebildete Ausgabe gedruckt in London',
+    imageSrc: 'images/versailler-vertrag-1919.webp',
+    imageAlt:
+      'Titeldeckel der gedruckten englischen Ausgabe des Friedensvertrags von Versailles vom 28. Juni 1919 aus His Majesty’s Stationery Office, London',
+    imageAttribution: {
+      credit: 'H.M. Stationery Office (London, 1919) / Wikimedia Commons',
+      license: 'Public domain',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Treaty_of_Versailles,_English_version.jpg',
+    },
+    description:
+      'Die amtliche Londoner Ausgabe fasst den am 28. Juni 1919 im Spiegelsaal von Versailles unterzeichneten Friedensvertrag samt Zusatzprotokollen und dem Begleitabkommen zwischen Frankreich und Großbritannien zusammen.',
+    historicalSignificance:
+      'Der Vertrag beendete den Kriegszustand zwischen den alliierten Mächten und dem Deutschen Reich, begründete den Völkerbund und regelte Gebietsabtretungen, Rüstungsbeschränkungen sowie Reparationen auf Basis von Artikel 231.',
+    countries: ['deutschland_oesterreich', 'frankreich', 'grossbritannien', 'global'],
+    themes: ['geschichte'],
+    uncertainty: {
+      summary: 'Abgebildet ist die gedruckte britische Vertragsausgabe — nicht das Pariser Original.',
+      details:
+        'Die gezeigte Broschur erschien 1919 für den öffentlichen Verkauf in London. Zudem klafften juristischer Zweck von Artikel 231 (Haftungsgrundlage für Reparationen) und politische Deutung als moralische Alleinschuld („Kriegsschuldlüge“) weit auseinander.',
+      sourceIds: ['src-art-vv-text', 'src-art-vv-hmso'],
+    },
+    sources: [
+      {
+        id: 'src-art-vv-text',
+        author: 'Alliierte und Assoziierte Mächte / Deutsches Reich',
+        title: 'Friedensvertrag von Versailles',
+        passage: 'Unterzeichnet 28. Juni 1919, Artikel 231',
+        yearOrPeriod: '1919',
+      },
+      {
+        id: 'src-art-vv-hmso',
+        author: 'His Majesty’s Stationery Office (HMSO)',
+        title: 'The Treaty of Peace between the Allied and Associated Powers and Germany',
+        passage: 'London, amtliche englische Druckausgabe',
+        yearOrPeriod: '1919',
+      },
+    ],
+  },
+  {
+    id: 'art-berliner-mauer-segment',
+    title: 'Segment der Berliner Mauer (Bernauer Straße)',
+    subtitle: 'Erhaltene Grenzmauer-Anlage der späteren Ausbaustufe',
+    epochId: 'jh20',
+    civilizationId: 'deutschland_kalter_krieg',
+    lessonId: 'kalter-krieg-berliner-mauer',
+    dateLabel: 'Ausbaustufe ab 1975 (erhaltenes Denkmal)',
+    year: 1975,
+    material: 'Stahlbeton-Fertigteile (Grenzmauer 75) mit aufgesetztem Rohr',
+    catalogRef: 'Gedenkstätte Berliner Mauer, Bernauer Straße, Berlin-Mitte',
+    origin: 'Berlin (ehemalige Sektorengrenze)',
+    imageSrc: 'images/berliner-mauer-segment.webp',
+    imageAlt:
+      'Erhaltenes Betonsegment der Berliner Mauer in der Bernauer Straße mit abgerundeter Betonkrone und freigelegten Stahlarmierungen',
+    imageAttribution: {
+      credit: 'Ansgar Koreng / Wikimedia Commons',
+      license: 'CC BY 3.0 de',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Berliner_Mauer,_Bernauer_Stra%C3%9Fe,_Berlin-Mitte,_160326,_ako.jpg',
+    },
+    description:
+      'Die erhaltenen Stahlbetonplatten in der Bernauer Straße dokumentieren den massiven Ausbau des DDR-Grenzsystems mit abgerundeter Übersteigschutzkante. Die freigelegte Bewehrung stammt von Eingriffen nach dem Mauerfall 1989.',
+    historicalSignificance:
+      'Die Gedenkstätte macht unmittelbar greifbar, wie aus einer provisorischen Absperrung ein 28 Jahre langes, militarisiertes System zur Verhinderung von Flucht wurde — mit mindestens 140 nachgewiesenen Todesopfern.',
+    countries: ['deutschland_oesterreich'],
+    themes: ['geschichte', 'sehenswuerdigkeiten'],
+    uncertainty: {
+      summary: 'Abgebildet ist die spätere „Grenzmauer 75“, nicht der erste Bauzustand von 1961.',
+      details:
+        'Am 13. August 1961 begann die Abriegelung mit Stacheldraht, Straßenaufbrüchen und provisorischen Ziegelmauern; die hier gezeigten L-förmigen Betonsegmente ersetzten frühere Barrieren erst ab Mitte der 1970er Jahre. Auch die Forschung zu weiteren Verdachts-Todesfällen an der Mauer ist nicht abgeschlossen.',
+      sourceIds: ['src-art-bms-stiftung', 'src-art-bms-dhm'],
+    },
+    sources: [
+      {
+        id: 'src-art-bms-stiftung',
+        author: 'Stiftung Berliner Mauer',
+        title: 'Gedenkstätte Berliner Mauer — Bernauer Straße & Todesopfer 1961–1989',
+        yearOrPeriod: 'laufende Dokumentation',
+      },
+      {
+        id: 'src-art-bms-dhm',
+        author: 'Deutsches Historisches Museum (LeMO)',
+        title: 'Bau, Ausbau („Grenzmauer 75“) und Fall der Berliner Mauer',
+        yearOrPeriod: 'aktuelle Fachdarstellung',
+      },
+    ],
+  },
 ];
