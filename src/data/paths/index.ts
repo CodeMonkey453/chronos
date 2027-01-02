@@ -1,4 +1,5 @@
-import type { TopicMediaPack, TopicPath } from '../../types/index.ts';
+import type { PathStation, TopicMediaPack, TopicPath } from '../../types/index.ts';
+import { PATH_TAGS } from '../taxonomyTags.ts';
 
 const AI_DISCLOSURE =
   'KI-produziert auf Basis der Chronos-Quellen (kein historisches Originaldokument)';
@@ -88,11 +89,430 @@ export const ROEMER_MEDIA_PACK: TopicMediaPack = {
   aiDisclosure: AI_DISCLOSURE,
 };
 
+export const ITALIEN_KULTUR_MEDIA_PACK: TopicMediaPack = {
+  id: 'media-italien-kultur',
+  title: 'Italien — Kirchen, Kunst & Städte',
+  subtitle: 'Kompaktes Hörpaket (Florenz, Venedig, Barock-Rom & Risorgimento)',
+  status: 'in_preparation',
+  preparationNote:
+    'Quelle docs/podcast-sources/italien-kultur-paket.md ist vorbereitet. Wird nach dem Mittelalter-Paket als Kurz-Audio (5–7 Min., Deutsch) in NotebookLM erstellt.',
+  expectedDropPaths: {
+    audio: 'public/audio/podcasts/italien-kultur.mp3',
+  },
+  summaryBullets: [
+    'Wie Brunelleschis Doppelschale in Florenz ohne Boden-Gerüst gelang',
+    'Warum das Pantheon dank seiner Umwidmung 609 bis heute steht',
+    'Wie Venedigs Lagune und der Vierte Kreuzzug 1204 die Kunst prägten',
+    'Warum das Risorgimento-Zitat 1861 quellenkritisch unsicher ist',
+  ],
+  sources: [
+    {
+      id: 'src-it-media-opera',
+      author: 'Opera di Santa Maria del Fiore / Musei Vaticani',
+      title: 'Baugeschichten von Domkuppel Florenz und Neu-St.-Peter',
+      yearOrPeriod: 'aktuelle Museumsdokumentation',
+    },
+    {
+      id: 'src-it-media-bpb',
+      author: 'bpb / Treccani',
+      title: 'Italienische Einigung (Risorgimento) und Quellenkritik',
+      yearOrPeriod: 'Standardreferenzen',
+    },
+  ],
+  quizPathId: 'italien-kultur',
+  aiDisclosure: AI_DISCLOSURE,
+};
+
+const ROME_STATIONS: readonly PathStation[] = [
+  {
+    lessonId: 'rom-gruendung-republik',
+    stationTitle: 'Gründung & Republik',
+    teaser: 'Romulus-Mythos vs. Archäologie, zwei Konsuln und die zwölf Gesetzestafeln.',
+    rewardArtifactIds: ['art-elefanten-denar'],
+    everydayFact: {
+      id: 'fact-rom-zwolftafel',
+      title: 'Recht auf dem Marktplatz',
+      body: 'Nach der Tradition wurden die Zwölftafeln öffentlich auf dem Forum aufgestellt, damit einfache Bürger Regeln nicht mehr nur vom Adel erfragen mussten.',
+      source: {
+        id: 'src-fact-rom-12',
+        author: 'Bundeszentrale für politische Bildung (bpb)',
+        title: 'Römische Republik: Verfassung und Zwölftafelgesetz',
+        yearOrPeriod: 'aktuelle Darstellung',
+      },
+      uncertainty: {
+        summary: 'Die originalen Bronzetafeln sind verloren.',
+        details: 'Ihr Wortlaut ist nur bruchstückhaft in Zitaten späterer antiker Autoren erhalten.',
+      },
+    },
+    dilemma: {
+      id: 'dil-rom-staende',
+      stationLessonId: 'rom-gruendung-republik',
+      title: 'Auszug oder Verhandlung?',
+      roleLabel: 'Du bist ein plebejischer Handwerker in Rom, 494/451 v. Chr.',
+      situation:
+        'Die Schulden drücken, die Patrizier kennen die ungeschriebenen Gesetze allein, und wieder ruft der Senat zum Kriegsdienst. Wie würdest du reagieren?',
+      options: [
+        {
+          id: 'auszug',
+          label: 'Mit den anderen Plebejern gemeinsam die Arbeit niederlegen und ausziehen (secessio)',
+          perspective: 'Druckmittel durch Verweigerung',
+          historicalOutcome:
+            'Genau so zwangen Plebejer den Senat historisch zu Zugeständnissen — u. a. zum Schutzamt der Volkstribunen.',
+        },
+        {
+          id: 'recht',
+          label: 'Verhandeln und zuerst schriftliche, öffentlich sichtbare Gesetze fordern',
+          perspective: 'Institutioneller Ausgleich',
+          historicalOutcome:
+            'Dieses Ziel mündete um 451/450 v. Chr. in das Zwölftafelgesetz: kein mildes, aber ein nachprüfbares Recht.',
+        },
+        {
+          id: 'bleiben',
+          label: 'Aus Angst vor äußeren Feinden zunächst stillschweigend weiterdienen',
+          perspective: 'Vorrang äußerer Sicherheit',
+          historicalOutcome:
+            'Einzelne Bürger sorgten sich um Rom — doch ohne kollektiven Druck blieb die politische Benachteiligung der Plebejer lange bestehen.',
+        },
+      ],
+      historicalContext:
+        'Über rund zwei Jahrhunderte (Ständekämpfe) erreichten Plebejer schrittweise eigene Schutzbeamte, schriftliches Recht und Zugang zu Spitzenämtern.',
+      sources: [
+        {
+          id: 'src-dil-rom-1',
+          author: 'Titus Livius',
+          title: 'Ab urbe condita',
+          passage: 'Bücher 2–3',
+          yearOrPeriod: 'spätes 1. Jh. v. Chr.',
+        },
+        {
+          id: 'src-dil-rom-1b',
+          author: 'bpb',
+          title: 'Römische Republik: Senat und Ständekämpfe',
+        },
+      ],
+    },
+  },
+  {
+    lessonId: 'rom-hannibal-punische-kriege',
+    stationTitle: 'Hannibal & die Punischen Kriege',
+    teaser: 'Alpenübergang, Cannae und warum Rom die zäheste Gegenstrategie wählte.',
+    rewardArtifactIds: ['art-elefanten-denar'],
+    everydayFact: {
+      id: 'fact-rom-salz',
+      title: 'Kein Salz in der Erde Karthagos',
+      body: 'Der dramatische Bericht, Rom habe 146 v. Chr. Salz auf die Ruinen Karthagos gestreut, taucht in keiner antiken Quelle auf — später baute Rom selbst dort eine große Hafenstadt.',
+      source: {
+        id: 'src-fact-ridley',
+        author: 'Ronald T. Ridley',
+        title: 'To Be Taken with a Pinch of Salt: The Destruction of Carthage',
+        passage: 'Classical Philology 81 (1986), S. 140–146',
+        yearOrPeriod: '1986',
+      },
+    },
+    dilemma: {
+      id: 'dil-rom-cannae',
+      stationLessonId: 'rom-hannibal-punische-kriege',
+      title: 'Nach der Niederlage bei Cannae',
+      roleLabel: 'Du sitzt im römischen Senat, Spätsommer 216 v. Chr.',
+      situation:
+        'Hannibal hat gerade ein riesiges römisches Heer eingekesselt. Italienische Städte wanken. Welchen Kurs unterstützt du?',
+      options: [
+        {
+          id: 'hinhalten',
+          label: 'Offene Schlachten meiden und Hannibals Versorgung langsam stören',
+          perspective: 'Fabianische Ausdauer-Strategie',
+          historicalOutcome:
+            'Diese Geduld brachte Quintus Fabius Maximus zunächst Spott („Zauderer“) ein, verhinderte aber neue Vernichtungsschlachten.',
+        },
+        {
+          id: 'gegenangriff',
+          label: 'Rasch ein neues Heer aufstellen und den Krieg später nach Nordafrika tragen',
+          perspective: 'Strategische Verlagerung',
+          historicalOutcome:
+            'Genau diese Option setzte Scipio ab 204 v. Chr. erfolgreich um und zwang Karthago 202 v. Chr. zur Schlacht bei Zama.',
+        },
+        {
+          id: 'frieden',
+          label: 'Sofort einen Kompromissfrieden mit Hannibal schließen',
+          perspective: 'Schadensbegrenzung nach Verlusten',
+          historicalOutcome:
+            'Viele Zeitgenossen hätten dies erwartet — doch der Senat lehnte Verhandlungen demonstrativ ab und mobilisierte weitere Jahrgänge.',
+        },
+      ],
+      historicalContext:
+        'Durch eine Mischung aus Ermattungsstrategie in Italien, enormer Rekrutierung und Scipios Afrika-Feldzug wendete Rom den Krieg trotz Cannae.',
+      sources: [
+        {
+          id: 'src-dil-rom-2',
+          author: 'Polybios',
+          title: 'Historien',
+          passage: 'Bücher 3 und 15',
+          yearOrPeriod: '2. Jh. v. Chr.',
+        },
+      ],
+    },
+  },
+  {
+    lessonId: 'caesar-rubikon',
+    stationTitle: 'Caesar & der Fall der Republik',
+    teaser: 'Grenzübertritt am Rubikon, Bürgerkrieg und Caesars eigener Bericht.',
+    rewardArtifactIds: ['art-elefanten-denar'],
+    everydayFact: {
+      id: 'fact-rom-kalender',
+      title: 'Warum der Januar damals im Herbst lag',
+      body: 'Der alte römische Mond-Sonnen-Kalender lief der Sonne weit hinterher — erst Caesars Julianischer Kalender ordnete die Jahreszeiten neu.',
+      source: {
+        id: 'src-fact-sueton',
+        author: 'Sueton',
+        title: 'Divus Iulius',
+        passage: 'Kap. 40 (Kalenderreform)',
+        yearOrPeriod: 'ca. 120 n. Chr.',
+      },
+    },
+    dilemma: {
+      id: 'dil-rom-rubikon',
+      stationLessonId: 'caesar-rubikon',
+      title: 'Am Ufer des Rubikon',
+      roleLabel: 'Du bist ein Stabsoffizier in Caesars Lager, Januar 49 v. Chr.',
+      situation:
+        'Der Senat fordert die Entlassung der Legionen. Ein Überschreiten der Grenze Italiens bedeutet offenen Bürgerkrieg. Was rätst du?',
+      options: [
+        {
+          id: 'marsch',
+          label: 'Schnell vorrücken, um dem Gegner keine Zeit zur Sammlung zu lassen',
+          perspective: 'Militärische Initiative',
+          historicalOutcome:
+            'Caesar setzte tatsächlich auf Tempo und überrumpelte Italien, bevor Pompeius eine Verteidigung aufbauen konnte.',
+        },
+        {
+          id: 'verhandeln',
+          label: 'Weiter verhandeln und auf gegenseitige Abrüstung bestehen',
+          perspective: 'Wahrung des Rechtsfriedens',
+          historicalOutcome:
+            'Beide Seiten stellten Forderungen — doch gegenseitiges Misstrauen ließ die diplomatischen Gespräche scheitern.',
+        },
+        {
+          id: 'abwarten',
+          label: 'In der Provinz warten und keinen ersten Regelbruch begehen',
+          perspective: 'Legitimität vor Vorteil',
+          historicalOutcome:
+            'Politisch hätte dies Caesars Lager moralisch gestärkt, militärisch aber seinen Gegnern wertvolle Monate verschafft.',
+        },
+      ],
+      historicalContext:
+        'Caesar rückte über den Grenzfluss nach Ariminum vor. Der folgende Bürgerkrieg zerstörte die alte Senatsherrschaft dauerhaft.',
+      sources: [
+        {
+          id: 'src-dil-rom-3',
+          author: 'Gaius Iulius Caesar',
+          title: 'Bellum Civile',
+          passage: '1,7–8',
+          yearOrPeriod: 'ca. 49–45 v. Chr.',
+        },
+        {
+          id: 'src-dil-rom-3b',
+          author: 'Sueton',
+          title: 'Divus Iulius',
+          passage: 'Kap. 32',
+          yearOrPeriod: 'ca. 120 n. Chr.',
+        },
+      ],
+    },
+  },
+  {
+    lessonId: 'rom-augustus-kaiserzeit',
+    stationTitle: 'Augustus, Kaiserzeit & Alltag',
+    teaser: 'Principat, Insulae, Thermopolia und „Brot und Spiele“.',
+    rewardArtifactIds: ['art-augustus-prima-porta'],
+    everydayFact: {
+      id: 'fact-rom-fastfood',
+      title: 'Warmes Essen direkt an der Straße',
+      body: 'Weil viele obere Mietwohnungen (Insulae) aus Brandgefahr keine eigene Küche besaßen, holten sich Bewohner warme Speisen und Wein an gemauerten Garküchen (Thermopolia).',
+      source: {
+        id: 'src-fact-ostia',
+        author: 'Parco Archeologico di Ostia Antica',
+        title: 'Thermopolium der Via di Diana',
+        yearOrPeriod: '2. Jh. n. Chr.',
+      },
+    },
+    dilemma: {
+      id: 'dil-rom-augustus',
+      stationLessonId: 'rom-augustus-kaiserzeit',
+      title: 'Frieden gegen Mitbestimmung?',
+      roleLabel: 'Du bist ein wohlhabender Bürger in Rom, 27 v. Chr.',
+      situation:
+        'Nach Jahrzehnten voller Bürgerkriege bietet Octavian (Augustus) Ruhe und Ordnung — behält aber faktisch das Heer und die letzte Entscheidung. Wie blickst du darauf?',
+      options: [
+        {
+          id: 'frieden',
+          label: 'Die stabile Ordnung begrüßen und die republikanische Fassade akzeptieren',
+          perspective: 'Wunsch nach Ruhe und Handel',
+          historicalOutcome:
+            'Viele Zeitgenossen waren kriegsmüde und stützten Augustus’ Neuordnung als Grundlage der Pax Romana.',
+        },
+        {
+          id: 'skepsis',
+          label: 'Die Machtbündelung kritisch beobachten, aber offen keinen neuen Krieg riskieren',
+          perspective: 'Pragmatische Zurückhaltung',
+          historicalOutcome:
+            'Ein Großteil des Senats arrangierte sich genau so mit dem Principat — offene Opposition blieb die Ausnahme.',
+        },
+        {
+          id: 'freiheit',
+          label: 'Trotz der Gefahr die alte, geteilte Senatsherrschaft zurückfordern',
+          perspective: 'Republikanische Überzeugung',
+          historicalOutcome:
+            'Das Streben nach der alten libertas lebte in Schriften fort, setzte sich politisch jedoch nicht mehr durch.',
+        },
+      ],
+      historicalContext:
+        'Augustus sicherte den inneren Frieden, beendete damit aber faktisch die offene Machtkonkurrenz der Republik.',
+      sources: [
+        {
+          id: 'src-dil-rom-4',
+          author: 'Augustus',
+          title: 'Res Gestae Divi Augusti',
+          passage: 'Kap. 34',
+          yearOrPeriod: '14 n. Chr.',
+        },
+        {
+          id: 'src-dil-rom-4b',
+          author: 'Juvenal',
+          title: 'Satiren',
+          passage: '10,81',
+          yearOrPeriod: 'frühes 2. Jh. n. Chr.',
+        },
+      ],
+    },
+  },
+  {
+    lessonId: 'pompeji-vesuv',
+    stationTitle: 'Pompeji & Leben am Vesuv',
+    teaser: 'Eine lebendige Baustelle, Plinius’ Briefe und das Rätsel ums genaue Datum.',
+    rewardArtifactIds: ['art-alexandermosaik'],
+    everydayFact: {
+      id: 'fact-rom-pompeji-bau',
+      title: 'Pompeji war voller Handwerker',
+      body: 'Schon 62 n. Chr. hatte ein Erdbeben die Stadt getroffen. Beim Vesuvausbruch 79 n. Chr. standen viele Wände noch im Umbau — etwa mit jener Kohleinschrift, die heute auf den Herbst hinweist.',
+      source: {
+        id: 'src-fact-pomp',
+        author: 'Parco Archeologico di Pompei',
+        title: 'Dokumentation Regio V (Casa con giardino)',
+        yearOrPeriod: 'Oktober 2018',
+      },
+    },
+    dilemma: {
+      id: 'dil-rom-vesuv',
+      stationLessonId: 'pompeji-vesuv',
+      title: 'Asche über dem Golf',
+      roleLabel: 'Du wohnst am Stadtrand Pompejis, Herbst 79 n. Chr.',
+      situation:
+        'Seit Stunden rieseln Bimssteine herab, die Dächer knacken unter dem Gewicht, und im Hafen herrscht dichtes Gedränge. Bleibst du oder gehst du?',
+      options: [
+        {
+          id: 'flucht',
+          label: 'Sofort zu Fuß Richtung Küste oder Hinterland aufbrechen',
+          perspective: 'Vorrang für nacktes Überleben',
+          historicalOutcome:
+            'Wer früh vor den pyroklastischen Strömen aufbrach, hatte die beste Chance — viele flohen tatsächlich noch rechtzeitig.',
+        },
+        {
+          id: 'schutz',
+          label: 'Im stabilen Keller auf das Abklingen des Steinregens warten',
+          perspective: 'Schutz vor fallendem Bimsstein',
+          historicalOutcome:
+            'Gegen den Bimsstein halfen feste Gewölbe kurzzeitig, doch gegen die späteren heißen Ascheströme boten sie kaum Rettung.',
+        },
+        {
+          id: 'besitz',
+          label: 'Zuerst Geld, Urkunden und Hausrat sichern und dann erst losziehen',
+          perspective: 'Angst vor völligem Verlust',
+          historicalOutcome:
+            'Archäologische Funde belegen, dass viele Flüchtende Münzen und Wertgegenstände mit sich trugen — manche verloren dabei entscheidende Zeit.',
+        },
+      ],
+      historicalContext:
+        'Plinius’ Briefe beschreiben das mehrphasige Geschehen aus der Sicht von Misenum; ein Großteil der Bevölkerung entkam vermutlich vor den tödlichen Strömen.',
+      sources: [
+        {
+          id: 'src-dil-rom-5',
+          author: 'Plinius der Jüngere',
+          title: 'Epistulae',
+          passage: '6,16 und 6,20',
+          yearOrPeriod: 'ca. 106–107 n. Chr.',
+        },
+      ],
+    },
+  },
+  {
+    lessonId: 'rom-limes-ende-westreich',
+    stationTitle: 'Limes, Krise & Ende des Westreichs',
+    teaser: 'Offene Kontrollgrenze, Konstantinopel und der lange Wandel bis 476 n. Chr.',
+    rewardArtifactIds: ['art-limes-wachturm'],
+    everydayFact: {
+      id: 'fact-rom-limes-handel',
+      title: 'Zollstelle mitten im Grenzwald',
+      body: 'Am Obergermanisch-Raetischen Limes kreuzten regelmäßig Händler, Handwerker und Reisende — römische Münzen und Keramik finden sich weit außerhalb der Grenze.',
+      source: {
+        id: 'src-fact-limes',
+        author: 'Deutsche Limeskommission',
+        title: 'Der Obergermanisch-Raetische Limes',
+        yearOrPeriod: 'aktuelle Fachdokumentation',
+      },
+    },
+    dilemma: {
+      id: 'dil-rom-limes',
+      stationLessonId: 'rom-limes-ende-westreich',
+      title: 'Entscheidung am Grenzposten',
+      roleLabel: 'Du bist Kommandant eines kleinen Limes-Kastells, ca. 230 n. Chr.',
+      situation:
+        'Vor der Palisade warten einerseits Händler mit Vieh und Bernstein, andererseits melden Späher bewaffnete Gruppen in der Ferne. Wie handelst du?',
+      options: [
+        {
+          id: 'kontrolle',
+          label: 'Händler kontrolliert passieren lassen und Signalfeuer für die Nachbartürme bereithalten',
+          perspective: 'Zoll und Wachsamkeit verbinden',
+          historicalOutcome:
+            'Genau diese doppelte Aufgabe — Verkehr steuern und früh warnen — entsprach dem Alltagskonzept des Limes.',
+        },
+        {
+          id: 'sperre',
+          label: 'Den Übergang vorübergehend schließen und Boten an das Hauptkastell senden',
+          perspective: 'Sicherheit vor Handel',
+          historicalOutcome:
+            'Bei konkreten Warnungen wurden Tore gesichert; ein dauerhaftes Abschotten hätte jedoch den regionalen Grenzhandel getroffen.',
+        },
+        {
+          id: 'verhandeln',
+          label: 'Gespräche mit lokalen Anführern jenseits der Linie suchen',
+          perspective: 'Diplomatie an der Grenze',
+          historicalOutcome:
+            'Diplomatie, Bündnisse und Geschenke spielten an den römischen Grenzen oft eine größere Rolle als offene Schlachten.',
+        },
+      ],
+      historicalContext:
+        'Als sich die Krisen im 3. Jh. häuften, gab Rom den vorgeschobenen Limes um 260 n. Chr. auf; der Schwerpunkt des Reiches verlagerte sich später nach Osten.',
+      sources: [
+        {
+          id: 'src-dil-rom-6',
+          author: 'Deutsche Limeskommission',
+          title: 'Der Obergermanisch-Raetische Limes',
+        },
+        {
+          id: 'src-dil-rom-6b',
+          author: 'bpb',
+          title: 'Spätantike, Reichsteilung 395 und das Jahr 476',
+        },
+      ],
+    },
+  },
+];
+
 /**
- * Alle 8 Themen-Pfade (gruppieren alle 27 Lektionen per ID ohne Kopien).
+ * Alle 9 Themen-Pfade (gruppieren alle 34 Lektionen per ID ohne Kopien).
  * Jede Lektion ist sofort im Duolingo-Schach-Modus spielbar; kein Pfad ist gesperrt.
  */
-export const TOPIC_PATHS: readonly TopicPath[] = [
+const RAW_TOPIC_PATHS: readonly TopicPath[] = [
   {
     id: 'ur-fruehgeschichte',
     title: 'Ur- & Frühgeschichte',
@@ -397,385 +817,359 @@ export const TOPIC_PATHS: readonly TopicPath[] = [
     isFeatured: true,
     bossMixQuestionCount: 8,
     media: ROEMER_MEDIA_PACK,
+    stations: ROME_STATIONS,
+  },
+  {
+    id: 'italien-kultur',
+    title: 'Italien: Geschichte, Kirchen & Kunst',
+    subtitle: 'Von Rom über Florenz und Venedig bis 1861 — inkl. Italienisch für unterwegs',
+    periodLabel: 'ca. 753 v. Chr. – heute',
+    epochId: 'fruehe_neuzeit',
+    themeId: 'neuzeit',
+    coverImageSrc: 'images/florenz-duomo-kuppel.webp',
+    coverImageAlt: 'Kuppel von Santa Maria del Fiore und Campanile in Florenz',
+    summary:
+      'Unser kuratierter Italien-Kurs: verbindet alle 6 Rom-Stationen und Leonardo da Vinci mit Florenz & Renaissance, Pantheon & Petersdom, Venedig, der Einigung 1861 und 18 italienischen Sprach-Häppchen.',
+    bossMixQuestionCount: 10,
+    media: ITALIEN_KULTUR_MEDIA_PACK,
     stations: [
+      ...ROME_STATIONS,
       {
-        lessonId: 'rom-gruendung-republik',
-        stationTitle: 'Gründung & Republik',
-        teaser: 'Romulus-Mythos vs. Archäologie, zwei Konsuln und die zwölf Gesetzestafeln.',
-        rewardArtifactIds: ['art-elefanten-denar'],
+        lessonId: 'italien-venedig-markusdom',
+        stationTitle: 'Venedig: Lagune & Markusdom',
+        teaser: 'Pfahlbauten im Schlick, San Marco, Bronzepferde von 1204 und Dogenpalast.',
+        rewardArtifactIds: ['art-venedig-markusdom-pferde'],
         everydayFact: {
-          id: 'fact-rom-zwolftafel',
-          title: 'Recht auf dem Marktplatz',
-          body: 'Nach der Tradition wurden die Zwölftafeln öffentlich auf dem Forum aufgestellt, damit einfache Bürger Regeln nicht mehr nur vom Adel erfragen mussten.',
+          id: 'fact-it-venedig-pfaehle',
+          title: 'Warum Venedigs Holzpfähle halten',
+          body: 'Im sauerstoffarmen Schlick der Lagune fehlen holzzersetzende Pilze — dicht gesetzte Erlen-, Eichen- und Lärchenpfähle überdauerten Jahrhunderte.',
           source: {
-            id: 'src-fact-rom-12',
-            author: 'Bundeszentrale für politische Bildung (bpb)',
-            title: 'Römische Republik: Verfassung und Zwölftafelgesetz',
-            yearOrPeriod: 'aktuelle Darstellung',
+            id: 'src-fact-it-venedig',
+            author: 'Fondazione Musei Civici di Venezia',
+            title: 'Baugeschichte Palazzo Ducale und Lagunenfundamente',
+          },
+        },
+        dilemma: {
+          id: 'dil-it-venedig-1204',
+          stationLessonId: 'italien-venedig-markusdom',
+          title: 'Schulden und die Umleitung der Flotte',
+          roleLabel: 'Du bist Mitglied des venezianischen Rats, 1202–1204.',
+          situation:
+            'Die Kreuzfahrer können die gebaute Flotte nicht bezahlen. Der Doge schlägt vor, erst Zara und später Konstantinopel anzusteuern. Wie stimmst du ab?',
+          options: [
+            {
+              id: 'flotte',
+              label: 'Auf Vertragserfüllung und Zahlung bestehen, notfalls durch Umleitung',
+              perspective: 'Handels- und Staatsinteresse',
+              historicalOutcome:
+                'Genau so handelte Venedig — und gewann Handelsprivilegien sowie Beute wie die Bronzepferde, vertiefte aber den Bruch zwischen West- und Ostkirche.',
+            },
+            {
+              id: 'abbruch',
+              label: 'Die Schiffe nicht für Angriffe auf christliche Städte freigeben',
+              perspective: 'Prinzipientreue vor Gewinn',
+              historicalOutcome:
+                'Auch Papst Innozenz III. verurteilte den Angriff auf Zara scharf; vor Ort setzten sich jedoch politische Interessen durch.',
+            },
+            {
+              id: 'stundung',
+              label: 'Einen Teil der Kosten stunden und direkt Kurs auf Ägypten halten',
+              perspective: 'Mittelweg mit Risiko',
+              historicalOutcome:
+                'Ein solcher Aufschub hätte Venedigs enorme Vorfinanzierung im Arsenal stark belastet — historisch kam es nicht dazu.',
+            },
+          ],
+          historicalContext:
+            'Der Vierte Kreuzzug machte Venedig zur beherrschenden Macht in der Adria und Ägäis, hinterließ aber schwere Schäden in Konstantinopel.',
+          sources: [
+            {
+              id: 'src-dil-it-ven',
+              author: 'Thomas F. Madden / Procuratoria di San Marco',
+              title: 'Republic of Venice & Fourth Crusade (1204)',
+            },
+          ],
+        },
+      },
+      {
+        lessonId: 'italien-florenz-renaissance',
+        stationTitle: 'Florenz, Medici & Renaissance',
+        teaser: 'Brunelleschis Doppelschale, Botticelli, Michelangelo und Vasari.',
+        rewardArtifactIds: ['art-florenz-brunelleschi-kuppel'],
+        everydayFact: {
+          id: 'fact-it-florenz-fischgraet',
+          title: 'Ziegel im Fischgrätmuster',
+          body: 'Damit der Mörtel auf den steilen Schalen nicht abrutschte, ließ Brunelleschi senkrecht stehende Ziegel (spina di pesce) als Haltepunkte einmauern.',
+          source: {
+            id: 'src-fact-it-florenz',
+            author: 'Opera di Santa Maria del Fiore',
+            title: 'Baugeschichte der Kuppel von Brunelleschi (1420–1436)',
+          },
+        },
+        dilemma: {
+          id: 'dil-it-florenz-1420',
+          stationLessonId: 'italien-florenz-renaissance',
+          title: 'Wie wölbt man 40 Meter ohne Balken?',
+          roleLabel: 'Du sitzt 1418 im Bauausschuss des Doms von Florenz.',
+          situation:
+            'Ein gigantisches Loch klafft über dem Kirchenschiff. Kein Wald liefert Balken für ein durchgehendes Gerüst. Welchen Entwurf unterstützt du?',
+          options: [
+            {
+              id: 'doppelschale',
+              label: 'Brunelleschis gewagte Doppelschale ohne Boden-Gerüst ausprobieren',
+              perspective: 'Mut zum technischen Neubau',
+              historicalOutcome:
+                'Nach jahrelangen Tests stimmte die Bauhütte zu — 1436 wurde die Kuppel erfolgreich geweiht.',
+            },
+            {
+              id: 'hilfspfeiler',
+              label: 'Sicherheitsbetonte Stützpfeiler aus Mauerwerk im Innenraum hochziehen',
+              perspective: 'Risikominimierung',
+              historicalOutcome:
+                'Mehrere Konkurrenten schlugen Pfeiler oder Erdhügel im Kirchenschiff vor — das hätte den Raum jedoch entstellt oder verstopft.',
+            },
+            {
+              id: 'warten',
+              label: 'Die Öffnung mit einem provisorischen Dach schließen und weiter abwarten',
+              perspective: 'Verzögerung bis zur sicheren Lösung',
+              historicalOutcome:
+                'Tatsächlich blieb das Domdach über Jahrzehnte offen, bis sich die Stadt zum Wettbewerb von 1418 durchrang.',
+            },
+          ],
+          historicalContext:
+            'Die Kuppel von Florenz verband handwerkliche Erfahrung, Finanzkraft der Zünfte und bürgerlichen Stolz.',
+          sources: [
+            {
+              id: 'src-dil-it-flo',
+              author: 'Opera di Santa Maria del Fiore',
+              title: 'Archivdokumente 1420–1436',
+            },
+          ],
+        },
+      },
+      {
+        lessonId: 'leonardo-renaissance',
+        stationTitle: 'Leonardo da Vinci & die Werkstätten',
+        teaser: 'Zeichnung, Anatomie, Beobachtung und die Verknüpfung von Kunst und Technik.',
+        rewardArtifactIds: ['art-vitruvianischer-mensch'],
+        everydayFact: {
+          id: 'fact-it-leo-spiegel',
+          title: 'Spiegelschrift von rechts nach links',
+          body: 'Der Linkshänder Leonardo schrieb viele seiner Notizbücher in sauberer Spiegelschrift — so verwischte die frische Tinte beim Schreiben weniger leicht.',
+          source: {
+            id: 'src-fact-it-leo',
+            author: 'Gallerie dell’Accademia, Venedig',
+            title: 'Uomo vitruviano & Leonardo-Notizbücher',
+          },
+        },
+        dilemma: {
+          id: 'dil-it-leo-praxis',
+          stationLessonId: 'leonardo-renaissance',
+          title: 'Auftrag oder freie Forschung?',
+          roleLabel: 'Du bist ein junger Künstler in Leonardos Werkstatt, ca. 1500.',
+          situation:
+            'Ein Fürst drängt auf ein fertiges Gemälde, doch dein Meister will erst Lichtbrechung und Muskelverlauf noch genauer zeichnen. Was empfiehlst du?',
+          options: [
+            {
+              id: 'termin',
+              label: 'Das Gemälde abschließen, um die finanzielle Sicherheit der Werkstatt zu wahren',
+              perspective: 'Wirtschaftliche Verlässlichkeit',
+              historicalOutcome:
+                'Leonardo verlor mehrfach Aufträge oder ließ Werke unvollendet — pünktliche Fertigstellung sicherte in der Renaissance Ansehen und Lohn.',
+            },
+            {
+              id: 'studium',
+              label: 'Die Naturbeobachtung fortführen und die Studien als langfristiges Kapital sehen',
+              perspective: 'Neugier vor Zeitdruck',
+              historicalOutcome:
+                'Genau diese Skizzenbücher machen Leonardos Rang heute mit aus, auch wenn nur vergleichsweise wenige Gemälde vollendet wurden.',
+            },
+            {
+              id: 'aufteilen',
+              label: 'Gehilfen den Hauptauftrag malen lassen und selbst weiter forschen',
+              perspective: 'Arbeitsteilung in der Werkstatt',
+              historicalOutcome:
+                'Große Renaissance-Werkstätten arbeiteten tatsächlich stark arbeitsteilig unter Leitung des Meisters.',
+            },
+          ],
+          historicalContext:
+            'Renaissance-Kunst entstand in gut organisierten Werkstätten zwischen handwerklicher Termintreue und neuer Naturbeobachtung.',
+          sources: [
+            {
+              id: 'src-dil-it-leo',
+              author: 'Giorgio Vasari',
+              title: 'Vite: Leonardo da Vinci',
+              yearOrPeriod: '1550 / 1568',
+            },
+          ],
+        },
+      },
+      {
+        lessonId: 'italien-rom-petersdom-barock',
+        stationTitle: 'Rom: Pantheon, Petersdom & Barock',
+        teaser: 'Antikes Betonwunder (609 Kirche), Neu-St.-Peter, Sixtina und Fontana di Trevi.',
+        rewardArtifactIds: ['art-rom-pantheon-kuppel'],
+        everydayFact: {
+          id: 'fact-it-pantheon-regen',
+          title: 'Regen mitten im Pantheon',
+          body: 'Weil das runde Lichtauge (Opaion) offen bleibt, regnet es tatsächlich hinein — ein leicht gewölbter Marmorboden mit 22 Abflusslöchern leitet das Wasser sofort ab.',
+          source: {
+            id: 'src-fact-it-pantheon',
+            author: 'Ministero della Cultura (Italien)',
+            title: 'Pantheon Roma — Architektur und Entwässerung',
+          },
+        },
+        dilemma: {
+          id: 'dil-it-petersdom-1506',
+          stationLessonId: 'italien-rom-petersdom-barock',
+          title: 'Erhalten oder neu bauen?',
+          roleLabel: 'Du berätst Papst Julius II. in Rom, Frühjahr 1506.',
+          situation:
+            'Die alte Basilika aus dem 4. Jahrhundert zeigt Risse und wirkt zu klein für die wachsende Christenheit. Ein kompletter Neubau kostet enorme Summen. Wie rätst du?',
+          options: [
+            {
+              id: 'neubau',
+              label: 'Einen monumentalen Neubau beginnen, der Roms Bedeutung sichtbar zeigt',
+              perspective: 'Prestige und Zukunftsbild',
+              historicalOutcome:
+                'Genau so entschied Julius II. — doch die Finanzierung über Ablassgelder half mit, die Reformation nördlich der Alpen auszulösen.',
+            },
+            {
+              id: 'sanieren',
+              label: 'Die alte konstantinische Kirche behutsam sanieren und schützen',
+              perspective: 'Bewahrung des Originals',
+              historicalOutcome:
+                'Einige Kardinäle und Zeitgenossen trauerten dem spätantiken Bauwerk tatsächlich nach; es wurde dennoch Stück für Stück abgetragen.',
+            },
+            {
+              id: 'schrittweise',
+              label: 'Nur das baufällige Chorhaus erneuern und das Langhaus erhalten',
+              perspective: 'Begrenzte Kosten',
+              historicalOutcome:
+                'Aus Teilplänen erwuchs in 120 Jahren Bauzeit dennoch ein komplett neues Gotteshaus.',
+            },
+          ],
+          historicalContext:
+            'Der Bau von Neu-St.-Peter (1506–1626) prägte nicht nur die Kunstgeschichte Roms, sondern auch die Kirchenspaltung Europas.',
+          sources: [
+            {
+              id: 'src-dil-it-peter',
+              author: 'Musei Vaticani / Fabbrica di San Pietro',
+              title: 'Baugeschichte Neu-St.-Peter (1506–1626)',
+            },
+          ],
+        },
+      },
+      {
+        lessonId: 'italien-risorgimento-1861',
+        stationTitle: 'Italien 1861: Das Risorgimento',
+        teaser: 'Cavour, Garibaldi, 1861 in Turin und die offene Nord-Süd-Frage.',
+        rewardArtifactIds: [],
+        everydayFact: {
+          id: 'fact-it-sprache-1861',
+          title: 'Wie wenige 1861 Italienisch sprachen',
+          body: 'Sprachhistoriker schätzen, dass bei der Staatsgründung 1861 nur ein kleiner Bruchteil der Bevölkerung die gemeinsame Hochsprache aktiv beherrschte — Dialekte dominierten den Alltag.',
+          source: {
+            id: 'src-fact-it-risorg',
+            author: 'Tullio De Mauro / Treccani',
+            title: 'Storia linguistica dell’Italia unita',
           },
           uncertainty: {
-            summary: 'Die originalen Bronzetafeln sind verloren.',
-            details: 'Ihr Wortlaut ist nur bruchstückhaft in Zitaten späterer antiker Autoren erhalten.',
+            summary: 'Die genauen Prozentzahlen (zwischen ca. 2,5 % und 10 %) hängen von der Zählweise ab.',
           },
         },
         dilemma: {
-          id: 'dil-rom-staende',
-          stationLessonId: 'rom-gruendung-republik',
-          title: 'Auszug oder Verhandlung?',
-          roleLabel: 'Du bist ein plebejischer Handwerker in Rom, 494/451 v. Chr.',
+          id: 'dil-it-risorg-1860',
+          stationLessonId: 'italien-risorgimento-1861',
+          title: 'Handeln bei Teano',
+          roleLabel: 'Du stehst im Herbst 1860 im Lager Giuseppe Garibaldis.',
           situation:
-            'Die Schulden drücken, die Patrizier kennen die ungeschriebenen Gesetze allein, und wieder ruft der Senat zum Kriegsdienst. Wie würdest du reagieren?',
+            'Der Süden ist erobert, doch König Vittorio Emanuele II. rückt von Norden heran. Eine eigene Republik riskiert Bürgerkrieg und Eingreifen Frankreichs. Was rätst du?',
           options: [
             {
-              id: 'auszug',
-              label: 'Mit den anderen Plebejern gemeinsam die Arbeit niederlegen und ausziehen (secessio)',
-              perspective: 'Druckmittel durch Verweigerung',
+              id: 'uebergabe',
+              label: 'Die eroberten Gebiete dem König übergeben, um die Einheit ohne Bürgerkrieg zu retten',
+              perspective: 'Vorrang der Einheit',
               historicalOutcome:
-                'Genau so zwangen Plebejer den Senat historisch zu Zugeständnissen — u. a. zum Schutzamt der Volkstribunen.',
+                'Garibaldi wählte diesen Weg bei Teano am 26. Oktober 1860 — im März 1861 entstand das Königreich Italien.',
             },
             {
-              id: 'recht',
-              label: 'Verhandeln und zuerst schriftliche, öffentlich sichtbare Gesetze fordern',
-              perspective: 'Institutioneller Ausgleich',
+              id: 'republik',
+              label: 'Auf einer sofortigen demokratischen Republik im Süden bestehen',
+              perspective: 'Treue zu republikanischen Idealen',
               historicalOutcome:
-                'Dieses Ziel mündete um 451/450 v. Chr. in das Zwölftafelgesetz: kein mildes, aber ein nachprüfbares Recht.',
+                'Militärisch wäre die Republik sowohl gegen Piemont als auch gegen konservative Großmächte kaum zu halten gewesen.',
             },
             {
-              id: 'bleiben',
-              label: 'Aus Angst vor äußeren Feinden zunächst stillschweigend weiterdienen',
-              perspective: 'Vorrang äußerer Sicherheit',
+              id: 'autonomie',
+              label: 'Breite Selbstverwaltungsrechte für den Süden vertraglich absichern',
+              perspective: 'Schutz vor Zentralismus',
               historicalOutcome:
-                'Einzelne Bürger sorgten sich um Rom — doch ohne kollektiven Druck blieb die politische Benachteiligung der Plebejer lange bestehen.',
+                'Tatsächlich setzte Turin einen starken Zentralstaat durch — was die Spannungen im Süden verschärfte.',
             },
           ],
           historicalContext:
-            'Über rund zwei Jahrhunderte (Ständekämpfe) erreichten Plebejer schrittweise eigene Schutzbeamte, schriftliches Recht und Zugang zu Spitzenämtern.',
+            'Das Risorgimento schuf einen Nationalstaat, ließ aber soziale, kirchliche und regionale Gegensätze lange ungelöst.',
           sources: [
             {
-              id: 'src-dil-rom-1',
-              author: 'Titus Livius',
-              title: 'Ab urbe condita',
-              passage: 'Bücher 2–3',
-              yearOrPeriod: 'spätes 1. Jh. v. Chr.',
-            },
-            {
-              id: 'src-dil-rom-1b',
-              author: 'bpb',
-              title: 'Römische Republik: Senat und Ständekämpfe',
+              id: 'src-dil-it-risorg',
+              author: 'bpb / Lucy Riall',
+              title: 'Italienische Einigung (Risorgimento) 1859–1871',
             },
           ],
         },
       },
       {
-        lessonId: 'rom-hannibal-punische-kriege',
-        stationTitle: 'Hannibal & die Punischen Kriege',
-        teaser: 'Alpenübergang, Cannae und warum Rom die zäheste Gegenstrategie wählte.',
-        rewardArtifactIds: ['art-elefanten-denar'],
+        lessonId: 'italien-sprache-kultur',
+        stationTitle: 'Italienische Sprache & Kultur',
+        teaser: '18 zentrale Begriffe für Kirchen, Plätze, Kunstwerke und unterwegs (it-IT).',
+        rewardArtifactIds: [],
         everydayFact: {
-          id: 'fact-rom-salz',
-          title: 'Kein Salz in der Erde Karthagos',
-          body: 'Der dramatische Bericht, Rom habe 146 v. Chr. Salz auf die Ruinen Karthagos gestreut, taucht in keiner antiken Quelle auf — später baute Rom selbst dort eine große Hafenstadt.',
+          id: 'fact-it-dom-wort',
+          title: 'Warum „duomo“ auch „Haus“ bedeutet',
+          body: 'Das italienische Wort duomo stammt nicht vom Dachgewölbe, sondern vom lateinischen domus [Dei] — also „Haus Gottes“.',
           source: {
-            id: 'src-fact-ridley',
-            author: 'Ronald T. Ridley',
-            title: 'To Be Taken with a Pinch of Salt: The Destruction of Carthage',
-            passage: 'Classical Philology 81 (1986), S. 140–146',
-            yearOrPeriod: '1986',
+            id: 'src-fact-it-treccani',
+            author: 'Treccani',
+            title: 'Vocabolario italiano: duomo',
           },
         },
         dilemma: {
-          id: 'dil-rom-cannae',
-          stationLessonId: 'rom-hannibal-punische-kriege',
-          title: 'Nach der Niederlage bei Cannae',
-          roleLabel: 'Du sitzt im römischen Senat, Spätsommer 216 v. Chr.',
+          id: 'dil-it-sprache-tag',
+          stationLessonId: 'italien-sprache-kultur',
+          title: 'Erster Tag in Florenz',
+          roleLabel: 'Du stehst morgens auf einer kleinen Piazza in der Toskana.',
           situation:
-            'Hannibal hat gerade ein riesiges römisches Heer eingekesselt. Italienische Städte wanken. Welchen Kurs unterstützt du?',
+            'Du suchst den Weg zur alten Kuppelkirche und stehst an einem Schild „Chiostro / Cappella“. Wie gehst du auf einen Einheimischen zu?',
           options: [
             {
-              id: 'hinhalten',
-              label: 'Offene Schlachten meiden und Hannibals Versorgung langsam stören',
-              perspective: 'Fabianische Ausdauer-Strategie',
+              id: 'hoeflich',
+              label: 'Mit „Buongiorno! Scusi, dove si trova il duomo?“ fragen',
+              perspective: 'Höflicher Einstieg auf Italienisch',
               historicalOutcome:
-                'Diese Geduld brachte Quintus Fabius Maximus zunächst Spott („Zauderer“) ein, verhinderte aber neue Vernichtungsschlachten.',
+                'Ein kurzes „Buongiorno“ und „Scusi“ gilt in Italien als zentraler Ausdruck von Respekt — danach hilft man fast überall gern weiter.',
             },
             {
-              id: 'gegenangriff',
-              label: 'Rasch ein neues Heer aufstellen und den Krieg später nach Nordafrika tragen',
-              perspective: 'Strategische Verlagerung',
+              id: 'woerter',
+              label: 'Erst die Hinweisschilder mithilfe von Wortstämmen wie cupola und piazza lesen',
+              perspective: 'Eigenständig orientieren',
               historicalOutcome:
-                'Genau diese Option setzte Scipio ab 204 v. Chr. erfolgreich um und zwang Karthago 202 v. Chr. zur Schlacht bei Zama.',
+                'Wer lateinische Grundwörter kennt, findet Dom, Brücke (ponte) und Palast (palazzo) oft schon ohne Stadtplan.',
             },
             {
-              id: 'frieden',
-              label: 'Sofort einen Kompromissfrieden mit Hannibal schließen',
-              perspective: 'Schadensbegrenzung nach Verlusten',
+              id: 'danke',
+              label: 'Am Schluss auf jeden Fall „Grazie, per favore“ für den Tipp sagen',
+              perspective: 'Freundlicher Abschluss',
               historicalOutcome:
-                'Viele Zeitgenossen hätten dies erwartet — doch der Senat lehnte Verhandlungen demonstrativ ab und mobilisierte weitere Jahrgänge.',
+                'Kurz und natürlich: „Grazie mille!“ — „per favore“ nutzt man beim Bitten, „grazie“ beim Bedanken.',
             },
           ],
           historicalContext:
-            'Durch eine Mischung aus Ermattungsstrategie in Italien, enormer Rekrutierung und Scipios Afrika-Feldzug wendete Rom den Krieg trotz Cannae.',
+            'Viele italienische Begriffe für Kirchen und Kunst gingen europaweit in den Wortschatz über — von Fresko und Kuppel bis Loggia und Piazza.',
           sources: [
             {
-              id: 'src-dil-rom-2',
-              author: 'Polybios',
-              title: 'Historien',
-              passage: 'Bücher 3 und 15',
-              yearOrPeriod: '2. Jh. v. Chr.',
-            },
-          ],
-        },
-      },
-      {
-        lessonId: 'caesar-rubikon',
-        stationTitle: 'Caesar & der Fall der Republik',
-        teaser: 'Grenzübertritt am Rubikon, Bürgerkrieg und Caesars eigener Bericht.',
-        rewardArtifactIds: ['art-elefanten-denar'],
-        everydayFact: {
-          id: 'fact-rom-kalender',
-          title: 'Warum der Januar damals im Herbst lag',
-          body: 'Der alte römische Mond-Sonnen-Kalender lief der Sonne weit hinterher — erst Caesars Julianischer Kalender ordnete die Jahreszeiten neu.',
-          source: {
-            id: 'src-fact-sueton',
-            author: 'Sueton',
-            title: 'Divus Iulius',
-            passage: 'Kap. 40 (Kalenderreform)',
-            yearOrPeriod: 'ca. 120 n. Chr.',
-          },
-        },
-        dilemma: {
-          id: 'dil-rom-rubikon',
-          stationLessonId: 'caesar-rubikon',
-          title: 'Am Ufer des Rubikon',
-          roleLabel: 'Du bist ein Stabsoffizier in Caesars Lager, Januar 49 v. Chr.',
-          situation:
-            'Der Senat fordert die Entlassung der Legionen. Ein Überschreiten der Grenze Italiens bedeutet offenen Bürgerkrieg. Was rätst du?',
-          options: [
-            {
-              id: 'marsch',
-              label: 'Schnell vorrücken, um dem Gegner keine Zeit zur Sammlung zu lassen',
-              perspective: 'Militärische Initiative',
-              historicalOutcome:
-                'Caesar setzte tatsächlich auf Tempo und überrumpelte Italien, bevor Pompeius eine Verteidigung aufbauen konnte.',
-            },
-            {
-              id: 'verhandeln',
-              label: 'Weiter verhandeln und auf gegenseitige Abrüstung bestehen',
-              perspective: 'Wahrung des Rechtsfriedens',
-              historicalOutcome:
-                'Beide Seiten stellten Forderungen — doch gegenseitiges Misstrauen ließ die diplomatischen Gespräche scheitern.',
-            },
-            {
-              id: 'abwarten',
-              label: 'In der Provinz warten und keinen ersten Regelbruch begehen',
-              perspective: 'Legitimität vor Vorteil',
-              historicalOutcome:
-                'Politisch hätte dies Caesars Lager moralisch gestärkt, militärisch aber seinen Gegnern wertvolle Monate verschafft.',
-            },
-          ],
-          historicalContext:
-            'Caesar rückte über den Grenzfluss nach Ariminum vor. Der folgende Bürgerkrieg zerstörte die alte Senatsherrschaft dauerhaft.',
-          sources: [
-            {
-              id: 'src-dil-rom-3',
-              author: 'Gaius Iulius Caesar',
-              title: 'Bellum Civile',
-              passage: '1,7–8',
-              yearOrPeriod: 'ca. 49–45 v. Chr.',
-            },
-            {
-              id: 'src-dil-rom-3b',
-              author: 'Sueton',
-              title: 'Divus Iulius',
-              passage: 'Kap. 32',
-              yearOrPeriod: 'ca. 120 n. Chr.',
-            },
-          ],
-        },
-      },
-      {
-        lessonId: 'rom-augustus-kaiserzeit',
-        stationTitle: 'Augustus, Kaiserzeit & Alltag',
-        teaser: 'Principat, Insulae, Thermopolia und „Brot und Spiele“.',
-        rewardArtifactIds: ['art-augustus-prima-porta'],
-        everydayFact: {
-          id: 'fact-rom-fastfood',
-          title: 'Warmes Essen direkt an der Straße',
-          body: 'Weil viele obere Mietwohnungen (Insulae) aus Brandgefahr keine eigene Küche besaßen, holten sich Bewohner warme Speisen und Wein an gemauerten Garküchen (Thermopolia).',
-          source: {
-            id: 'src-fact-ostia',
-            author: 'Parco Archeologico di Ostia Antica',
-            title: 'Thermopolium der Via di Diana',
-            yearOrPeriod: '2. Jh. n. Chr.',
-          },
-        },
-        dilemma: {
-          id: 'dil-rom-augustus',
-          stationLessonId: 'rom-augustus-kaiserzeit',
-          title: 'Frieden gegen Mitbestimmung?',
-          roleLabel: 'Du bist ein wohlhabender Bürger in Rom, 27 v. Chr.',
-          situation:
-            'Nach Jahrzehnten voller Bürgerkriege bietet Octavian (Augustus) Ruhe und Ordnung — behält aber faktisch das Heer und die letzte Entscheidung. Wie blickst du darauf?',
-          options: [
-            {
-              id: 'frieden',
-              label: 'Die stabile Ordnung begrüßen und die republikanische Fassade akzeptieren',
-              perspective: 'Wunsch nach Ruhe und Handel',
-              historicalOutcome:
-                'Viele Zeitgenossen waren kriegsmüde und stützten Augustus’ Neuordnung als Grundlage der Pax Romana.',
-            },
-            {
-              id: 'skepsis',
-              label: 'Die Machtbündelung kritisch beobachten, aber offen keinen neuen Krieg riskieren',
-              perspective: 'Pragmatische Zurückhaltung',
-              historicalOutcome:
-                'Ein Großteil des Senats arrangierte sich genau so mit dem Principat — offene Opposition blieb die Ausnahme.',
-            },
-            {
-              id: 'freiheit',
-              label: 'Trotz der Gefahr die alte, geteilte Senatsherrschaft zurückfordern',
-              perspective: 'Republikanische Überzeugung',
-              historicalOutcome:
-                'Das Streben nach der alten libertas lebte in Schriften fort, setzte sich politisch jedoch nicht mehr durch.',
-            },
-          ],
-          historicalContext:
-            'Augustus sicherte den inneren Frieden, beendete damit aber faktisch die offene Machtkonkurrenz der Republik.',
-          sources: [
-            {
-              id: 'src-dil-rom-4',
-              author: 'Augustus',
-              title: 'Res Gestae Divi Augusti',
-              passage: 'Kap. 34',
-              yearOrPeriod: '14 n. Chr.',
-            },
-            {
-              id: 'src-dil-rom-4b',
-              author: 'Juvenal',
-              title: 'Satiren',
-              passage: '10,81',
-              yearOrPeriod: 'frühes 2. Jh. n. Chr.',
-            },
-          ],
-        },
-      },
-      {
-        lessonId: 'pompeji-vesuv',
-        stationTitle: 'Pompeji & Leben am Vesuv',
-        teaser: 'Eine lebendige Baustelle, Plinius’ Briefe und das Rätsel ums genaue Datum.',
-        rewardArtifactIds: ['art-alexandermosaik'],
-        everydayFact: {
-          id: 'fact-rom-pompeji-bau',
-          title: 'Pompeji war voller Handwerker',
-          body: 'Schon 62 n. Chr. hatte ein Erdbeben die Stadt getroffen. Beim Vesuvausbruch 79 n. Chr. standen viele Wände noch im Umbau — etwa mit jener Kohleinschrift, die heute auf den Herbst hinweist.',
-          source: {
-            id: 'src-fact-pomp',
-            author: 'Parco Archeologico di Pompei',
-            title: 'Dokumentation Regio V (Casa con giardino)',
-            yearOrPeriod: 'Oktober 2018',
-          },
-        },
-        dilemma: {
-          id: 'dil-rom-vesuv',
-          stationLessonId: 'pompeji-vesuv',
-          title: 'Asche über dem Golf',
-          roleLabel: 'Du wohnst am Stadtrand Pompejis, Herbst 79 n. Chr.',
-          situation:
-            'Seit Stunden rieseln Bimssteine herab, die Dächer knacken unter dem Gewicht, und im Hafen herrscht dichtes Gedränge. Bleibst du oder gehst du?',
-          options: [
-            {
-              id: 'flucht',
-              label: 'Sofort zu Fuß Richtung Küste oder Hinterland aufbrechen',
-              perspective: 'Vorrang für nacktes Überleben',
-              historicalOutcome:
-                'Wer früh vor den pyroklastischen Strömen aufbrach, hatte die beste Chance — viele flohen tatsächlich noch rechtzeitig.',
-            },
-            {
-              id: 'schutz',
-              label: 'Im stabilen Keller auf das Abklingen des Steinregens warten',
-              perspective: 'Schutz vor fallendem Bimsstein',
-              historicalOutcome:
-                'Gegen den Bimsstein halfen feste Gewölbe kurzzeitig, doch gegen die späteren heißen Ascheströme boten sie kaum Rettung.',
-            },
-            {
-              id: 'besitz',
-              label: 'Zuerst Geld, Urkunden und Hausrat sichern und dann erst losziehen',
-              perspective: 'Angst vor völligem Verlust',
-              historicalOutcome:
-                'Archäologische Funde belegen, dass viele Flüchtende Münzen und Wertgegenstände mit sich trugen — manche verloren dabei entscheidende Zeit.',
-            },
-          ],
-          historicalContext:
-            'Plinius’ Briefe beschreiben das mehrphasige Geschehen aus der Sicht von Misenum; ein Großteil der Bevölkerung entkam vermutlich vor den tödlichen Strömen.',
-          sources: [
-            {
-              id: 'src-dil-rom-5',
-              author: 'Plinius der Jüngere',
-              title: 'Epistulae',
-              passage: '6,16 und 6,20',
-              yearOrPeriod: 'ca. 106–107 n. Chr.',
-            },
-          ],
-        },
-      },
-      {
-        lessonId: 'rom-limes-ende-westreich',
-        stationTitle: 'Limes, Krise & Ende des Westreichs',
-        teaser: 'Offene Kontrollgrenze, Konstantinopel und der lange Wandel bis 476 n. Chr.',
-        rewardArtifactIds: ['art-limes-wachturm'],
-        everydayFact: {
-          id: 'fact-rom-limes-handel',
-          title: 'Zollstelle mitten im Grenzwald',
-          body: 'Am Obergermanisch-Raetischen Limes kreuzten regelmäßig Händler, Handwerker und Reisende — römische Münzen und Keramik finden sich weit außerhalb der Grenze.',
-          source: {
-            id: 'src-fact-limes',
-            author: 'Deutsche Limeskommission',
-            title: 'Der Obergermanisch-Raetische Limes',
-            yearOrPeriod: 'aktuelle Fachdokumentation',
-          },
-        },
-        dilemma: {
-          id: 'dil-rom-limes',
-          stationLessonId: 'rom-limes-ende-westreich',
-          title: 'Entscheidung am Grenzposten',
-          roleLabel: 'Du bist Kommandant eines kleinen Limes-Kastells, ca. 230 n. Chr.',
-          situation:
-            'Vor der Palisade warten einerseits Händler mit Vieh und Bernstein, andererseits melden Späher bewaffnete Gruppen in der Ferne. Wie handelst du?',
-          options: [
-            {
-              id: 'kontrolle',
-              label: 'Händler kontrolliert passieren lassen und Signalfeuer für die Nachbartürme bereithalten',
-              perspective: 'Zoll und Wachsamkeit verbinden',
-              historicalOutcome:
-                'Genau diese doppelte Aufgabe — Verkehr steuern und früh warnen — entsprach dem Alltagskonzept des Limes.',
-            },
-            {
-              id: 'sperre',
-              label: 'Den Übergang vorübergehend schließen und Boten an das Hauptkastell senden',
-              perspective: 'Sicherheit vor Handel',
-              historicalOutcome:
-                'Bei konkreten Warnungen wurden Tore gesichert; ein dauerhaftes Abschotten hätte jedoch den regionalen Grenzhandel getroffen.',
-            },
-            {
-              id: 'verhandeln',
-              label: 'Gespräche mit lokalen Anführern jenseits der Linie suchen',
-              perspective: 'Diplomatie an der Grenze',
-              historicalOutcome:
-                'Diplomatie, Bündnisse und Geschenke spielten an den römischen Grenzen oft eine größere Rolle als offene Schlachten.',
-            },
-          ],
-          historicalContext:
-            'Als sich die Krisen im 3. Jh. häuften, gab Rom den vorgeschobenen Limes um 260 n. Chr. auf; der Schwerpunkt des Reiches verlagerte sich später nach Osten.',
-          sources: [
-            {
-              id: 'src-dil-rom-6',
-              author: 'Deutsche Limeskommission',
-              title: 'Der Obergermanisch-Raetische Limes',
-            },
-            {
-              id: 'src-dil-rom-6b',
-              author: 'bpb',
-              title: 'Spätantike, Reichsteilung 395 und das Jahr 476',
+              id: 'src-dil-it-lang',
+              author: 'Treccani / Accademia della Crusca',
+              title: 'Architektur- und Alltagswortschatz Italienisch',
             },
           ],
         },
@@ -940,6 +1334,18 @@ export const TOPIC_PATHS: readonly TopicPath[] = [
     ],
   },
 ];
+
+export const TOPIC_PATHS: readonly TopicPath[] = RAW_TOPIC_PATHS.map((path) => {
+  const tags = PATH_TAGS[path.id];
+  if (!tags) {
+    return path;
+  }
+  return {
+    ...path,
+    countries: path.countries ?? tags.countries,
+    themes: path.themes ?? tags.themes,
+  };
+});
 
 export const ALL_OVERVIEW_MEDIA_PACKS: readonly TopicMediaPack[] = [
   ANTIKE_OVERVIEW_MEDIA,

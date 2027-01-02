@@ -1105,4 +1105,142 @@ export const ARTIFACTS: readonly Artifact[] = [
       },
     ],
   },
+  {
+    id: 'art-florenz-brunelleschi-kuppel',
+    title: 'Kuppel von Santa Maria del Fiore',
+    subtitle: 'Brunelleschis selbsttragende Doppelschale in Florenz',
+    epochId: 'mittelalter',
+    civilizationId: 'italien_renaissance_barock',
+    lessonId: 'italien-florenz-renaissance',
+    dateLabel: '1420–1436 (Laterne bis ca. 1461)',
+    year: 1436,
+    material: 'Backstein (Fischgrätverband), Sandstein, Marmorrippen, Terrakottaziegel',
+    catalogRef: 'Opera di Santa Maria del Fiore, Florenz',
+    origin: 'Florenz, Toskana',
+    imageSrc: 'images/florenz-duomo-kuppel.webp',
+    imageAlt:
+      'Die achteckige ziegelrote Kuppel von Santa Maria del Fiore in Florenz neben dem weißen Glockenturm Giottos',
+    imageAttribution: {
+      credit: 'Wikimedia Commons',
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Santa_Maria_del_Fiore.jpg',
+    },
+    description:
+      'Über dem über 40 Meter breiten Tambour errichtete Filippo Brunelleschi zwei ineinandergreifende Mauerschalen ohne durchgehendes Holzgerüst vom Boden. Die innere Schale trägt die Last, die äußere schützt vor Witterung.',
+    historicalSignificance:
+      'Das Bauwerk gilt als technisches und gestalterisches Schlüsselwerk der Frührenaissance und prägt die Silhouette von Florenz bis heute.',
+    countries: ['italien'],
+    themes: ['geschichte', 'kunstgeschichte', 'kirchen_religion', 'sehenswuerdigkeiten'],
+    uncertainty: {
+      summary: 'Mehrere Werkdetails und Hebemaschinen sind nicht als Originalzeichnungen erhalten.',
+      details:
+        'Brunelleschi hielt Pläne bewusst zurück; die Forschung rekonstruiert Details aus Bauakten und Giorgio Vasari.',
+      sourceIds: ['src-art-florenz-opera'],
+    },
+    sources: [
+      {
+        id: 'src-art-florenz-opera',
+        author: 'Opera di Santa Maria del Fiore',
+        title: 'Baugeschichte der Kuppel von Brunelleschi (1420–1436)',
+        yearOrPeriod: 'aktuelle Museumsdokumentation',
+      },
+      {
+        id: 'src-art-florenz-vasari',
+        author: 'Giorgio Vasari',
+        title: 'Vite: Filippo Brunelleschi',
+        yearOrPeriod: '1550 / 1568',
+      },
+    ],
+  },
+  {
+    id: 'art-rom-pantheon-kuppel',
+    title: 'Pantheon in Rom',
+    subtitle: 'Hadrianischer Rundbau mit der größten unverstärkten Betonkuppel',
+    epochId: 'antike',
+    civilizationId: 'italien_renaissance_barock',
+    lessonId: 'italien-rom-petersdom-barock',
+    dateLabel: 'ca. 118–128 n. Chr. (609 Kirche)',
+    year: 125,
+    material: 'Römischer Gussbeton (opus caementicium), Ziegel, Granitsäulen, Marmor',
+    catalogRef: 'Piazza della Rotonda, Rom',
+    origin: 'Rom, Italien',
+    imageSrc: 'images/rom-pantheon.webp',
+    imageAlt:
+      'Vorhalle mit korinthischen Säulen und Rotunde des Pantheon in Rom mit der Widmungsinschrift von Marcus Agrippa',
+    imageAttribution: {
+      credit: 'Roberta Dragan / Wikimedia Commons',
+      license: 'CC BY-SA 2.5',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rome_Pantheon_front.jpg',
+    },
+    description:
+      'Hinter der sechzehnsäuligen Vorhalle öffnet sich ein kugelgleich proportionierter Innenraum von 43,3 Metern Höhe und Durchmesser. Das offene Dachauge (Opaion) ist die einzige Lichtquelle.',
+    historicalSignificance:
+      'Die Umwidmung zur Kirche im Jahr 609 sicherte den außergewöhnlich guten Erhalt dieses antiken Großbaus und machte ihn zum Vorbild für Renaissance- und Klassizismus-Kuppeln.',
+    countries: ['italien'],
+    themes: ['geschichte', 'kunstgeschichte', 'kirchen_religion', 'sehenswuerdigkeiten'],
+    uncertainty: {
+      summary: 'Der Architekt des hadrianischen Neubaus ist nicht urkundlich überliefert.',
+      sourceIds: ['src-art-pantheon-mic'],
+    },
+    sources: [
+      {
+        id: 'src-art-pantheon-mic',
+        author: 'Ministero della Cultura (Italien)',
+        title: 'Pantheon Roma — Baugeschichte und Konservierung',
+        yearOrPeriod: 'aktuelle Museumsdokumentation',
+      },
+      {
+        id: 'src-art-pantheon-dio',
+        author: 'Cassius Dio',
+        title: 'Römische Geschichte',
+        passage: 'Buch 53,27 (Agrippa-Bau und Inschrift)',
+        yearOrPeriod: 'ca. 3. Jh. n. Chr.',
+      },
+    ],
+  },
+  {
+    id: 'art-venedig-markusdom-pferde',
+    title: 'Quadriga von San Marco',
+    subtitle: 'Vier vergoldete antike Bronzepferde (Beute von 1204)',
+    epochId: 'mittelalter',
+    civilizationId: 'republik_venedig',
+    lessonId: 'italien-venedig-markusdom',
+    dateLabel: 'Antike (2.–4. Jh. n. Chr.?) · Überführung 1204',
+    year: 1204,
+    material: 'Feuervergoldete Bronze (hoher Kupferanteil)',
+    catalogRef: 'Museo di San Marco, Venedig',
+    origin: 'Aus Konstantinopel nach Venedig verschifft (1204)',
+    imageSrc: 'images/venedig-markusdom-pferde.webp',
+    imageAlt:
+      'Die vier antiken vergoldeten Bronzepferde von San Marco im abgedunkelten Ausstellungsraum des Museums in Venedig',
+    imageAttribution: {
+      credit: 'Tteske / Morn / Wikimedia Commons',
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Horses_of_Basilica_San_Marco_bright.jpg',
+    },
+    description:
+      'Die fast lebensgroßen Pferdeskulpturen bestehen überwiegend aus Kupfer mit Feuervergoldung und zierten jahrhundertelang die Fassade des Markusdoms über dem Haupteingang.',
+    historicalSignificance:
+      'Sie dokumentieren die Machtpolitik der Seerepublik Venedig und die Verflechtung zwischen oströmischer Antike und westlichem Mittelalter. Die Originale stehen heute geschützt im Innenraum.',
+    countries: ['italien'],
+    themes: ['geschichte', 'kunstgeschichte', 'kirchen_religion', 'sehenswuerdigkeiten'],
+    uncertainty: {
+      summary: 'Exakte Datierung (zwischen 2. und 4. Jh. n. Chr.) und antiker Gussort sind strittig.',
+      sourceIds: ['src-art-quadriga-sm'],
+    },
+    sources: [
+      {
+        id: 'src-art-quadriga-sm',
+        author: 'Procuratoria di San Marco',
+        title: 'Museo di San Marco: I Cavalli di San Marco',
+        yearOrPeriod: 'aktuelle Domdokumentation',
+      },
+      {
+        id: 'src-art-quadriga-madden',
+        author: 'Thomas F. Madden',
+        title: 'Venice: A New History',
+        yearOrPeriod: '2012',
+      },
+    ],
+  },
 ];

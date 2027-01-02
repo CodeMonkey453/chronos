@@ -6,7 +6,7 @@ import type {
   Lesson,
   Question,
 } from '../types/domain.ts';
-import { ARTIFACTS } from './artifacts.ts';
+import { ARTIFACTS as RAW_ARTIFACTS } from './artifacts.ts';
 import { CIVILIZATIONS } from './civilizations.ts';
 import { EPOCHS } from './epochs.ts';
 import { AEGYPTEN_PYRAMIDEN_LESSON } from './lessons/aegyptenPyramiden.ts';
@@ -19,6 +19,11 @@ import { GOEBEKLI_TEPE_LESSON } from './lessons/goebekliTepe.ts';
 import { GUTENBERG_BUCHDRUCK_LESSON } from './lessons/gutenbergBuchdruck.ts';
 import { HOCHMITTELALTER_KATHEDRALEN_LESSON } from './lessons/hochmittelalterKathedralen.ts';
 import { INDUSTRIELLE_REVOLUTION_LESSON } from './lessons/industrielleRevolution.ts';
+import { ITALIEN_FLORENZ_RENAISSANCE_LESSON } from './lessons/italienFlorenzRenaissance.ts';
+import { ITALIEN_RISORGIMENTO_1861_LESSON } from './lessons/italienRisorgimento1861.ts';
+import { ITALIEN_ROM_PETERSDOM_BAROCK_LESSON } from './lessons/italienRomPetersdomBarock.ts';
+import { ITALIEN_SPRACHE_KULTUR_LESSON } from './lessons/italienSpracheKultur.ts';
+import { ITALIEN_VENEDIG_MARKUSDOM_LESSON } from './lessons/italienVenedigMarkusdom.ts';
 import { KALTER_KRIEG_BERLINER_MAUER_LESSON } from './lessons/kalterKriegBerlinerMauer.ts';
 import { KARL_DER_GROSSE_LESSON } from './lessons/karlDerGrosse.ts';
 import { KOLONIALISMUS_BERLINER_KONFERENZ_LESSON } from './lessons/kolonialismusBerlinerKonferenz.ts';
@@ -41,19 +46,33 @@ import { WIKINGER_SEEFAHRT_LESSON } from './lessons/wikingerSeefahrt.ts';
 import {
   ALL_OVERVIEW_MEDIA_PACKS,
   ANTIKE_OVERVIEW_MEDIA,
+  ITALIEN_KULTUR_MEDIA_PACK,
   ROEMER_MEDIA_PACK,
   TOPIC_PATHS,
   getOverviewMediaById,
   getTopicPathById,
   getTopicPathsForLesson,
 } from './paths/index.ts';
+import { ARTIFACT_TAGS, LESSON_TAGS } from './taxonomyTags.ts';
+
+export const ARTIFACTS: readonly Artifact[] = RAW_ARTIFACTS.map((artifact) => {
+  const tags = ARTIFACT_TAGS[artifact.id];
+  if (!tags) {
+    return artifact;
+  }
+  return {
+    ...artifact,
+    countries: artifact.countries ?? tags.countries,
+    themes: artifact.themes ?? tags.themes,
+  };
+});
 
 export {
   ALL_OVERVIEW_MEDIA_PACKS,
   ANTIKE_OVERVIEW_MEDIA,
-  ARTIFACTS,
   CIVILIZATIONS,
   EPOCHS,
+  ITALIEN_KULTUR_MEDIA_PACK,
   ROEMER_MEDIA_PACK,
   TOPIC_PATHS,
   getOverviewMediaById,
@@ -61,7 +80,7 @@ export {
   getTopicPathsForLesson,
 };
 
-export const LESSONS: readonly Lesson[] = [
+const RAW_LESSONS: readonly Lesson[] = [
   LASCAUX_HOEHLENKUNST_LESSON,
   NEOLITHISCHE_REVOLUTION_LESSON,
   GOEBEKLI_TEPE_LESSON,
@@ -78,20 +97,37 @@ export const LESSONS: readonly Lesson[] = [
   KARL_DER_GROSSE_LESSON,
   WIKINGER_SEEFAHRT_LESSON,
   HOCHMITTELALTER_KATHEDRALEN_LESSON,
+  ITALIEN_VENEDIG_MARKUSDOM_LESSON,
   PEST_SPAETMITTELALTER_LESSON,
   GUTENBERG_BUCHDRUCK_LESSON,
   LEONARDO_RENAISSANCE_LESSON,
+  ITALIEN_FLORENZ_RENAISSANCE_LESSON,
+  ITALIEN_ROM_PETERSDOM_BAROCK_LESSON,
+  ITALIEN_SPRACHE_KULTUR_LESSON,
   REFORMATION_1517_LESSON,
   KOLUMBUS_AMERIKAS_1492_LESSON,
   INDUSTRIELLE_REVOLUTION_LESSON,
   AUFKLAERUNG_FRANZOESISCHE_REVOLUTION_LESSON,
   WIENER_KONGRESS_1848_LESSON,
+  ITALIEN_RISORGIMENTO_1861_LESSON,
   KOLONIALISMUS_BERLINER_KONFERENZ_LESSON,
   ERSTER_WELTKRIEG_LESSON,
   WEIMARER_REPUBLIK_KRISE_LESSON,
   MONDLANDUNG_1969_LESSON,
   KALTER_KRIEG_BERLINER_MAUER_LESSON,
 ];
+
+export const LESSONS: readonly Lesson[] = RAW_LESSONS.map((lesson) => {
+  const tags = LESSON_TAGS[lesson.id];
+  if (!tags) {
+    return lesson;
+  }
+  return {
+    ...lesson,
+    countries: lesson.countries ?? tags.countries,
+    themes: lesson.themes ?? tags.themes,
+  };
+});
 
 export function getEpochById(id: EpochId): Epoch | undefined {
   return EPOCHS.find((epoch) => epoch.id === id);

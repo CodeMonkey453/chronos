@@ -2,6 +2,7 @@ import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { BriefingCard, SourceReference } from '../../types/index.ts';
+import { LanguagePhraseList } from '../paths/LanguagePhraseList.tsx';
 import { SourceBadges, UncertaintyNote } from './editorialMeta.tsx';
 import { LESSON_VARS } from './themeTokens.ts';
 
@@ -203,6 +204,10 @@ export function BriefingDeck({
                   {currentCard.keyTakeaway}
                 </p>
               </div>
+            ) : null}
+
+            {currentCard.phrases && currentCard.phrases.length > 0 ? (
+              <LanguagePhraseList phrases={currentCard.phrases} />
             ) : null}
 
             {currentCard.uncertainty ? (

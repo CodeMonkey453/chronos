@@ -5,8 +5,10 @@ import {
   Check,
   Compass,
   Landmark,
+  Share2,
   Trophy,
 } from 'lucide-react';
+import { useState } from 'react';
 import { getImageFrameSpec } from '../../styles/imageFraming.ts';
 import type {
   Artifact,
@@ -16,6 +18,7 @@ import type {
   TopicPath,
 } from '../../types/index.ts';
 import { resolveAssetUrl } from '../../utils/assetUrl.ts';
+import { buildShareUrl, shareOrCopyLink } from '../../utils/shareLink.ts';
 import { TopicMediaPlayer } from '../audio/index.ts';
 
 export interface TopicPathViewProps {
@@ -52,7 +55,26 @@ export function TopicPathView({
   onStartBossMix,
   onOpenMuseum,
 }: TopicPathViewProps) {
+  const [shareState, setShareState] = useState<'idle' | 'copied' | 'error'>(
+    'idle',
+  );
   const frame = getImageFrameSpec(path.coverImageSrc);
+
+  const handleSharePath = async () => {
+    const url = buildShareUrl(`/pfad/${encodeURIComponent(path.id)}`);
+    const outcome = await shareOrCopyLink({
+      title: `Chronos – ${path.title}`,
+      text: path.subtitle,
+      url,
+    });
+    if (outcome === 'copied' || outcome === 'shared') {
+      setShareState('copied');
+      window.setTimeout(() => setShareState('idle'), 2600);
+    } else if (outcome === 'failed') {
+      setShareState('error');
+      window.setTimeout(() => setShareState('idle'), 3000);
+    }
+  };
 
   const completedStationCount = path.stations.filter((st) =>
     Object.hasOwn(completedLessons, st.lessonId),
@@ -143,25 +165,48 @@ export function TopicPathView({
             </div>
           </div>
 
-          {nextRecommendedStation ? (
+          <div className="flex flex-wrap items-center gap-3">
+            {nextRecommendedStation ? (
+              <button
+                type="button"
+                onClick={() => onStartStation(nextRecommendedStation.lessonId)}
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-6 py-3 text-[15px] font-semibold text-paper transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              >
+                <span>
+                  {allStationsDone
+                    ? 'Erneut starten'
+                    : `Weiter mit Station ${
+                        path.stations.indexOf(nextRecommendedStation) + 1
+                      }`}
+                </span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 text-gold-bright"
+                  aria-hidden="true"
+                />
+              </button>
+            ) : null}
+
             <button
               type="button"
-              onClick={() => onStartStation(nextRecommendedStation.lessonId)}
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-6 py-3 text-[15px] font-semibold text-paper transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              onClick={() => {
+                void handleSharePath();
+              }}
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-hairline bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-stone-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
+              {shareState === 'copied' ? (
+                <Check className="h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />
+              ) : (
+                <Share2 className="h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />
+              )}
               <span>
-                {allStationsDone
-                  ? 'Erneut starten'
-                  : `Weiter mit Station ${
-                      path.stations.indexOf(nextRecommendedStation) + 1
-                    }`}
+                {shareState === 'copied'
+                  ? 'Link kopiert'
+                  : shareState === 'error'
+                    ? 'Nicht kopierbar'
+                    : 'Kurs teilen'}
               </span>
-              <ArrowRight
-                className="h-4 w-4 shrink-0 text-gold-bright"
-                aria-hidden="true"
-              />
             </button>
-          ) : null}
+          </div>
         </div>
       </section>
 

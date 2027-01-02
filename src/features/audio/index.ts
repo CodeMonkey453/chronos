@@ -24,8 +24,11 @@ export {
   clampPlaybackRate,
   createWebSpeechController,
   loadGermanVoices,
+  loadVoicesForLang,
   selectGermanVoice,
+  selectVoiceForLang,
   type PlaybackRate,
   type WebSpeechCallbacks,
   type WebSpeechController,
+  type WebSpeechStartOptions,
 } from './webSpeechEngine.ts';

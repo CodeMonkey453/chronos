@@ -129,7 +129,7 @@ export function OnboardingView({
                     className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/45 bg-navy-deep/75 px-4 text-xs font-semibold text-gold-bright backdrop-blur-xs transition-colors hover:bg-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                   >
                     <Film className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Chronos in 12 Sek. ansehen</span>
+                    <span>Chronos kennenlernen (ca. 85 Sek.)</span>
                   </button>
                   <span className="rounded-full border border-white/15 bg-navy-deep/70 px-2.5 py-0.5 text-[10.5px] font-medium text-paper/75">
                     KI-Illustration

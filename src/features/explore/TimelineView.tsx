@@ -1,9 +1,17 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
+import { ContentFilterBar } from '../../components/ContentFilterBar.tsx';
+import {
+  getAvailableCountries,
+  getAvailableThemes,
+  matchesContentFilter,
+} from '../../data/taxonomy.ts';
 import { EPOCH_VISUALS } from '../../styles/epochVisuals.ts';
 import { getImageFrameSpec } from '../../styles/imageFraming.ts';
 import type {
   Civilization,
+  ContentTheme,
+  CountryId,
   Epoch,
   Lesson,
   LessonCompletion,
@@ -45,6 +53,20 @@ export function TimelineView({
   onPlaybackRateChange = () => undefined,
 }: TimelineViewProps) {
   const headingPrefix = useId();
+  const [selectedCountry, setSelectedCountry] = useState<CountryId | 'alle'>(
+    'alle',
+  );
+  const [selectedTheme, setSelectedTheme] = useState<ContentTheme | 'alle'>(
+    'alle',
+  );
+  const availableCountries = getAvailableCountries(lessons);
+  const availableThemes = getAvailableThemes(lessons);
+  const filteredLessons = lessons.filter((lesson) =>
+    matchesContentFilter(lesson, {
+      country: selectedCountry,
+      theme: selectedTheme,
+    }),
+  );
 
   const sortedEpochs = [...epochs].sort(
     (a, b) => a.order - b.order || a.id.localeCompare(b.id),
@@ -120,12 +142,22 @@ export function TimelineView({
         </nav>
       </header>
 
+      <ContentFilterBar
+        countries={availableCountries}
+        themes={availableThemes}
+        selectedCountry={selectedCountry}
+        selectedTheme={selectedTheme}
+        onChangeCountry={setSelectedCountry}
+        onChangeTheme={setSelectedTheme}
+        labelPrefix="Zeitachse"
+      />
+
       {/* Chronologische Epochen ohne doppelte römische Ziffern */}
       <ol className="space-y-14">
         {sortedEpochs.map((epoch) => {
           const visual = EPOCH_VISUALS[epoch.id];
           const headingId = `${headingPrefix}-${epoch.id}`;
-          const epochLessons = lessons.filter(
+          const epochLessons = filteredLessons.filter(
             (lesson) => lesson.epochId === epoch.id,
           );
           const completedInEpoch = epochLessons.filter((lesson) =>

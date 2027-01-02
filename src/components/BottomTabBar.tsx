@@ -15,7 +15,7 @@ export function BottomTabBar() {
       }}
     >
       <div className="mx-auto flex w-full max-w-lg items-stretch justify-between gap-0 px-1 py-1.5">
-        {NAV_ITEMS.map(({ to, label, icon: Icon, end, matchPrefix }) => {
+        {NAV_ITEMS.map(({ to, label, shortLabel, icon: Icon, end, matchPrefix }) => {
           const forceActive =
             matchPrefix !== undefined && pathname.startsWith(matchPrefix);
 
@@ -24,6 +24,7 @@ export function BottomTabBar() {
               key={to}
               to={to}
               end={end}
+              aria-label={label}
               className={({ isActive }) => {
                 const active = isActive || forceActive;
                 return [
@@ -46,7 +47,18 @@ export function BottomTabBar() {
                       strokeWidth={active ? 2.2 : 1.8}
                       aria-hidden="true"
                     />
-                    <span className="max-w-full truncate">{label}</span>
+                    {shortLabel ? (
+                      <>
+                        <span className="max-w-full min-[390px]:hidden">
+                          {shortLabel}
+                        </span>
+                        <span className="hidden max-w-full min-[390px]:inline">
+                          {label}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="max-w-full">{label}</span>
+                    )}
                   </>
                 );
               }}

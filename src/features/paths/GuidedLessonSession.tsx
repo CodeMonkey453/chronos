@@ -29,6 +29,7 @@ import { SourceBadges, SourceList, UncertaintyNote } from '../lesson/editorialMe
 import { QuestionRenderer } from '../lesson/questions/QuestionRenderer.tsx';
 import { FEEDBACK_COLORS, LESSON_VARS } from '../lesson/themeTokens.ts';
 import { DilemmaSceneCard } from './DilemmaSceneCard.tsx';
+import { LanguagePhraseList } from './LanguagePhraseList.tsx';
 import { buildGuidedBeats, type GuidedBeat } from './guidedFlow.ts';
 
 export interface GuidedLessonSessionProps {
@@ -367,6 +368,11 @@ export function GuidedLessonSession({
                       >
                         {currentBeat.card.keyTakeaway}
                       </p>
+                    ) : null}
+
+                    {currentBeat.card.phrases &&
+                    currentBeat.card.phrases.length > 0 ? (
+                      <LanguagePhraseList phrases={currentBeat.card.phrases} />
                     ) : null}
                   </div>
 

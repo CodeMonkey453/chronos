@@ -12,6 +12,7 @@ import {
 export interface NavItem {
   to: string;
   label: string;
+  shortLabel?: string;
   icon: LucideIcon;
   end?: boolean;
   matchPrefix?: string;
@@ -33,6 +34,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     to: '/timeline',
     label: 'Zeitachse',
+    shortLabel: 'Epochen',
     icon: Clock,
   },
   {

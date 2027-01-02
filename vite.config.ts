@@ -41,7 +41,17 @@ export default defineConfig(({ mode }) => {
                 priority: 20,
               },
               {
-                name: 'chronos-data',
+                name: 'chronos-data-early',
+                test: /[\\/]src[\\/]data[\\/]lessons[\\/](?:lascaux|neolith|goebekli|mesopotam|aegypten|athen|alexander|rom|caesar|pompeji|karl|wikinger|hochmittelalter|pest)/,
+                priority: 15,
+              },
+              {
+                name: 'chronos-data-modern',
+                test: /[\\/]src[\\/]data[\\/]lessons[\\/]/,
+                priority: 12,
+              },
+              {
+                name: 'chronos-data-meta',
                 test: /[\\/]src[\\/]data[\\/]/,
                 priority: 10,
               },
@@ -58,13 +68,7 @@ export default defineConfig(({ mode }) => {
         : [
             VitePWA({
               registerType: 'prompt',
-              includeAssets: [
-                'favicon.svg',
-                'icons/icon-192.png',
-                'icons/icon-512.png',
-                'icons/icon-512-maskable.png',
-                'icons/apple-touch-icon.png',
-              ],
+              includeManifestIcons: false,
               manifest: {
                 id: basePath,
                 start_url: basePath,

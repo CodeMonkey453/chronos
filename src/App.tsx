@@ -8,9 +8,12 @@ import {
   Routes,
   useNavigate,
   useParams,
+  useSearchParams,
 } from 'react-router';
 import { AppShell } from './components/AppShell.tsx';
 import { PwaUpdateBanner } from './components/PwaUpdateBanner.tsx';
+import { isContentTheme, isCountryId } from './data/taxonomy.ts';
+import type { ContentTheme, CountryId } from './types/index.ts';
 import {
   ANTIKE_OVERVIEW_MEDIA,
   ARTIFACTS,
@@ -414,6 +417,58 @@ function ReviewRoute({
   );
 }
 
+interface CoursesHubRouteProps {
+  chronos: UseChronosStateResult;
+}
+
+function CoursesHubRoute({ chronos }: CoursesHubRouteProps) {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawLand = searchParams.get('land');
+  const rawTheme = searchParams.get('thema');
+  const selectedCountry: CountryId | 'alle' = isCountryId(rawLand)
+    ? rawLand
+    : 'alle';
+  const selectedTheme: ContentTheme | 'alle' = isContentTheme(rawTheme)
+    ? rawTheme
+    : 'alle';
+
+  const updateFilter = (
+    nextCountry: CountryId | 'alle',
+    nextTheme: ContentTheme | 'alle',
+  ) => {
+    const next = new URLSearchParams();
+    if (nextCountry !== 'alle') {
+      next.set('land', nextCountry);
+    }
+    if (nextTheme !== 'alle') {
+      next.set('thema', nextTheme);
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  return (
+    <CoursesHubView
+      paths={TOPIC_PATHS}
+      lessonsById={LESSONS_BY_ID}
+      completedLessons={chronos.activeProfile.progress.completedLessons}
+      completedPathBossMixes={
+        chronos.activeProfile.progress.completedPathBossMixes
+      }
+      overviewMedia={ANTIKE_OVERVIEW_MEDIA}
+      selectedCountry={selectedCountry}
+      selectedTheme={selectedTheme}
+      onChangeCountry={(country) => updateFilter(country, selectedTheme)}
+      onChangeTheme={(theme) => updateFilter(selectedCountry, theme)}
+      onOpenPath={(pathId) => navigate(`/pfad/${encodeURIComponent(pathId)}`)}
+      onOpenPathBossMix={(pathId) =>
+        navigate(`/pfad/${encodeURIComponent(pathId)}/boss-mix`)
+      }
+      onOpenTimeline={() => navigate('/timeline')}
+    />
+  );
+}
+
 interface TopicPathRouteProps {
   chronos: UseChronosStateResult;
 }
@@ -429,7 +484,7 @@ function TopicPathRoute({ chronos }: TopicPathRouteProps) {
         kicker="Themen-Pfad"
         title="Themen-Pfad nicht gefunden"
         description="Der gewählte Themen-Pfad konnte nicht geöffnet werden."
-        onBack={() => navigate('/')}
+        onBack={() => navigate('/pfade')}
       />
     );
   }
@@ -451,7 +506,7 @@ function TopicPathRoute({ chronos }: TopicPathRouteProps) {
         ) ?? false
       }
       linkedOverviewMedia={linkedOverviewMedia}
-      onBack={() => navigate('/')}
+      onBack={() => navigate('/pfade')}
       onStartStation={(lessonId) =>
         navigate(
           `/pfad/${encodeURIComponent(path.id)}/station/${encodeURIComponent(lessonId)}`,
@@ -697,24 +752,7 @@ function ChronosRoutes({ chronos }: ChronosRoutesProps) {
         />
         <Route
           path="/pfade"
-          element={
-            <CoursesHubView
-              paths={TOPIC_PATHS}
-              lessonsById={LESSONS_BY_ID}
-              completedLessons={activeProfile.progress.completedLessons}
-              completedPathBossMixes={
-                activeProfile.progress.completedPathBossMixes
-              }
-              overviewMedia={ANTIKE_OVERVIEW_MEDIA}
-              onOpenPath={(pathId) =>
-                navigate(`/pfad/${encodeURIComponent(pathId)}`)
-              }
-              onOpenPathBossMix={(pathId) =>
-                navigate(`/pfad/${encodeURIComponent(pathId)}/boss-mix`)
-              }
-              onOpenTimeline={() => navigate('/timeline')}
-            />
-          }
+          element={<CoursesHubRoute chronos={chronos} />}
         />
         <Route
           path="/pfad/:pathId"

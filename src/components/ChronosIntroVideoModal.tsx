@@ -8,7 +8,7 @@ export interface ChronosIntroVideoModalProps {
 }
 
 /**
- * Optionales, niemals automatisch startendes Vorstellungsvideo (12 s, 720p).
+ * Optionales, niemals automatisch startendes Erklärvideo (ca. 85 Sek., 720p).
  * Liegt außerhalb des sofortigen Workbox-Precaches und wird per CacheFirst gestreamt.
  */
 export function ChronosIntroVideoModal({
@@ -41,7 +41,7 @@ export function ChronosIntroVideoModal({
           <div className="flex min-w-0 items-center gap-2">
             <Film className="h-4 w-4 shrink-0 text-gold-bright" aria-hidden="true" />
             <p className="min-w-0 truncate font-serif text-base font-semibold text-paper">
-              Chronos in 12 Sekunden
+              Chronos kennenlernen (ca. 85 Sek.)
             </p>
           </div>
           <button
@@ -73,11 +73,11 @@ export function ChronosIntroVideoModal({
             paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
           }}
         >
-          <span className="inline-flex items-center rounded-full border border-gold/40 bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold-bright">
-            KI-generiertes Vorstellungsvideo
+          <span className="inline-flex items-center rounded-full border border-gold/40 bg-gold/15 px-2.5 py-0.5 text-xs font-semibold text-gold-bright">
+            Erklärvideo (KI-Stimme &amp; KI-Szenen + echte App-Ansichten)
           </span>
-          <p className="text-[11px] text-paper/65">
-            Wird erst beim Abspielen geladen (ca. 1,9 MB).
+          <p className="text-xs text-paper/75">
+            Wird erst beim Abspielen geladen (ca. 5,0 MiB).
           </p>
         </div>
       </div>

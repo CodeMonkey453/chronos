@@ -1,4 +1,6 @@
 import type {
+  ContentTheme,
+  CountryId,
   EpochId,
   HistoricalUncertainty,
   LocalDateString,
@@ -91,6 +93,8 @@ export interface TopicPath {
   coverImageSrc: string;
   coverImageAlt: string;
   summary: string;
+  countries?: readonly CountryId[];
+  themes?: readonly ContentTheme[];
   isFeatured?: boolean;
   expansionNote?: string;
   stations: readonly PathStation[];

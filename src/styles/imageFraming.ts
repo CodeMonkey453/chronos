@@ -38,6 +38,13 @@ const CONTAIN_PARCHMENT_SPEC: ImageFrameSpec = {
   isFullBleed: false,
 };
 
+const CONTAIN_MUSEUM_LIGHT_SPEC: ImageFrameSpec = {
+  mode: 'contain',
+  imgClass: 'h-full w-full object-contain p-2.5 sm:p-3',
+  backdropClass: 'bg-[#EFECE5] border border-hairline/70',
+  isFullBleed: false,
+};
+
 const CONTAIN_CUTOUT_SPEC: ImageFrameSpec = {
   mode: 'contain',
   imgClass: 'h-full w-full object-contain p-3 sm:p-4 mix-blend-multiply',
@@ -117,10 +124,21 @@ const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
   'rom-porta-nigra.webp': COVER_TOP_SPEC,
 
   // Ausbau 1: Mesopotamien & Alexander der Große
-  'meso-hammurapi-stele.webp': CONTAIN_DARK_SPEC,
+  'meso-hammurapi-stele.webp': CONTAIN_MUSEUM_LIGHT_SPEC,
   'meso-zikkurat-ur.webp': COVER_SPEC,
-  'alex-azara-herme.webp': CONTAIN_DARK_SPEC,
+  'alex-azara-herme.webp': CONTAIN_MUSEUM_LIGHT_SPEC,
   'alex-tetradrachm.webp': CONTAIN_PARCHMENT_SPEC,
+
+  // Italien: Geschichte, Kirchen & Kunst
+  'florenz-duomo-kuppel.webp': COVER_SPEC,
+  'florenz-botticelli-venus.webp': COVER_SPEC,
+  'rom-pantheon.webp': COVER_SPEC,
+  'rom-petersdom-bernini.webp': COVER_TOP_SPEC,
+  'rom-fontana-di-trevi.webp': COVER_SPEC,
+  'venedig-san-marco.webp': COVER_TOP_SPEC,
+  'venedig-dogenpalast.webp': COVER_SPEC,
+  'italien-risorgimento-1861.webp': COVER_TOP_SPEC,
+  'venedig-markusdom-pferde.webp': CONTAIN_DARK_SPEC,
 };
 
 function extractFilename(imageSrc: string): string {

@@ -904,7 +904,7 @@ export function ProfileView({
           className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-hairline bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-gold/60 hover:bg-stone-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         >
           <Film className="h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />
-          <span>Chronos in 12 Sek. ansehen</span>
+          <span>Chronos kennenlernen (ca. 85 Sek.)</span>
         </button>
       </section>
       </div>

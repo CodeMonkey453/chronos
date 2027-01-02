@@ -16,6 +16,7 @@ import {
   playUiSfx,
   resetUiSfxCache,
   selectGermanVoice,
+  selectVoiceForLang,
   splitGermanSentences,
 } from './index.ts';
 
@@ -793,5 +794,29 @@ describe('AudioCapsule', () => {
         screen.getByRole('button', { name: 'Kurzführung stoppen' }),
       ).toBeInTheDocument();
     });
+  });
+
+  it('wählt über selectVoiceForLang bevorzugt it-IT und meldet fehlende it-IT-Stimmen', async () => {
+    const itVoice = { name: 'Alice', lang: 'it-IT' } as SpeechSynthesisVoice;
+    const itChVoice = { name: 'Luca', lang: 'it-CH' } as SpeechSynthesisVoice;
+    const deVoice = { name: 'Anna', lang: 'de-DE' } as SpeechSynthesisVoice;
+
+    expect(selectVoiceForLang([deVoice, itChVoice, itVoice], 'it-IT')).toBe(itVoice);
+    expect(selectVoiceForLang([deVoice, itChVoice], 'it-IT')).toBe(itChVoice);
+    expect(selectVoiceForLang([deVoice], 'it-IT')).toBeNull();
+
+    const harness = createMockSynth([deVoice]);
+    installSpeechMock(harness);
+    const onVoiceUnavailable = vi.fn();
+    const controller = createWebSpeechController();
+    await controller.start(
+      'il duomo',
+      0.95,
+      { onVoiceUnavailable },
+      { lang: 'it-IT' },
+    );
+
+    expect(onVoiceUnavailable).toHaveBeenCalledWith('it-IT');
+    expect(harness.utterances[0]?.lang).toBe('it-IT');
   });
 });

@@ -14,6 +14,10 @@ export {
   type GuidedLessonSessionProps,
 } from './GuidedLessonSession.tsx';
 export {
+  LanguagePhraseList,
+  type LanguagePhraseListProps,
+} from './LanguagePhraseList.tsx';
+export {
   PathBossMixSession,
   type PathBossMixSessionProps,
 } from './PathBossMixSession.tsx';

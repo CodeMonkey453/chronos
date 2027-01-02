@@ -816,4 +816,59 @@ describe('App Integration (Phase 2)', () => {
       restoreDesktop();
     }
   });
+
+  it('wertet #/pfade?land=italien als aktiven Länderfilter aus und behält das barrierefreie Label Zeitachse', () => {
+    seedOnboardedState();
+    window.location.hash = '#/pfade?land=italien';
+
+    render(<App />);
+
+    expect(
+      screen.getByRole('link', { name: 'Zeitachse' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Italien', pressed: true }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /Italien: Geschichte, Kirchen & Kunst/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Das Römische Reich/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', {
+        name: /Ur- und Frühgeschichte der Menschheit/i,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('öffnet das 85-Sekunden-Erklärvideo aus dem Profil ohne Autoplay und mit preload="none"', () => {
+    seedOnboardedState();
+    window.location.hash = '#/profil';
+
+    render(<App />);
+
+    const openBtn = screen.getByRole('button', {
+      name: /Chronos kennenlernen \(ca\. 85 Sek\.\)/i,
+    });
+    fireEvent.click(openBtn);
+
+    const dialog = screen.getByRole('dialog', {
+      name: 'Chronos Vorstellungsvideo',
+    });
+    expect(
+      within(dialog).getByText('Chronos kennenlernen (ca. 85 Sek.)'),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        /Erklärvideo \(KI-Stimme & KI-Szenen \+ echte App-Ansichten\)/i,
+      ),
+    ).toBeInTheDocument();
+    const videoEl = dialog.querySelector('video');
+    expect(videoEl).not.toBeNull();
+    expect(videoEl?.getAttribute('preload')).toBe('none');
+    expect(videoEl?.hasAttribute('autoplay')).toBe(false);
+  });
 });

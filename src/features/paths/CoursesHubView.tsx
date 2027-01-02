@@ -1,7 +1,15 @@
 import { ArrowRight, Check, Clock, Trophy } from 'lucide-react';
+import { ContentFilterBar } from '../../components/ContentFilterBar.tsx';
+import {
+  getAvailableCountries,
+  getAvailableThemes,
+  matchesContentFilter,
+} from '../../data/taxonomy.ts';
 import { EPOCH_VISUALS } from '../../styles/epochVisuals.ts';
 import { getImageFrameSpec } from '../../styles/imageFraming.ts';
 import type {
+  ContentTheme,
+  CountryId,
   Lesson,
   LessonCompletion,
   TopicMediaPack,
@@ -16,6 +24,10 @@ export interface CoursesHubViewProps {
   completedLessons: Readonly<Record<string, LessonCompletion>>;
   completedPathBossMixes?: readonly string[];
   overviewMedia?: TopicMediaPack;
+  selectedCountry?: CountryId | 'alle';
+  selectedTheme?: ContentTheme | 'alle';
+  onChangeCountry?: (country: CountryId | 'alle') => void;
+  onChangeTheme?: (theme: ContentTheme | 'alle') => void;
   onOpenPath: (pathId: string) => void;
   onOpenPathBossMix: (pathId: string) => void;
   onOpenTimeline: () => void;
@@ -43,13 +55,31 @@ export function CoursesHubView({
   completedLessons,
   completedPathBossMixes = [],
   overviewMedia,
+  selectedCountry = 'alle',
+  selectedTheme = 'alle',
+  onChangeCountry = () => undefined,
+  onChangeTheme = () => undefined,
   onOpenPath,
   onOpenPathBossMix,
   onOpenTimeline,
 }: CoursesHubViewProps) {
-  const featuredPath = paths.find((p) => p.isFeatured) ?? paths[0];
-  const otherPaths = paths.filter((p) => p.id !== featuredPath?.id);
+  const availableCountries = getAvailableCountries(paths);
+  const availableThemes = getAvailableThemes(paths);
+  const filteredPaths = paths.filter((p) =>
+    matchesContentFilter(p, { country: selectedCountry, theme: selectedTheme }),
+  );
+  const featuredPath =
+    filteredPaths.find((p) => p.isFeatured) ?? filteredPaths[0];
+  const otherPaths = filteredPaths.filter((p) => p.id !== featuredPath?.id);
   const bossDoneSet = new Set(completedPathBossMixes);
+  const shareHashPath =
+    selectedCountry !== 'alle'
+      ? `/pfade?land=${encodeURIComponent(selectedCountry)}${
+          selectedTheme !== 'alle'
+            ? `&thema=${encodeURIComponent(selectedTheme)}`
+            : ''
+        }`
+      : undefined;
 
   const countDone = (path: TopicPath): number =>
     path.stations.filter((st) => Object.hasOwn(completedLessons, st.lessonId))
@@ -86,6 +116,29 @@ export function CoursesHubView({
           </button>
         </div>
       </header>
+
+      <ContentFilterBar
+        countries={availableCountries}
+        themes={availableThemes}
+        selectedCountry={selectedCountry}
+        selectedTheme={selectedTheme}
+        onChangeCountry={onChangeCountry}
+        onChangeTheme={onChangeTheme}
+        shareHashPath={shareHashPath}
+        shareTitle="Chronos – Kurse entdecken"
+        labelPrefix="Kurse"
+      />
+
+      {filteredPaths.length === 0 ? (
+        <div className="rounded-2xl border border-hairline bg-surface p-6 text-center">
+          <p className="font-serif text-xl font-semibold text-ink">
+            Keine Kurse für diese Auswahl
+          </p>
+          <p className="mt-1 text-sm text-ink-muted">
+            Setze Land oder Schwerpunkt zurück, um alle Themen-Pfade zu sehen.
+          </p>
+        </div>
+      ) : null}
 
       {/* Hervorgehobener Leit-Kurs */}
       {featuredPath ? (
@@ -168,6 +221,7 @@ export function CoursesHubView({
       ) : null}
 
       {/* Alle weiteren Kurse — klares, gleichmäßiges 2-Spalten-Raster */}
+      {otherPaths.length > 0 ? (
       <section aria-label="Alle Kurse" className="space-y-5">
         <h2 className="font-serif text-2xl font-semibold text-ink">
           Alle Themen-Pfade
@@ -259,6 +313,7 @@ export function CoursesHubView({
           })}
         </div>
       </section>
+      ) : null}
 
       {/* Übergeordnetes Hör- & Video-Paket ausschließlich auf Übersichts-Ebene */}
       {overviewMedia ? (

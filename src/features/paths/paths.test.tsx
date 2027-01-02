@@ -6,6 +6,7 @@ import { CoursesHubView } from './CoursesHubView.tsx';
 import { DilemmaSceneCard } from './DilemmaSceneCard.tsx';
 import { buildGuidedBeats, selectBossMixQuestions } from './guidedFlow.ts';
 import { GuidedLessonSession } from './GuidedLessonSession.tsx';
+import { LanguagePhraseList } from './LanguagePhraseList.tsx';
 import { PathBossMixSession } from './PathBossMixSession.tsx';
 import { TopicPathView } from './TopicPathView.tsx';
 
@@ -221,11 +222,12 @@ describe('src/features/paths — Universeller Duolingo-Schach-Modus & Media-Play
     expect(screen.getByText(/Aufgabe 1 von 2/i)).toBeInTheDocument();
   });
 
-  it('rendert CoursesHubView (#/pfade) mit allen 8 Kursen und Antike-Player', () => {
+  it('rendert CoursesHubView (#/pfade) mit allen 9 Kursen, Länder-Filter und Antike-Player', () => {
     const lessonsById = new Map(LESSONS.map((l) => [l.id, l]));
     const onOpenPath = vi.fn();
+    const onChangeCountry = vi.fn();
 
-    render(
+    const { rerender } = render(
       <CoursesHubView
         paths={TOPIC_PATHS}
         lessonsById={lessonsById}
@@ -234,6 +236,7 @@ describe('src/features/paths — Universeller Duolingo-Schach-Modus & Media-Play
         onOpenPath={onOpenPath}
         onOpenPathBossMix={vi.fn()}
         onOpenTimeline={vi.fn()}
+        onChangeCountry={onChangeCountry}
       />,
     );
 
@@ -241,7 +244,58 @@ describe('src/features/paths — Universeller Duolingo-Schach-Modus & Media-Play
       screen.getByRole('heading', { level: 1, name: /Kurse & Themen-Pfade/i }),
     ).toBeInTheDocument();
     expect(screen.getByText('Das Römische Reich')).toBeInTheDocument();
-    expect(screen.getByText('Altes Ägypten & Griechenland')).toBeInTheDocument();
+    expect(screen.getByText('Italien: Geschichte, Kirchen & Kunst')).toBeInTheDocument();
     expect(screen.getByText(/Antike im Überblick/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Italien' }));
+    expect(onChangeCountry).toHaveBeenCalledWith('italien');
+
+    rerender(
+      <CoursesHubView
+        paths={TOPIC_PATHS}
+        lessonsById={lessonsById}
+        completedLessons={{}}
+        overviewMedia={ANTIKE_OVERVIEW_MEDIA}
+        selectedCountry="italien"
+        onOpenPath={onOpenPath}
+        onOpenPathBossMix={vi.fn()}
+        onOpenTimeline={vi.fn()}
+        onChangeCountry={onChangeCountry}
+      />,
+    );
+
+    expect(screen.getByText('Italien: Geschichte, Kirchen & Kunst')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Filter-Link teilen/i })).toBeInTheDocument();
+    expect(screen.queryByText('Altes Ägypten & Griechenland')).not.toBeInTheDocument();
+  });
+
+  it('rendert Kurs-Teilen-Button im Italien-Pfad und Sprach-Häppchen mit Aussprachehilfe', () => {
+    const italy = getTopicPathById('italien-kultur')!;
+    const lessonsById = new Map(LESSONS.map((l) => [l.id, l]));
+    const artifactsById = new Map(ARTIFACTS.map((a) => [a.id, a]));
+
+    render(
+      <TopicPathView
+        path={italy}
+        lessonsById={lessonsById}
+        artifactsById={artifactsById}
+        completedLessons={{}}
+        onBack={vi.fn()}
+        onStartStation={vi.fn()}
+        onOpenCompactLesson={vi.fn()}
+        onStartBossMix={vi.fn()}
+        onOpenMuseum={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: /Kurs teilen/i })).toBeInTheDocument();
+
+    const itLesson = getLessonById('italien-sprache-kultur')!;
+    const phrases = itLesson.briefingCards[0].phrases ?? [];
+    render(<LanguagePhraseList phrases={phrases} />);
+    expect(screen.getByText('il duomo')).toBeInTheDocument();
+    expect(screen.getByText(/il du-O-mo/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /il duomo auf Italienisch anhören/i }),
+    ).toBeInTheDocument();
   });
 });

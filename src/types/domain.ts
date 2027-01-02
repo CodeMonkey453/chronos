@@ -20,6 +20,46 @@ export type ThemeId =
   | 'moderne';
 
 /**
+ * Heutige Länder-/Regionstags für kuratierte Filter (Mehrfachzuordnung erlaubt).
+ */
+export type CountryId =
+  | 'italien'
+  | 'griechenland'
+  | 'aegypten'
+  | 'frankreich'
+  | 'deutschland_oesterreich'
+  | 'grossbritannien'
+  | 'nordeuropa'
+  | 'naher_osten'
+  | 'amerika'
+  | 'global';
+
+/**
+ * Inhaltliche Schwerpunkte für kombinierbare Filter (Mehrfachzuordnung erlaubt).
+ */
+export type ContentTheme =
+  | 'geschichte'
+  | 'kunstgeschichte'
+  | 'kirchen_religion'
+  | 'sehenswuerdigkeiten'
+  | 'alltag'
+  | 'sprache';
+
+/**
+ * Kurzer Sprach-Begriff für kulturelle Reise-/Alltags-Stationen (Web Speech `it-IT`).
+ */
+export interface LanguagePhrase {
+  id: string;
+  term: string;
+  article?: string;
+  pronunciation: string;
+  meaning: string;
+  etymology: string;
+  example?: string;
+  lang: 'it-IT';
+}
+
+/**
  * Historisches Jahr als Ganzzahl ungleich 0.
  * Negative Werte bedeuten v. Chr. (z. B. -49 = 49 v. Chr.).
  */
@@ -68,6 +108,8 @@ export interface Civilization {
   region: string;
   summary: string;
   audioSrc?: string;
+  countries?: readonly CountryId[];
+  themes?: readonly ContentTheme[];
   lessonIds: readonly string[];
 }
 
@@ -78,6 +120,7 @@ export interface BriefingCard {
   yearLabel?: string;
   keyTakeaway?: string;
   audioSrc?: string;
+  phrases?: readonly LanguagePhrase[];
   uncertainty?: HistoricalUncertainty;
   sourceIds: readonly string[];
 }
@@ -256,6 +299,8 @@ export interface Lesson {
   imageSrc?: string;
   imageAlt?: string;
   imageAttribution?: ImageAttribution;
+  countries?: readonly CountryId[];
+  themes?: readonly ContentTheme[];
   briefingCards: readonly BriefingCard[];
   questions: readonly Question[];
   sources: readonly SourceReference[];
@@ -279,6 +324,8 @@ export interface Artifact {
   audioSrc?: string;
   description: string;
   historicalSignificance: string;
+  countries?: readonly CountryId[];
+  themes?: readonly ContentTheme[];
   uncertainty?: HistoricalUncertainty;
   sources: readonly SourceReference[];
 }
