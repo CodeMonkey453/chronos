@@ -658,8 +658,8 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(uncertaintyText).toContain('4.500');
   });
 
-  it('validiert alle 27 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
-    expect(ARTIFACTS).toHaveLength(27);
+  it('validiert alle 29 Artefakte inklusive lokaler Bilder, Lizenzen, Quellen und Unsicherheiten', () => {
+    expect(ARTIFACTS).toHaveLength(29);
     const coveredEpochs = new Set<EpochId>();
 
     for (const artifact of ARTIFACTS) {
@@ -726,7 +726,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     ).toBe(true);
   });
 
-  it('liefert konsistente Helper-Ergebnisse und sammelt alle 70 Bildnachweise ohne Duplikate', () => {
+  it('liefert konsistente Helper-Ergebnisse und sammelt alle 72 Bildnachweise ohne Duplikate', () => {
     expect(getEpochById('antike')?.name).toBe('Antike');
     expect(getCivilizationById('rom_republik')?.name).toBe('Römische Republik');
     expect(getCivilizationById('unbekannt')).toBeUndefined();
@@ -759,7 +759,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(getQuestionById('gibt-es-nicht')).toBeUndefined();
 
     const credits = collectImageCredits(LESSONS, ARTIFACTS);
-    expect(credits).toHaveLength(70);
+    expect(credits).toHaveLength(72);
     for (const entry of credits) {
       expect(entry.credit.trim().length).toBeGreaterThan(0);
       expect(entry.license.trim().length).toBeGreaterThan(0);
@@ -918,6 +918,21 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(mittelalter?.stations.every((s) => s.rewardArtifactIds.length > 0)).toBe(true);
     expect(mittelalter?.media?.status).toBe('available');
 
+    const fnz = getTopicPathById('fruehe-neuzeit');
+    expect(fnz).toBeDefined();
+    expect(fnz?.stations).toHaveLength(4);
+    expect(fnz?.stations.every((s) => Boolean(s.dilemma))).toBe(true);
+    expect(fnz?.stations.every((s) => Boolean(s.everydayFact))).toBe(true);
+    expect(fnz?.stations.every((s) => s.rewardArtifactIds.length > 0)).toBe(true);
+
+    const j19 = getTopicPathById('jahrhundert-19');
+    expect(j19).toBeDefined();
+    expect(j19?.stations).toHaveLength(4);
+    expect(j19?.stations.every((s) => Boolean(s.dilemma))).toBe(true);
+    expect(j19?.stations.every((s) => Boolean(s.everydayFact))).toBe(true);
+    expect(j19?.stations.every((s) => s.rewardArtifactIds.length > 0)).toBe(true);
+    expect(j19?.countries?.length ?? 0).toBeGreaterThan(0);
+
     const italy = getTopicPathById('italien-kultur');
     expect(italy).toBeDefined();
     expect(italy?.stations).toHaveLength(12);
@@ -925,7 +940,7 @@ describe('src/data — Chronos 2.0 Epochen, Völker, 23 Lektionen, 18 Artefakte 
     expect(italy?.stations.filter((s) => Boolean(s.chapterTitle))).toHaveLength(3);
     expect(italy?.stations.every((s) => Boolean(s.dilemma))).toBe(true);
     expect(italy?.stations.every((s) => Boolean(s.everydayFact))).toBe(true);
-    expect(italy?.media?.status).toBe('in_preparation');
+    expect(italy?.media?.status).toBe('available');
     expect(italy?.countries).toContain('italien');
 
     const italyLanguage = getLessonById('italien-sprache-kultur');

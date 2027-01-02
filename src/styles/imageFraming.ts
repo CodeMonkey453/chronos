@@ -144,6 +144,10 @@ const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
   'hanse-holstentor-luebeck.webp': COVER_TOP_SPEC,
   'hanse-bremer-kogge.webp': COVER_SPEC,
   'chartres-fensterrose.webp': CONTAIN_DARK_SPEC,
+
+  // Ausbau-Paket 2: 19. Jahrhundert Artefakte
+  'paulskirche-verfassung-1849.webp': CONTAIN_PARCHMENT_SPEC,
+  'kongoakte-1885.webp': CONTAIN_DARK_SPEC,
 };
 
 function extractFilename(imageSrc: string): string {

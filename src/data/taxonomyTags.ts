@@ -257,6 +257,14 @@ export const ARTIFACT_TAGS: Readonly<Record<string, ContentTagEntry>> = {
     countries: ['frankreich'],
     themes: ['geschichte', 'kunstgeschichte', 'kirchen_religion', 'sehenswuerdigkeiten'],
   },
+  'art-paulskirchenverfassung-1849': {
+    countries: ['deutschland_oesterreich'],
+    themes: ['geschichte', 'alltag'],
+  },
+  'art-kongoakte-1885': {
+    countries: ['deutschland_oesterreich', 'global'],
+    themes: ['geschichte'],
+  },
 };
 
 export const PATH_TAGS: Readonly<Record<string, ContentTagEntry>> = {
@@ -284,7 +292,7 @@ export const PATH_TAGS: Readonly<Record<string, ContentTagEntry>> = {
     countries: ['deutschland_oesterreich', 'italien', 'amerika', 'global'],
     themes: ['geschichte', 'kunstgeschichte', 'kirchen_religion'],
   },
-  jh19: {
+  'jahrhundert-19': {
     countries: ['frankreich', 'grossbritannien', 'deutschland_oesterreich', 'global'],
     themes: ['geschichte', 'alltag'],
   },

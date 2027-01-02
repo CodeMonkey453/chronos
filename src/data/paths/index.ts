@@ -93,11 +93,11 @@ export const ITALIEN_KULTUR_MEDIA_PACK: TopicMediaPack = {
   id: 'media-italien-kultur',
   title: 'Italien — Kirchen, Kunst & Städte',
   subtitle: 'Kompaktes Hörpaket (Florenz, Venedig, Barock-Rom & Risorgimento)',
-  status: 'in_preparation',
-  preparationNote:
-    'Hörfolge zu Italien in Vorbereitung (Kurz-Audio, 5–7 Min., Deutsch — ergänzt „Die Römer“ ohne Dopplung).',
-  expectedDropPaths: {
-    audio: 'public/audio/podcasts/italien-kultur.mp3',
+  status: 'available',
+  audio: {
+    src: 'audio/podcasts/italien-kultur-ueberblick.mp3',
+    durationLabel: '6:28',
+    fileSizeLabel: '3,0 MiB',
   },
   summaryBullets: [
     'Wie Brunelleschis Doppelschale in Florenz ohne Boden-Gerüst gelang',
@@ -1667,28 +1667,231 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
     coverImageSrc: 'images/gutenberg-bibel.webp',
     coverImageAlt: 'Aufgeschlagene Seite der Gutenberg-Bibel',
     summary:
-      'Wie neue Drucktechnik, Kunstwissenschaft, Kirchenspaltung und globale Seewege Europa und die Welt dauerhaft vernetzten.',
+      'Voll ausgebauter Pfad: 4 Etappen, wie Drucktechnik, Naturbeobachtung, Kirchenspaltung und globale Seewege Europa und die Welt dauerhaft vernetzten.',
     bossMixQuestionCount: 7,
     stations: [
       {
         lessonId: 'gutenberg-buchdruck',
         teaser: 'Bewegliche Metalllettern als Medienrevolution Europas.',
         rewardArtifactIds: ['art-gutenberg-bibel'],
+        everydayFact: {
+          id: 'fact-fnz-gutenberg-farbe',
+          title: 'Warum normale Tinte versagte',
+          body: 'Dünnflüssige Schreibtinte perlte an Gutenbergs Metalllettern einfach ab — erst eine dickflüssige Druckfarbe auf Leinöl- und Rußbasis haftete gleichmäßig am Typensatz.',
+          source: {
+            id: 'src-fact-fnz-gutenberg',
+            author: 'Gutenberg-Museum Mainz / Jost Amman',
+            title: 'Drucktechnik und Ständebuch (1568)',
+          },
+        },
+        dilemma: {
+          id: 'dil-fnz-gutenberg-1455',
+          stationLessonId: 'gutenberg-buchdruck',
+          title: 'Kredit und Kontrolle der Presse',
+          roleLabel: 'Du arbeitest um 1455 als Drucker in Mainz neben Johannes Gutenberg.',
+          situation:
+            'Das Geld aus dem Kredit von Johann Fust reicht kaum für Pergament, Papier und die 42-zeilige Bibel. Fust fordert Mitsprache und Rückzahlung. Wie entscheidest du?',
+          options: [
+            {
+              id: 'offenlegung',
+              label: 'Werkstattanteile an Fust abgeben, um die Bibel-Auflage sicher fertigzustellen',
+              perspective: 'Finanzielle Absicherung vor alleiniger Kontrolle',
+              historicalOutcome:
+                'Im Rechtsstreit von 1455 (Helmasperger-Notariatsinstrument) übernahm Fust große Teile von Werkstatt und Material — die Bibel gelangte dennoch auf den Markt.',
+            },
+            {
+              id: 'schneller',
+              label: 'Kleinere, schneller verkäufliche Drucke wie Ablassbriefe vorziehen',
+              perspective: 'Kurzfristige Einnahmen',
+              historicalOutcome:
+                'Tatsächlich druckten frühe Werkstätten lukrative Einblattdrucke und Schulbücher, um teure Großprojekte mitzufinanzieren.',
+            },
+            {
+              id: 'geheimnis',
+              label: 'Die genaue Technik des Handgießinstruments streng geheim halten',
+              perspective: 'Vorsprung sichern',
+              historicalOutcome:
+                'Schon wenige Jahrzehnte nach 1455 verbreiteten ehemalige Gesellen den Buchdruck in über 200 europäische Städte.',
+            },
+          ],
+          historicalContext:
+            'Gutenbergs Durchbruch war ebenso sehr eine wirtschaftliche wie eine technische Leistung — mit hohem Kapitalbedarf und riskanter Vorfinanzierung.',
+          sources: [
+            {
+              id: 'src-dil-fnz-gut',
+              author: 'Ulrich Helmasperger / Enea Silvio Piccolomini',
+              title: 'Helmasperger-Notariatsinstrument & Brief an Kardinal Carvajal (1455)',
+            },
+          ],
+        },
       },
       {
         lessonId: 'leonardo-renaissance',
         teaser: 'Beobachtung, Notizbücher und die Werkstattkultur der Renaissance.',
         rewardArtifactIds: ['art-vitruvianischer-mensch'],
+        everydayFact: {
+          id: 'fact-fnz-leo-linkshaender',
+          title: 'Notizbücher in Spiegelschrift',
+          body: 'Der Linkshänder Leonardo schrieb viele seiner über 7.000 erhaltenen Seiten von rechts nach links in Spiegelschrift — vermutlich vor allem, um frische Tinte nicht zu verwischen.',
+          source: {
+            id: 'src-fact-fnz-leo',
+            author: 'Leonardo da Vinci / Gallerie dell’Accademia',
+            title: 'Uomo vitruviano und Skizzenbücher',
+          },
+          uncertainty: {
+            summary: 'Ob Spiegelschrift daneben auch Geheimhaltung diente, ist nicht eindeutig belegt.',
+          },
+        },
+        dilemma: {
+          id: 'dil-fnz-leo-1500',
+          stationLessonId: 'leonardo-renaissance',
+          title: 'Idee auf Papier oder fertiger Auftrag?',
+          roleLabel: 'Du bist um 1500 ein junger Zeichner in Leonardos Werkstatt.',
+          situation:
+            'Ein Stadtrat verlangt endlich den vereinbarten Entwurf, doch dein Meister untersucht lieber noch Wasserwirbel und Muskelzüge. Was rätst du ihm?',
+          options: [
+            {
+              id: 'abgabe',
+              label: 'Einen abgeschlossenen Zwischenstand abliefern, damit die Werkstatt bezahlt bleibt',
+              perspective: 'Verlässlichkeit gegenüber dem Auftraggeber',
+              historicalOutcome:
+                'Leonardos Perfektionismus führte wiederholt zu abgebrochenen Aufträgen — dennoch schätzten Fürsten seine Vielseitigkeit.',
+            },
+            {
+              id: 'forschung',
+              label: 'Die genauen Naturstudien weiterführen, auch wenn das Projekt sich verzögert',
+              perspective: 'Erkenntnisgewinn vor Zeitplan',
+              historicalOutcome:
+                'Viele seiner wegweisenden Skizzen — etwa zur Anatomie oder Strömungslehre — wurden erst Jahrhunderte später veröffentlicht.',
+            },
+            {
+              id: 'team',
+              label: 'Teilaufgaben an erfahrene Werkstattgehilfen übergeben',
+              perspective: 'Arbeitsteilung im Atelier',
+              historicalOutcome:
+                'Große Renaissance-Werkstätten verbanden tatsächlich Meisterentwürfe mit der Arbeit qualifizierter Gehilfen.',
+            },
+          ],
+          historicalContext:
+            'Die Verbindung von Handwerk, Beobachtung und Zeichnung machte Leonardo zum Sinnbild der Renaissance — jenseits des Mythos vom unfehlbaren „Alleskönner“.',
+          sources: [
+            {
+              id: 'src-dil-fnz-leo',
+              author: 'Leonardo da Vinci / Giorgio Vasari',
+              title: 'Pariser Manuskript B & Vite (1550/1568)',
+            },
+          ],
+        },
       },
       {
         lessonId: 'reformation-1517',
         teaser: 'Ablassstreit, Flugschriftenboom und der Weg bis 1555.',
         rewardArtifactIds: ['art-luther-thesen-1517'],
+        everydayFact: {
+          id: 'fact-fnz-ref-flugschrift',
+          title: 'Das erste Massenmedium Europas',
+          body: 'Während Luthers lateinische Thesen 1517 zunächst für Gelehrte gedacht waren, sorgten übersetzte Flugschriften auf Deutsch binnen Wochen für eine reichsweite Debatte.',
+          source: {
+            id: 'src-fact-fnz-ref',
+            author: 'DHM / LeMO & bpb',
+            title: 'Die Reformation und der Buchdruck',
+          },
+        },
+        dilemma: {
+          id: 'dil-fnz-ref-1521',
+          stationLessonId: 'reformation-1517',
+          title: 'Widerrufen oder bleiben?',
+          roleLabel: 'Du beobachtest im April 1521 als Gesandter einer Reichsstadt den Reichstag zu Worms.',
+          situation:
+            'Kaiser Karl V. fordert Martin Luther auf, seine Schriften zu widerrufen. Ein offener Bruch spaltet Kirche und Reich — ein Schweigen lässt Streitfragen ungelöst. Wie beurteilst du die Lage?',
+          options: [
+            {
+              id: 'gewissen',
+              label: 'Luthers Berufung auf Schrift und Gewissen als mutiges Prinzip verteidigen',
+              perspective: 'Vorrang persönlicher Überzeugung',
+              historicalOutcome:
+                'Luther verweigerte den Widerruf — doch die Überlieferung „Hier stehe ich, ich kann nicht anders“ ist quellenkritisch unsicher.',
+            },
+            {
+              id: 'vermittlung',
+              label: 'Ein allgemeines Konzil fordern, um den offenen Kirchenbruch zu verhindern',
+              perspective: 'Einheit durch Verhandlung',
+              historicalOutcome:
+                'Viele Humanisten und Fürsten hofften jahrelang auf ein Konzil — die Trennung verfestigte sich dennoch bis 1555.',
+            },
+            {
+              id: 'ordnung',
+              label: 'Die Reichsordnung über den Streit stellen und die Reichsacht mittragen',
+              perspective: 'Politische Stabilität wahren',
+              historicalOutcome:
+                'Mit dem Wormser Edikt wurde Luther geächtet, doch der Schutz durch Kurfürst Friedrich den Weisen ließ die Reformation weiterwachsen.',
+            },
+          ],
+          historicalContext:
+            'In Worms prallten kaiserliche Ordnung, päpstliche Autorität und gedruckte Öffentlichkeit frontal aufeinander — erst 1555 brachte der Augsburger Religionsfrieden einen brüchigen Ausgleich.',
+          sources: [
+            {
+              id: 'src-dil-fnz-ref',
+              author: 'Martin Luther / DHM LeMO / bpb',
+              title: 'Brief 31.10.1517 (WA Br 1) & Reichstag zu Worms 1521',
+            },
+          ],
+        },
       },
       {
         lessonId: 'kolumbus-amerikas-1492',
         teaser: 'Irrtümer über die Erdkugel, Waldseemüller-Karte und Columbian Exchange.',
         rewardArtifactIds: ['art-waldseemueller-1507'],
+        everydayFact: {
+          id: 'fact-fnz-kol-teller',
+          title: 'Tomate und Kartoffel waren neu',
+          body: 'Vor 1492 kannte Europa weder Kartoffeln noch Tomaten, Mais oder Kakao — erst der „Columbian Exchange“ brachte diese Pflanzen in die Alte Welt, zugleich aber auch tödliche Seuchen nach Amerika.',
+          source: {
+            id: 'src-fact-fnz-kol',
+            author: 'Alfred W. Crosby',
+            title: 'The Columbian Exchange (1972)',
+          },
+        },
+        dilemma: {
+          id: 'dil-fnz-kol-1511',
+          stationLessonId: 'kolumbus-amerikas-1492',
+          title: 'Hinschauen oder profitieren?',
+          roleLabel: 'Du bist um 1511 ein spanischer Schreiber auf der Karibikinsel Hispaniola.',
+          situation:
+            'Du erlebst, wie das Encomienda-System indigene Taíno zur Zwangsarbeit presst und Krankheiten ganze Dörfer auslöschen. Ein Priester fordert, alles nach Spanien zu melden. Was tust du?',
+          options: [
+            {
+              id: 'bericht',
+              label: 'Die Gewalt offen dokumentieren und Beschwerde an die Krone senden',
+              perspective: 'Zeugnis gegen Unrecht',
+              historicalOutcome:
+                'Chronisten wie Bartolomé de las Casas klagten die Misshandlungen an — die Krone erließ Schutzgesetze, die in Übersee aber oft unterlaufen wurden.',
+            },
+            {
+              id: 'schweigen',
+              label: 'Das System hinnehmen, um deine eigene Stellung in der Kolonie nicht zu verlieren',
+              perspective: 'Anpassung an koloniale Macht',
+              historicalOutcome:
+                'Ein Großteil der Siedler und Beamten profitierte direkt von Goldabbau und Landvergabe — die indigene Bevölkerung brach dramatisch ein.',
+            },
+            {
+              id: 'reform',
+              label: 'Begrenzte Arbeitsregeln vorschlagen, ohne die Kolonie grundsätzlich infrage zu stellen',
+              perspective: 'Milderung statt Bruch',
+              historicalOutcome:
+                'Die „Leyes Nuevas“ (1542) versuchten Reformen, stießen jedoch auf heftigen Widerstand der Encomenderos vor Ort.',
+            },
+          ],
+          historicalContext:
+            'Das Jahr 1492 bedeutete nicht einfach eine „Entdeckung“, sondern das Zusammentreffen längst bewohnter Welten — mit globalem Pflanzenaustausch ebenso wie extremer Gewalt.',
+          sources: [
+            {
+              id: 'src-dil-fnz-kol',
+              author: 'Bartolomé de las Casas / bpb',
+              title: 'Brevísima relación (1552) & 1492 Einordnung',
+            },
+          ],
+        },
       },
     ],
   },
@@ -1702,28 +1905,228 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
     coverImageSrc: 'images/paulskirche-1848.webp',
     coverImageAlt: 'Historische Ansicht der Frankfurter Paulskirche 1848',
     summary:
-      'Industrialisierung, Menschenrechte, gescheiterte Revolution 1848 und die europäische Aufteilung Afrikas prägen die moderne Welt.',
+      'Voll ausgebauter Pfad: 4 Etappen über Menschenrechte 1789, Industrialisierung, das Ringen um 1848/49 und die Berliner Afrika-Konferenz 1884/85.',
     bossMixQuestionCount: 7,
     stations: [
       {
         lessonId: 'aufklaerung-franzoesische-revolution',
         teaser: 'Menschenrechte 1789, Widersprüche und Radikalisierung.',
         rewardArtifactIds: ['art-menschenrechte-1789'],
+        everydayFact: {
+          id: 'fact-j19-frrev-kalender',
+          title: 'Zehn-Tage-Woche in Frankreich',
+          body: 'Ab 1793 führte die Republik einen eigenen Revolutionskalender mit Monaten wie „Thermidor“ und Zehn-Tage-Wochen ein — bei vielen Handwerkern war er unbeliebt, weil seltener arbeitsfrei war.',
+          source: {
+            id: 'src-fact-j19-frrev',
+            author: 'bpb / DHM LeMO',
+            title: 'Die Französische Revolution 1789–1799',
+          },
+        },
+        dilemma: {
+          id: 'dil-j19-frrev-1791',
+          stationLessonId: 'aufklaerung-franzoesische-revolution',
+          title: 'Rechte für alle — wirklich?',
+          roleLabel: 'Du bist im September 1791 Zuhörer auf der Tribüne in Paris.',
+          situation:
+            'Die Erklärung von 1789 verkündet, alle Menschen seien frei und gleich an Rechten. Olympe de Gouges legt eine Gegenschrift für Frauenrechte vor. Wie stellst du dich dazu?',
+          options: [
+            {
+              id: 'frauenrechte',
+              label: 'De Gouges unterstützen und das Wahlrecht auch für Frauen einfordern',
+              perspective: 'Konsequente Auslegung der Gleichheit',
+              historicalOutcome:
+                'Die Revolution schloss Frauen dennoch von politischen Bürgerrechten aus; Olympe de Gouges wurde 1793 hingerichtet.',
+            },
+            {
+              id: 'schrittweise',
+              label: 'Erst die junge Verfassung absichern und spätere Reformen abwarten',
+              perspective: 'Stabilität vor Erweiterung',
+              historicalOutcome:
+                'Viele gemäßigte Abgeordnete fürchteten Unruhen — in den folgenden Kriegs- und Krisenjahren radikalisierte sich die Revolution dennoch.',
+            },
+            {
+              id: 'rolle',
+              label: 'Sich auf rechtliche Gleichheit der Männer beschränken',
+              perspective: 'Zeitgenössische Mehrheitsmeinung',
+              historicalOutcome:
+                'Genau diese Begrenzung zeigt den tiefen Widerspruch zwischen dem Anspruch von 1789 und der gesellschaftlichen Praxis.',
+            },
+          ],
+          historicalContext:
+            'Die Französische Revolution formulierte moderne Grundrechte, blieb aber bei Frauen und versklavten Menschen in den Kolonien zunächst widersprüchlich.',
+          sources: [
+            {
+              id: 'src-dil-j19-frrev',
+              author: 'Olympe de Gouges / Französische Nationalversammlung',
+              title: 'Déclaration des droits de la femme (1791) & Déclaration (1789)',
+            },
+          ],
+        },
       },
       {
         lessonId: 'industrielle-revolution',
         teaser: 'Kohle, Dampf, Schiene und die neue soziale Frage.',
         rewardArtifactIds: ['art-stephenson-rocket'],
+        everydayFact: {
+          id: 'fact-j19-ind-zeit',
+          title: 'Die Eisenbahn erschuf eine einheitliche Uhrzeit',
+          body: 'Vor dem Eisenbahnnetz hatte fast jede Stadt ihre eigene Ortszeit nach der Sonne — erst feste Fahrpläne erzwangen landesweit abgestimmte „Eisenbahnzeiten“.',
+          source: {
+            id: 'src-fact-j19-ind',
+            author: 'Robert C. Allen / Science Museum Group',
+            title: 'Industrialisierung, Eisenbahn und Zeitmessung',
+          },
+        },
+        dilemma: {
+          id: 'dil-j19-ind-1833',
+          stationLessonId: 'industrielle-revolution',
+          title: 'Löhne gegen Kinderschutz',
+          roleLabel: 'Du bist 1833 Abgeordneter im britischen Parlament.',
+          situation:
+            'Berichte dokumentieren 12-Stunden-Schichten von Kindern in Textilfabriken. Fabrikanten warnen vor Wettbewerbsverlust; arme Familien sind auf jedes Einkommen angewiesen. Wie stimmst du?',
+          options: [
+            {
+              id: 'inspektoren',
+              label: 'Den Factory Act mit klaren Altersgrenzen und bezahlten Inspektoren unterstützen',
+              perspective: 'Durchsetzbarer Staatsschutz',
+              historicalOutcome:
+                'Der Factory Act 1833 schuf erstmals bezahlte Fabrikinspektoren — ein vorsichtiger, aber wichtiger Schritt zu moderner Arbeitspolitik.',
+            },
+            {
+              id: 'ausnahmen',
+              label: 'Nur freiwillige Empfehlungen an die Unternehmer aussprechen',
+              perspective: 'Eingriff in die Wirtschaft vermeiden',
+              historicalOutcome:
+                'Frühere Gesetze ohne Kontrollen (z. B. 1819) waren in der Praxis weitgehend wirkungslos geblieben.',
+            },
+            {
+              id: 'bildung',
+              label: 'Mindestarbeitsalter strenger koppeln und verpflichtende Schulstunden ergänzen',
+              perspective: 'Schutz durch Bildung',
+              historicalOutcome:
+                'Tatsächlich schrieb das Gesetz von 1833 auch zwei Stunden Schulunterricht täglich vor — anfangs jedoch schwer zu überwachen.',
+            },
+          ],
+          historicalContext:
+            'Dampfkraft und Eisenbahn steigerten Produktivität und Mobilität massiv, schufen aber zugleich harte Arbeitsbedingungen und die moderne „Soziale Frage“.',
+          sources: [
+            {
+              id: 'src-dil-j19-ind',
+              author: 'Britisches Parlament / Friedrich Engels',
+              title: 'Factory Act 1833 & Lage der arbeitenden Klasse (1845)',
+            },
+          ],
+        },
       },
       {
         lessonId: 'wiener-kongress-1848',
         teaser: 'Restauration nach 1815 und der Aufbruch zur Paulskirchenverfassung.',
-        rewardArtifactIds: [],
+        rewardArtifactIds: ['art-paulskirchenverfassung-1849'],
+        everydayFact: {
+          id: 'fact-j19-1848-grundrechte',
+          title: 'Die Grundrechte kamen ins Grundgesetz zurück',
+          body: 'Obwohl die Paulskirchenverfassung 1849 scheiterte, übernahmen sowohl die Weimarer Reichsverfassung (1919) als auch das Grundgesetz (1949) zentrale Ideen ihres Grundrechtskatalogs.',
+          source: {
+            id: 'src-fact-j19-1848',
+            author: 'Frankfurter Nationalversammlung',
+            title: 'Paulskirchenverfassung, Abschnitt VI (28. März 1849)',
+          },
+        },
+        dilemma: {
+          id: 'dil-j19-1849-krone',
+          stationLessonId: 'wiener-kongress-1848',
+          title: 'Einheit mit welchem Preis?',
+          roleLabel: 'Du sitzt im März 1849 als Abgeordneter in der Frankfurter Paulskirche.',
+          situation:
+            'Ein einheitliches Reich mit Österreich scheint unmöglich, weil die Habsburger ihren Vielvölkerstaat nicht teilen wollen. Ihr müsst entscheiden, wem ihr die Kaiserkrone anbietet.',
+          options: [
+            {
+              id: 'kleindeutsch',
+              label: 'Für die „kleindeutsche“ Lösung mit Preußens König als Verfassungs-Oberhaupt stimmen',
+              perspective: 'Pragmatische Einigungschance',
+              historicalOutcome:
+                'Die knappe Mehrheit wählte diesen Weg — doch Preußens König Friedrich Wilhelm IV. lehnte die Krone im April 1849 ab.',
+            },
+            {
+              id: 'grossdeutsch',
+              label: 'Auf einer „großdeutschen“ Lösung unter Einschluss Österreichs beharren',
+              perspective: 'Historische Tradition des Alten Reiches',
+              historicalOutcome:
+                'Wien war nicht bereit, seine nicht-deutschen Länder zu trennen — die Frage blockierte die Debatte monatelang.',
+            },
+            {
+              id: 'republik',
+              label: 'Ganz auf einen erblichen Kaiser verzichten und eine Republik fordern',
+              perspective: 'Demokratische Konsequenz',
+              historicalOutcome:
+                'Eine Mehrheit in der Paulskirche hielt die Monarchie für stabiler und fürchtete eine erneute Eskalation wie in Frankreich 1793.',
+            },
+          ],
+          historicalContext:
+            'Die Revolution 1848/49 scheiterte an fürstlicher Machtpolitik und inneren Zielkonflikten — ihre Grundrechtsidee blieb jedoch der wichtigste Vorläufer der deutschen Demokratie.',
+          sources: [
+            {
+              id: 'src-dil-j19-1848',
+              author: 'Frankfurter Nationalversammlung / Wiener Kongressakte',
+              title: 'Verfassung des Deutschen Reiches (28. März 1849)',
+            },
+          ],
+        },
       },
       {
         lessonId: 'kolonialismus-berliner-konferenz',
         teaser: 'Die Berliner Konferenz 1884/85 und koloniale Grenzziehung ohne Afrika.',
-        rewardArtifactIds: [],
+        rewardArtifactIds: ['art-kongoakte-1885'],
+        everydayFact: {
+          id: 'fact-j19-kol-teilnehmer',
+          title: '14 Staaten — 0 afrikanische Stimmen',
+          body: 'Neben europäischen Mächten saßen in Berlin auch die USA und das Osmanische Reich am Verhandlungstisch; Reiche und Gesellschaften Afrikas waren dagegen gar nicht eingeladen.',
+          source: {
+            id: 'src-fact-j19-kol',
+            author: 'DHM / LeMO',
+            title: 'Die Berliner Konferenz 1884/85',
+          },
+        },
+        dilemma: {
+          id: 'dil-j19-kol-1885',
+          stationLessonId: 'kolonialismus-berliner-konferenz',
+          title: 'Vertrag am grünen Tisch',
+          roleLabel: 'Du bist ein kritischer Beobachter in Berlin, Februar 1885.',
+          situation:
+            'Die Diplomaten feiern die Kongoakte als Friedenswerk, weil sie Handelsfreiheit zusagt und Kriege zwischen Europäern vermeidet — doch kein afrikanischer Vertreter durfte mitsprechen. Wie ordnest du das ein?',
+          options: [
+            {
+              id: 'kritik',
+              label: 'Offen benennen, dass die „Friedensregel“ nur europäische Rivalität ordnet — nicht das Wohl Afrikas',
+              perspective: 'Quellenkritische Perspektive',
+              historicalOutcome:
+                'Genau so urteilt die moderne Forschung: Artikel 34/35 („effektive Okkupation“) heizten den kolonialen Wettlauf bis 1914 sogar an.',
+            },
+            {
+              id: 'handel',
+              label: 'Das Abkommen als reines Handels- und Schifffahrtsregelwerk werten',
+              perspective: 'Enge diplomatische Lesart',
+              historicalOutcome:
+                'Formell stand tatsächlich der Handel im Vordergrund — doch in der Praxis rechtfertigte die Akte koloniale Gewalt, etwa im Kongo-Freistaat.',
+            },
+            {
+              id: 'folgen',
+              label: 'Die späteren Grenzverträge bis 1914 gesondert als Hauptursache untersuchen',
+              perspective: 'Differenzierte Ursachenanalyse',
+              historicalOutcome:
+                'Nicht alle Grenzen wurden 1885 fertig gezeichnet — aber Berlin schuf das diplomatische Signal für die Aufteilung fast des gesamten Kontinents.',
+            },
+          ],
+          historicalContext:
+            'Zwischen 1885 und 1914 brachten europäische Mächte fast ganz Afrika unter koloniale Herrschaft — die Folgen der gezogenen Grenzen prägen viele Regionen bis heute.',
+          sources: [
+            {
+              id: 'src-dil-j19-kol',
+              author: 'General-Akte der Berliner Konferenz / bpb',
+              title: 'Kongoakte (26. Februar 1885) & Mythenkritik „Reißbrett“',
+            },
+          ],
+        },
       },
     ],
   },

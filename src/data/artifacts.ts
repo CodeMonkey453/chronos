@@ -1339,4 +1339,102 @@ export const ARTIFACTS: readonly Artifact[] = [
       },
     ],
   },
+  {
+    id: 'art-paulskirchenverfassung-1849',
+    title: 'Karikatur zur Frankfurter „Reichsschneiderei“ (1848/49)',
+    subtitle: 'Zeitgenössischer Druck zum Ringen um Einheit und Paulskirchenverfassung',
+    epochId: 'jh19',
+    civilizationId: 'europa_1815_1848',
+    lessonId: 'wiener-kongress-1848',
+    dateLabel: '1848/1849',
+    year: 1849,
+    material: 'Lithografie auf Papier',
+    catalogRef: 'Landesarchiv Baden-Württemberg, Generallandesarchiv Karlsruhe, J-S Karikaturen Nr. 92',
+    origin: 'Frankfurt am Main (Verlag C. A. Wild)',
+    imageSrc: 'images/paulskirche-verfassung-1849.webp',
+    imageAlt:
+      'Zeitgenössische Lithografie von 1848/49 mit vier Männern, die wie Schneider eine Landkarte des Deutschen Bundes mit Preußen, Österreich und Kleinstaaten zusammennähen',
+    imageAttribution: {
+      credit: 'Verlag: C. A. Wild, Frankfurt a. M. / Wikimedia Commons',
+      license: 'CC BY 4.0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Deutschlands_Einheit_in_Arbeit_der_Reichsschneiderei_zu_Frankfurt_a-m._-_LABW_-_Generallandesarchiv_Karlsruhe_J-S_Karikaturen_Nr._92.jpg',
+    },
+    description:
+      'Die zeitgenössische Spottgrafik zeigt, wie mühsam Abgeordnete und Fürstenstaaten die deutsche Karte in Frankfurt „zusammennähten“ — zwischen großdeutscher und kleindeutscher Lösung.',
+    historicalSignificance:
+      'Die Paulskirchenverfassung vom 28. März 1849 trat politisch nicht in Kraft, prägte aber mit ihrem Grundrechtskatalog spätere deutsche Verfassungen nachhaltig.',
+    countries: ['deutschland_oesterreich'],
+    themes: ['geschichte', 'alltag'],
+    uncertainty: {
+      summary: 'Zeichner und exakter Ausgabemonat des Drucks sind nicht eindeutig überliefert.',
+      details:
+        'Als Verlag nennt das Blatt C. A. Wild in Frankfurt am Main; die satirische Zuspitzung spiegelt vor allem skeptische Publizistik während der Verfassungsberatungen wider.',
+      sourceIds: ['src-art-1849-gla'],
+    },
+    sources: [
+      {
+        id: 'src-art-1849-gla',
+        author: 'Landesarchiv Baden-Württemberg (Generallandesarchiv Karlsruhe)',
+        title: 'Bestand J-S Karikaturen Nr. 92: Deutschlands Einheit in Arbeit der Reichsschneiderei',
+        yearOrPeriod: '1848/1849',
+      },
+      {
+        id: 'src-art-1849-verf',
+        author: 'Frankfurter Nationalversammlung',
+        title: 'Verfassung des Deutschen Reiches (Paulskirchenverfassung)',
+        passage: '28. März 1849, Abschnitt VI (Grundrechte)',
+        yearOrPeriod: '1849',
+      },
+    ],
+  },
+  {
+    id: 'art-kongoakte-1885',
+    title: 'General-Akte der Berliner Konferenz (Kongoakte)',
+    subtitle: 'Original-Unterschriften und rote Wachssiegel vom 26. Februar 1885',
+    epochId: 'jh19',
+    civilizationId: 'imperialismus_kolonialzeit',
+    lessonId: 'kolonialismus-berliner-konferenz',
+    dateLabel: '26. Februar 1885',
+    year: 1885,
+    material: 'Handschrift / Druck auf Papier mit roten Wachssiegeln und Seidenschnur',
+    catalogRef: 'Belgische Ausfertigung der Generalakte (1885)',
+    origin: 'Berlin (Wilhelmstraße)',
+    imageSrc: 'images/kongoakte-1885.webp',
+    imageAlt:
+      'Aufgeschlagene Schlussseite der General-Akte der Berliner Konferenz vom 26. Februar 1885 mit zwei Reihen roter Wachssiegel und handschriftlichen Unterschriften der europäischen Bevollmächtigten',
+    imageAttribution: {
+      credit: 'Karmakolle / Wikimedia Commons',
+      license: 'CC BY-SA 4.0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Seals_and_signatures_on_the_Belgian_copy_of_the_General_Act_of_the_Berlin_Conference,_1885.jpg',
+    },
+    description:
+      'Die aufgeschlagene Schlussseite der Kongoakte trägt Siegel und Unterschriften der Bevollmächtigten von 14 Staaten — ohne einen einzigen Vertreter eines afrikanischen Gemeinwesens.',
+    historicalSignificance:
+      'Das Abkommen legte Handels- und Küstenbesitznahmeregeln („effektive Okkupation“) fest und beschleunigte den europäischen Wettlauf um Kolonien in Afrika bis 1914.',
+    countries: ['deutschland_oesterreich', 'global'],
+    themes: ['geschichte'],
+    uncertainty: {
+      summary: 'Die genaue Wirkung einzelner Artikel wird von der Forschung differenziert bewertet.',
+      details:
+        'Die Akte zog nicht sämtliche afrikanischen Binnengrenzen direkt „am Reißbrett“; viele Grenzen entstanden erst in bilateralen Verträgen der folgenden Jahre — dennoch schuf Berlin den diplomatischen Rahmen.',
+      sourceIds: ['src-art-kongo-bpb'],
+    },
+    sources: [
+      {
+        id: 'src-art-kongo-akte',
+        author: '14 Teilnehmerstaaten der Berliner Konferenz',
+        title: 'General-Akte der Berliner Konferenz (26. Februar 1885)',
+        passage: 'Kap. I und Kap. VI (Art. 34–35)',
+        yearOrPeriod: '1885',
+      },
+      {
+        id: 'src-art-kongo-bpb',
+        author: 'Bundeszentrale für politische Bildung (bpb) / DHM LeMO',
+        title: 'Berliner Afrika-Konferenz 1884/85',
+        yearOrPeriod: 'aktuelle Fachdarstellung',
+      },
+    ],
+  },
 ];
