@@ -1243,4 +1243,100 @@ export const ARTIFACTS: readonly Artifact[] = [
       },
     ],
   },
+  {
+    id: 'art-bremer-kogge',
+    title: 'Bremer Kogge von 1380',
+    subtitle: 'Besterhaltenes mittelalterliches Handelsschiff Nordeuropas',
+    epochId: 'mittelalter',
+    civilizationId: 'hanse_kaufleute',
+    lessonId: 'mittelalter-hanse',
+    dateLabel: 'um 1380 n. Chr.',
+    year: 1380,
+    material: 'Eichenholz (Klinker- und Kraweelbauweise gemischt), Eisennägel',
+    catalogRef: 'Deutsches Schifffahrtsmuseum Bremerhaven',
+    origin: 'Gefunden 1962 in der Weser bei Bremen',
+    imageSrc: 'images/hanse-bremer-kogge.webp',
+    imageAlt:
+      'Das geborgene Eichenholz-Wrack der Bremer Kogge von 1380 auf einem Stützgestell im Deutschen Schifffahrtsmuseum Bremerhaven',
+    imageAttribution: {
+      credit: 'Uwe H. Friese / Wikimedia Commons',
+      license: 'CC BY-SA 3.0',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hansekogge_Bremerhaven_uf.jpg',
+    },
+    description:
+      'Das rund 23 Meter lange Handelsschiff wurde 1962 bei Hafenarbeiten entdeckt und jahrzehntelang in Polyethylenglykol (PEG) konserviert. Es belegt eindrucksvoll den Schiffbau der Hansezeit.',
+    historicalSignificance:
+      'Dank ihres großen Laderaums, Heckruders und Rahsegels konnten Kaufleute Massengüter wie Salz, Bier, Getreide und Holz kostengünstig über Nord- und Ostsee befördern.',
+    countries: ['deutschland_oesterreich', 'nordeuropa'],
+    themes: ['geschichte', 'alltag', 'sehenswuerdigkeiten'],
+    uncertainty: {
+      summary: 'Die genaue Ursache, weshalb die unfertige Kogge sank, bleibt ungesichert.',
+      details:
+        'Dendrochronologische Analysen datieren die verwendeten Eichen auf ca. 1378–1380; wahrscheinlich riss ein Hochwasser das noch im Bau befindliche Schiff fort.',
+      sourceIds: ['src-art-kogge-dsm'],
+    },
+    sources: [
+      {
+        id: 'src-art-kogge-dsm',
+        author: 'Deutsches Schifffahrtsmuseum Bremerhaven',
+        title: 'Die Bremer Kogge von 1380 — Fund und Konservierung',
+        yearOrPeriod: 'aktuelle Museumsdokumentation',
+      },
+      {
+        id: 'src-art-kogge-dollinger',
+        author: 'Philippe Dollinger',
+        title: 'Die Hanse',
+        yearOrPeriod: 'dt. Ausgabe (zuletzt 2012)',
+      },
+    ],
+  },
+  {
+    id: 'art-chartres-fensterrose',
+    title: 'Nordrose von Chartres',
+    subtitle: 'Monumentales gotisches Glasfenster („Rose de France“)',
+    epochId: 'mittelalter',
+    civilizationId: 'hochmittelalter_europa',
+    lessonId: 'hochmittelalter-kathedralen',
+    dateLabel: 'ca. 1230–1235 n. Chr.',
+    year: 1230,
+    material: 'Durchgefärbtes Bleiglas, Steinmaßwerk',
+    catalogRef: 'Cathédrale Notre-Dame de Chartres, Nordquerhaus',
+    origin: 'Chartres, Frankreich',
+    imageSrc: 'images/chartres-fensterrose.webp',
+    imageAlt:
+      'Leuchtende blaue, rote und goldene Bleiglas-Nordrose der Kathedrale von Chartres über fünf hohen Lanzettfenstern mit biblischen Figuren',
+    imageAttribution: {
+      credit: 'Andreas F. Borchert / Wikimedia Commons',
+      license: 'CC BY-SA 4.0',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Chartres_Cathedral_North_Transept_North_Rose_Window_2007_08_31.jpg',
+    },
+    description:
+      'Über fünf hohen Lanzettfenstern öffnet sich die rund 10,5 Meter breite Nordrose mit Lilien und Burgen als Anspielung auf die französische Königsfamilie. Die fast original erhaltenen Farben tauchen das Querhaus in kühles blau-rotes Licht.',
+    historicalSignificance:
+      'Die Fensterrose verdeutlicht das hochmittelalterliche Ideal einer „Lichtarchitektur“, das erst durch Spitzbogen, Rippengewölbe und außenliegendes Strebewerk statisch möglich wurde.',
+    countries: ['frankreich'],
+    themes: ['geschichte', 'kunstgeschichte', 'kirchen_religion', 'sehenswuerdigkeiten'],
+    uncertainty: {
+      summary: 'Die einzelnen Glasermeister sind namentlich nicht überliefert.',
+      details:
+        'Zwar verweisen Lilien- und Kastilien-Wappen auf eine Stiftung im Umfeld von Königin Blanka von Kastilien, genaue Bauabrechnungen sind jedoch nur fragmentarisch erhalten.',
+      sourceIds: ['src-art-chartres-unesco'],
+    },
+    sources: [
+      {
+        id: 'src-art-chartres-unesco',
+        author: 'UNESCO World Heritage Centre',
+        title: 'Chartres Cathedral (World Heritage List, Ref. 81)',
+        yearOrPeriod: '1979',
+      },
+      {
+        id: 'src-art-chartres-villard',
+        author: 'Villard de Honnecourt',
+        title: 'Bauhüttenbuch (MS Fr 19093)',
+        passage: 'Skizzen zu gotischen Fensterrosen und Maßwerk',
+        yearOrPeriod: 'ca. 1220–1240 n. Chr.',
+      },
+    ],
+  },
 ];

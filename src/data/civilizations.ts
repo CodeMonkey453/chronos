@@ -360,4 +360,18 @@ export const CIVILIZATIONS: readonly Civilization[] = [
     themes: ['sprache', 'sehenswuerdigkeiten', 'kunstgeschichte', 'alltag'],
     lessonIds: ['italien-sprache-kultur'],
   },
+  {
+    id: 'hanse_kaufleute',
+    epochId: 'mittelalter',
+    themeId: 'mittelalter',
+    name: 'Die Hanse',
+    subtitle: 'Kaufleute, Koggen und Fernhandel im Nord- und Ostseeraum',
+    periodLabel: 'ca. 1159–1669',
+    region: 'Nord- und Ostseeraum (Lübeck, Bergen, London, Brügge, Nowgorod)',
+    summary:
+      'Aus Kaufmannszusammenschlüssen erwuchs ein Städte- und Handelsnetzwerk ohne eigenen Staat — getragen von Kontoren, Massengütern und der bauchigen Kogge.',
+    countries: ['deutschland_oesterreich', 'nordeuropa', 'grossbritannien'],
+    themes: ['geschichte', 'alltag', 'sehenswuerdigkeiten'],
+    lessonIds: ['mittelalter-hanse'],
+  },
 ];

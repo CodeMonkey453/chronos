@@ -77,6 +77,8 @@ export interface PathEverydayFact {
 export interface PathStation {
   lessonId: string;
   stationTitle?: string;
+  /** Optionale ruhige Kapitel-Zwischenüberschrift über dieser Station. */
+  chapterTitle?: string;
   teaser: string;
   dilemma?: PathDilemmaScene;
   everydayFact?: PathEverydayFact;

@@ -95,7 +95,7 @@ export const ITALIEN_KULTUR_MEDIA_PACK: TopicMediaPack = {
   subtitle: 'Kompaktes Hörpaket (Florenz, Venedig, Barock-Rom & Risorgimento)',
   status: 'in_preparation',
   preparationNote:
-    'Quelle docs/podcast-sources/italien-kultur-paket.md ist vorbereitet. Wird nach dem Mittelalter-Paket als Kurz-Audio (5–7 Min., Deutsch) in NotebookLM erstellt.',
+    'Hörfolge zu Italien in Vorbereitung (Kurz-Audio, 5–7 Min., Deutsch — ergänzt „Die Römer“ ohne Dopplung).',
   expectedDropPaths: {
     audio: 'public/audio/podcasts/italien-kultur.mp3',
   },
@@ -120,6 +120,40 @@ export const ITALIEN_KULTUR_MEDIA_PACK: TopicMediaPack = {
     },
   ],
   quizPathId: 'italien-kultur',
+  aiDisclosure: AI_DISCLOSURE,
+};
+
+export const MITTELALTER_MEDIA_PACK: TopicMediaPack = {
+  id: 'media-mittelalter',
+  title: 'Mittelalter — Hörfolge im Überblick',
+  subtitle: 'Karl der Große, Wikinger, Kathedralen und der „Schwarze Tod“',
+  status: 'available',
+  audio: {
+    src: 'audio/podcasts/mittelalter-ueberblick.mp3',
+    durationLabel: '6:49',
+    fileSizeLabel: '3,1 MiB',
+  },
+  summaryBullets: [
+    'Karl der Große: Reformen & Kaiserkrönung 800 — unsicheres Geburtsjahr 747/748.',
+    'Wikinger: Klinkerschiffe & Handel bis Neufundland — Hörnerhelme sind ein Mythos.',
+    'Gotische Kathedralen: Spitzbogen & Strebewerk statt „finsteres“ Mittelalter.',
+    'Pest 1347–1353: DNA belegt Yersinia pestis; Schnabelmaske entstand erst im 17. Jh.',
+  ],
+  sources: [
+    {
+      id: 'src-ma-media-einhard',
+      author: 'Einhard / Annales regni Francorum',
+      title: 'Vita Karoli Magni & Frankfurter Kapitulare (794)',
+      yearOrPeriod: 'ca. 794–830 n. Chr.',
+    },
+    {
+      id: 'src-ma-media-dna',
+      author: 'Bos et al. / Spyrou et al. / bpb',
+      title: 'Yersinia pestis (Nature 2011 / 2022) & Quellen zur Pest',
+      yearOrPeriod: '2011–2022',
+    },
+  ],
+  quizPathId: 'mittelalter',
   aiDisclosure: AI_DISCLOSURE,
 };
 
@@ -523,24 +557,176 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
     coverImageSrc: 'images/lascaux-hoehle.webp',
     coverImageAlt: 'Eiszeitliche Höhlenmalereien aus Lascaux',
     summary:
-      'Von den ersten großen Bilderwelten der Eiszeit über die Steinpfeiler von Göbekli Tepe bis zu Ackerbau, Viehzucht und Kupferzeit.',
-    expansionNote: 'Wird weiter ausgebaut',
+      'Voll ausgebauter Einstiegspfad: Von den eiszeitlichen Bilderwelten in Lascaux über Göbekli Tepe bis zu Ackerbau, Kupferzeit und Stonehenge.',
     bossMixQuestionCount: 6,
     stations: [
       {
         lessonId: 'lascaux-hoehlenkunst',
         teaser: 'Farben, Perspektiven und die Frage nach dem Sinn eiszeitlicher Tierbilder.',
         rewardArtifactIds: ['art-venus-willendorf'],
+        everydayFact: {
+          id: 'fact-ur-lascaux-lampen',
+          title: 'Malen bei Fettlampen-Licht',
+          body: 'Über 100 kleine Kalksteinlampen in Lascaux brannten mit Tierfett und Wacholderdochten — ihr ruhiges Flackerlicht verlieh den gewölbten Tierkörpern Bewegung.',
+          source: {
+            id: 'src-fact-ur-lascaux',
+            author: 'Ministère de la Culture (Frankreich)',
+            title: 'Grotte de Lascaux — Forschungsdokumentation',
+          },
+        },
+        dilemma: {
+          id: 'dil-ur-lascaux-1963',
+          stationLessonId: 'lascaux-hoehlenkunst',
+          title: 'Öffnen oder schützen?',
+          roleLabel: 'Du berätst 1963 den französischen Kulturminister.',
+          situation:
+            'Atemluft und Scheinwerfer lassen Algen auf den rund 20.000 Jahre alten Bildern wachsen. Tausende Besucher reisen jährlich nach Montignac. Was empfiehlst du?',
+          options: [
+            {
+              id: 'schliessen',
+              label: 'Die Originalhöhle sofort schließen und später originalgetreu nachbauen',
+              perspective: 'Vorrang für den langfristigen Erhalt',
+              historicalOutcome:
+                'Genau so wurde 1963 entschieden: Das Original blieb geschützt, und Nachbauten wie Lascaux II und IV ermöglichen heute Besuche ohne Schaden.',
+            },
+            {
+              id: 'begrenzen',
+              label: 'Nur noch kleine Gruppen mit strengen Pausen zulassen',
+              perspective: 'Kompromiss zwischen Zugang und Schutz',
+              historicalOutcome:
+                'Selbst begrenzte Führungen bringen Feuchtigkeit und CO₂ hinein; später kam es dennoch zu Pilzbefall, der aufwendige Pflege erforderte.',
+            },
+            {
+              id: 'offen',
+              label: 'Die Höhle offen halten, da sie allen Menschen zugänglich sein sollte',
+              perspective: 'Kultureller Zugang vor Konservierung',
+              historicalOutcome:
+                'Ohne Klimaschutz wären die Mineralpigmente wohl innerhalb weniger Jahrzehnte unwiederbringlich zerstört worden.',
+            },
+          ],
+          historicalContext:
+            'Lascaux gilt als Meilenstein der modernen Denkmalpflege — die Abwägung zwischen Originalerhalt und Öffentlichkeit besteht bis heute.',
+          sources: [
+            {
+              id: 'src-dil-ur-lascaux',
+              author: 'Ministère de la Culture (Frankreich) / Norbert Aujoulat',
+              title: 'Grotte de Lascaux (Schließung 1963 und Erhaltung)',
+            },
+          ],
+        },
       },
       {
         lessonId: 'goebekli-tepe',
         teaser: 'Monolithische Pfeileranlagen, errichtet noch vor Keramik und voll entwickeltem Ackerbau.',
         rewardArtifactIds: ['art-goebekli-pfeiler'],
+        everydayFact: {
+          id: 'fact-ur-goebekli-regen',
+          title: 'Zisternen aus dem Kalkstein',
+          body: 'Grabungen des Deutschen Archäologischen Instituts entdeckten eingetiefte Kanäle und Zisternen, mit denen die Menschen in der trockenen Region Regenwasser sammelten.',
+          source: {
+            id: 'src-fact-ur-gt',
+            author: 'Lee Clare (Deutsches Archäologisches Institut)',
+            title: 'Göbekli Tepe: e-Forschungsberichte 2020',
+          },
+        },
+        dilemma: {
+          id: 'dil-ur-goebekli-pfeiler',
+          stationLessonId: 'goebekli-tepe',
+          title: 'Gemeinschaftsbau ohne Dorf?',
+          roleLabel: 'Du bist Mitglied einer frühneolithischen Gruppe in Südostanatolien, um 9000 v. Chr.',
+          situation:
+            'Ein tonnenschwerer Kalksteinpfeiler soll aus dem Steinbruch auf den Hügel gezogen werden. Dafür brauchst du dutzende Helfer aus anderen Gruppen. Wie gewinnst du sie?',
+          options: [
+            {
+              id: 'fest',
+              label: 'Ein großes Gemeinschaftsfest mit Fleisch und Getreidebrei ausrichten',
+              perspective: 'Zusammenhalt durch Bewirtung',
+              historicalOutcome:
+                'Tierknochen und riesige Steingefäße in Göbekli Tepe legen genau solche gemeinsamen Feste als sozialen Kitt nahe.',
+            },
+            {
+              id: 'austausch',
+              label: 'Feuerstein, Werkzeuge und Wissen im Gegenzug tauschen',
+              perspective: 'Gegenseitiger Nutzen',
+              historicalOutcome:
+                'Funde belegen weitgespannte Tauschkontakte, u. a. mit Obsidian über große Entfernungen.',
+            },
+            {
+              id: 'zeichen',
+              label: 'Die Arbeit auf kleinere saisonale Treffen aufteilen',
+              perspective: 'Ressourcen schonen',
+              historicalOutcome:
+                'Die Monumentalanlagen entstanden tatsächlich in mehreren Bauphasen über viele Generationen hinweg.',
+            },
+          ],
+          historicalContext:
+            'Neuere DAI-Forschungen zeigen, dass Göbekli Tepe kein isolierter „leerer Tempel“ war, sondern von Wohn- und Nutzungsbauten umgeben wurde.',
+          uncertainty: {
+            summary: 'Die genaue religiöse oder soziale Bedeutung der Tierreliefs bleibt unbekannt.',
+          },
+          sources: [
+            {
+              id: 'src-dil-ur-gt',
+              author: 'Lee Clare / Oliver Dietrich, Jens Notroff & Klaus Schmidt',
+              title: 'Göbekli Tepe: Feasting and Social Complexity (2017/2020)',
+            },
+          ],
+        },
       },
       {
         lessonId: 'neolithische-revolution',
         teaser: 'Wie dauerhafte Siedlungen, Getreideanbau und Metallfunde das Leben umbauten.',
         rewardArtifactIds: ['art-oetzi-rekonstruktion'],
+        everydayFact: {
+          id: 'fact-ur-oetzi-kupfer',
+          title: 'Fernhandel vor über 5.000 Jahren',
+          body: 'Blei-Isotopen zeigen: Das Kupfer in Ötzis Beilklinge stammte nicht aus den nächsten Alpentälern, sondern aus der südlichen Toskana — hunderte Kilometer entfernt.',
+          source: {
+            id: 'src-fact-ur-oetzi',
+            author: 'Gilberto Artioli et al.',
+            title: "PLOS ONE 12(7): Alpine Iceman's copper axe (2017)",
+          },
+        },
+        dilemma: {
+          id: 'dil-ur-neo-sesshaft',
+          stationLessonId: 'neolithische-revolution',
+          title: 'Wandern oder bleiben?',
+          roleLabel: 'Du führst eine Familie im Übergang zur Jungsteinzeit, um 5500 v. Chr.',
+          situation:
+            'Ein Tal verspricht fruchtbaren Boden für dauerhafte Äcker — doch feste Vorräte machen abhängig von Ernte, Wetter und harter Arbeit. Wofür entscheidest du dich?',
+          options: [
+            {
+              id: 'ackerbau',
+              label: 'Dauerhaft roden, Getreide säen und Vorratsspeicher anlegen',
+              perspective: 'Mehr Nahrung pro Fläche',
+              historicalOutcome:
+                'Langfristig konnten deutlich mehr Menschen ernährt werden — allerdings stiegen anfangs körperliche Belastung und Infektionsrisiken.',
+            },
+            {
+              id: 'mischform',
+              label: 'Ackerbau im Sommer mit Jagen und Sammeln verbinden',
+              perspective: 'Risiko breit streuen',
+              historicalOutcome:
+                'Viele frühe Gemeinschaften mischten tatsächlich über Jahrhunderte beide Lebensweisen, statt von heute auf morgen umzusteigen.',
+            },
+            {
+              id: 'mobil',
+              label: 'Weiterhin saisonal ziehen und feste Bindung an ein Feld vermeiden',
+              perspective: 'Flexibilität bei Missernten',
+              historicalOutcome:
+                'In Teilen Europas lebten Jäger-Sammler-Gruppen noch lange neben den ersten Bauernfamilien.',
+            },
+          ],
+          historicalContext:
+            'Die sogenannte „Neolithische Revolution“ war kein plötzlicher Bruch, sondern ein tausendjähriger Umbau von Arbeit, Ernährung und Gesundheit.',
+          sources: [
+            {
+              id: 'src-dil-ur-neo',
+              author: 'V. Gordon Childe / Gilberto Artioli et al.',
+              title: 'Man Makes Himself (1936) & Copper Age Connections (2017)',
+            },
+          ],
+        },
       },
     ],
   },
@@ -830,12 +1016,14 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
     coverImageAlt: 'Kuppel von Santa Maria del Fiore und Campanile in Florenz',
     summary:
       'Unser kuratierter Italien-Kurs: verbindet alle 6 Rom-Stationen und Leonardo da Vinci mit Florenz & Renaissance, Pantheon & Petersdom, Venedig, der Einigung 1861 und 18 italienischen Sprach-Häppchen.',
-    bossMixQuestionCount: 10,
+    bossMixQuestionCount: 12,
     media: ITALIEN_KULTUR_MEDIA_PACK,
     stations: [
-      ...ROME_STATIONS,
+      { ...ROME_STATIONS[0], chapterTitle: 'Kapitel 1 · Antikes Rom' },
+      ...ROME_STATIONS.slice(1),
       {
         lessonId: 'italien-venedig-markusdom',
+        chapterTitle: 'Kapitel 2 · Kunst, Kirchen & Einigung',
         stationTitle: 'Venedig: Lagune & Markusdom',
         teaser: 'Pfahlbauten im Schlick, San Marco, Bronzepferde von 1204 und Dogenpalast.',
         rewardArtifactIds: ['art-venedig-markusdom-pferde'],
@@ -1120,6 +1308,7 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
       },
       {
         lessonId: 'italien-sprache-kultur',
+        chapterTitle: 'Kapitel 3 · Sprache für unterwegs',
         stationTitle: 'Italienische Sprache & Kultur',
         teaser: '18 zentrale Begriffe für Kirchen, Plätze, Kunstwerke und unterwegs (it-IT).',
         rewardArtifactIds: [],
@@ -1179,35 +1368,292 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
   {
     id: 'mittelalter',
     title: 'Mittelalter',
-    subtitle: 'Frankenreich, Wikinger, Kathedralen und die Pestwelle',
+    subtitle: 'Frankenreich, Wikinger, Kathedralen, Hanse und die Pestwelle',
     periodLabel: 'ca. 500–1500 n. Chr.',
     epochId: 'mittelalter',
     themeId: 'mittelalter',
     coverImageSrc: 'images/chartres-kathedrale.webp',
     coverImageAlt: 'Gotische Kathedrale von Chartres mit Türmen und Strebewerk',
     summary:
-      'Zwischen Herrschaftsreformen, Fernhandelsfahrten, aufstrebenden Bürgerstädten und tiefen Krisen — künftig ausbaubar um Seidenstraße und Hanse.',
-    bossMixQuestionCount: 7,
+      'Voll ausgebauter Mittelalter-Pfad: 5 Etappen zwischen Herrschaftsreformen, Seefahrt, gotischer Lichtarchitektur, Fernhandel der Hanse und tiefer Krisenzeit.',
+    bossMixQuestionCount: 8,
+    media: MITTELALTER_MEDIA_PACK,
     stations: [
       {
         lessonId: 'karl-der-grosse',
         teaser: 'Kaiserkrönung 800, Bildungsreformen und die Grenzen von Einhards Biografie.',
         rewardArtifactIds: ['art-silberdenar-karl'],
+        everydayFact: {
+          id: 'fact-ma-karl-pfund',
+          title: 'Das Silberpfund als Geldstandard',
+          body: 'Nach Karls Reform (794) wurden aus einem Pfund Silber 240 Denare geschlagen — diese Rechnung (1 Pfund = 20 Schillinge = 240 Pfennige) prägte Europa bis nach Großbritannien 1971.',
+          source: {
+            id: 'src-fact-ma-karl',
+            author: 'Karl der Große (Hofkanzlei)',
+            title: 'Capitulare Francofurtense (794), Kap. 5',
+          },
+        },
+        dilemma: {
+          id: 'dil-ma-karl-800',
+          stationLessonId: 'karl-der-grosse',
+          title: 'Krönung in Rom — Geschenk oder Risiko?',
+          roleLabel: 'Du berätst Karl den Großen im Winter 800 in Rom.',
+          situation:
+            'Papst Leo III. will dir zu Weihnachten die römische Kaiserkrone aufsetzen. Das erhöht dein Ansehen im Westen, verärgert aber das Oströmische Reich in Konstantinopel. Wie entscheidest du?',
+          options: [
+            {
+              id: 'annehmen',
+              label: 'Die Krone annehmen und den neuen Rang mit Reformen im Reich untermauern',
+              perspective: 'Anspruch auf westliche Führungsrolle',
+              historicalOutcome:
+                'Karl wurde am 25. Dezember 800 gekrönt; später rang er jahrelang um diplomatische Anerkennung aus Konstantinopel.',
+            },
+            {
+              id: 'verhandeln',
+              label: 'Zuerst ein Abkommen mit Konstantinopel aushandeln',
+              perspective: 'Außenpolitische Vorsicht',
+              historicalOutcome:
+                'Einhard behauptet, Karl sei von der Krönung überrascht gewesen — Historiker werten das jedoch meist als politische Inszenierung.',
+            },
+            {
+              id: 'ablehnen',
+              label: 'Beim Titel „König der Franken und Langobarden“ bleiben',
+              perspective: 'Unabhängigkeit vom Papst',
+              historicalOutcome:
+                'Ein Verzicht hätte verhindert, dass Päpste später dauerhaft das Recht beanspruchten, Kaiser zu krönen.',
+            },
+          ],
+          historicalContext:
+            'Die Krönung von 800 schuf eine neue politische Ordnung im Westen, deren Verhältnis zwischen Papsttum und Kaisertum das gesamte Mittelalter prägte.',
+          sources: [
+            {
+              id: 'src-dil-ma-karl',
+              author: 'Einhard / Fränkische Reichsannalen',
+              title: 'Vita Karoli Magni, Kap. 28 & Annales regni Francorum',
+            },
+          ],
+        },
       },
       {
         lessonId: 'wikinger-seefahrt',
         teaser: 'Klinkerschiffe, Handel im Norden und warum Hörnerhelme eine Erfindung sind.',
         rewardArtifactIds: ['art-oseberg-schiff'],
+        everydayFact: {
+          id: 'fact-ma-wikinger-1021',
+          title: 'Exaktes Holzdatum dank Sonnensturm',
+          body: 'An einem extremen Radiokarbon-Sprung des Jahres 993 n. Chr. konnten Forschende 2021/2022 nachweisen, dass Menschen in L’Anse aux Meadows (Neufundland) exakt im Jahr 1021 Holz schlugen.',
+          source: {
+            id: 'src-fact-ma-wikinger',
+            author: 'Margot Kuitems et al.',
+            title: 'Nature 601: European presence in the Americas in AD 1021',
+          },
+        },
+        dilemma: {
+          id: 'dil-ma-wikinger-jelling',
+          stationLessonId: 'wikinger-seefahrt',
+          title: 'Alter Glaube oder neuer Königsschutz?',
+          roleLabel: 'Du bist Händler in Jütland zur Zeit Harald Blauzahns, um 965 n. Chr.',
+          situation:
+            'König Harald lässt sich taufen und verkündet auf einem Runenstein, die Dänen seien nun Christen. Ein Teil deiner Familie hält noch an den alten Göttern fest. Wie reagierst du?',
+          options: [
+            {
+              id: 'taufe',
+              label: 'Dich taufen lassen, um in christlichen Häfen leichter Handel zu treiben',
+              perspective: 'Wirtschaftliche Öffnung',
+              historicalOutcome:
+                'Die Annahme des Christentums öffnete Dänemark diplomatisch und wirtschaftlich stärker nach Mitteleuropa.',
+            },
+            {
+              id: 'doppelt',
+              label: 'Öffentlich den König achten, privat aber alte Bräuche beibehalten',
+              perspective: 'Übergang ohne Bruch',
+              historicalOutcome:
+                'Archäologische Grabfunde zeigen tatsächlich jahrzehntelange Übergangsphasen mit christlichen und älteren Symbolen nebeneinander.',
+            },
+            {
+              id: 'beharren',
+              label: 'Offen bei den alten Traditionen bleiben',
+              perspective: 'Treue zur Herkunft',
+              historicalOutcome:
+                'In Teilen Skandinaviens hielten sich ältere Kulte noch über eine Generation nach der königlichen Taufe.',
+            },
+          ],
+          historicalContext:
+            'Christianisierung war im Norden selten ein einziger Tag, sondern ein schrittweiser Prozess zwischen Politik, Handel und Alltagsglauben.',
+          sources: [
+            {
+              id: 'src-dil-ma-wik',
+              author: 'Harald Blauzahn / Adam von Bremen',
+              title: 'Runenstein von Jelling (DR 42) & Gesta Hammaburgensis II',
+            },
+          ],
+        },
       },
       {
         lessonId: 'hochmittelalter-kathedralen',
         teaser: 'Spitzbogen, Strebewerk und die Bauhütten wachsender Städte.',
-        rewardArtifactIds: [],
+        rewardArtifactIds: ['art-chartres-fensterrose'],
+        everydayFact: {
+          id: 'fact-ma-chartres-bauzeit',
+          title: 'Jahrzehnte statt „über Nacht“',
+          body: 'Nach dem Stadtbrand von 1194 gelang in Chartres ein außergewöhnlich schneller Neubau — dennoch arbeiteten Steinmetze, Zimmerleute und Glaser über mehr als drei Jahrzehnte am Hauptschiff und den Rosen.',
+          source: {
+            id: 'src-fact-ma-chartres',
+            author: 'UNESCO World Heritage Centre',
+            title: 'Chartres Cathedral (World Heritage List, Ref. 81)',
+          },
+        },
+        dilemma: {
+          id: 'dil-ma-kathedrale-1194',
+          stationLessonId: 'hochmittelalter-kathedralen',
+          title: 'Großes Risiko für mehr Licht?',
+          roleLabel: 'Du leitest 1194 eine Bauhütte nach dem Brand der alten Kirche.',
+          situation:
+            'Die Bürger wollen ein helles, hohes Gotteshaus mit riesigen Glasfenstern. Die neuen dünnen Mauern erfordern jedoch mutiges außenliegendes Strebewerk. Wie entscheidest du?',
+          options: [
+            {
+              id: 'gotik',
+              label: 'Spitzbogen, Rippengewölbe und Strebewerk wagen',
+              perspective: 'Technische Neuerung',
+              historicalOutcome:
+                'Die Kombination leitete die Last gezielt nach außen ab und machte farbig durchflutete Kathedralen wie Chartres überhaupt erst möglich.',
+            },
+            {
+              id: 'romanik',
+              label: 'Bewährte dicke Mauern mit kleinen Fenstern beibehalten',
+              perspective: 'Maximale Sicherheit',
+              historicalOutcome:
+                'Ältere romanische Kirchen waren sehr stabil, blieben im Innenraum aber deutlich dunkler.',
+            },
+            {
+              id: 'modell',
+              label: 'Erst kleinere Seitenkapellen testen und Erfahrungen sammeln',
+              perspective: 'Schrittweises Lernen',
+              historicalOutcome:
+                'Tatsächlich entwickelten Bauhütten wie Villard de Honnecourt ihre Geometrie aus praktischen Skizzen und schrittweiser Erprobung.',
+            },
+          ],
+          historicalContext:
+            'Gotische Großbauten waren Hochleistungen mittelalterlicher Statik, Logistik und städtischer Finanzierung — das Gegenteil eines „finsteren“ Stillstands.',
+          sources: [
+            {
+              id: 'src-dil-ma-kath',
+              author: 'Abt Suger / Villard de Honnecourt',
+              title: 'De administratione (1144) & Bauhüttenbuch (MS Fr 19093)',
+            },
+          ],
+        },
+      },
+      {
+        lessonId: 'mittelalter-hanse',
+        stationTitle: 'Die Hanse: Koggen & Kontore',
+        teaser: 'Kaufmannsbund, Bremer Kogge (1380), Lübecker Holstentor und die vier Kontore.',
+        rewardArtifactIds: ['art-bremer-kogge'],
+        everydayFact: {
+          id: 'fact-ma-hanse-salz',
+          title: 'Salz als „weißes Gold“ der Ostsee',
+          body: 'Ohne Kühlung war Salz aus Lüneburg entscheidend, um Ostseehering haltbar zu machen — auf der „Alten Salzstraße“ gelangte es per Schiff und Wagen bis nach Lübeck.',
+          source: {
+            id: 'src-fact-ma-hanse',
+            author: 'Europäisches Hansemuseum Lübeck',
+            title: 'Salz, Stockfisch und der Alltag des Hansehandels',
+          },
+        },
+        dilemma: {
+          id: 'dil-ma-hanse-1367',
+          stationLessonId: 'mittelalter-hanse',
+          title: 'Handelsblockade oder offener Krieg?',
+          roleLabel: 'Du sitzt 1367 als Ratsherr deiner Stadt auf dem Hansetag in Köln.',
+          situation:
+            'Der dänische König Waldemar IV. erhöht Zölle im Öresund und erobert Visby. Viele Städte fürchten hohe Kosten eines Seekriegs. Wie stimmst du?',
+          options: [
+            {
+              id: 'konfoederation',
+              label: 'Mit anderen Städten eine gemeinsame Flotte und Blockade finanzieren',
+              perspective: 'Geschlossene Gegenwehr',
+              historicalOutcome:
+                'Die Kölner Konföderation setzte sich durch — der Friede von Stralsund (1370) sicherte der Hanse jahrzehntelange Vorrechte.',
+            },
+            {
+              id: 'blockade',
+              label: 'Nur wirtschaftliche Boykotte ohne eigene Kriegsschiffe verhängen',
+              perspective: 'Kosten begrenzen',
+              historicalOutcome:
+                'Ohne militärischen Druck ignorierten Fürsten reine Handelssperren oft — gerade bei lebenswichtigen Seeengen.',
+            },
+            {
+              id: 'einzeln',
+              label: 'Mit dem König allein einen günstigen Sonderzoll aushandeln',
+              perspective: 'Eigennutz vor Bündnis',
+              historicalOutcome:
+                'Einzelabkommen schwächten das gesamte Netzwerk — genau deshalb hielt man gemeinsame Hansetage ab.',
+            },
+          ],
+          historicalContext:
+            'Die Hanse war kein Reich, konnte aber in Krisen wie 1367–1370 kurzzeitig erstaunliche gemeinsame Schlagkraft entfalten.',
+          sources: [
+            {
+              id: 'src-dil-ma-hanse',
+              author: 'Philippe Dollinger / Europäisches Hansemuseum Lübeck',
+              title: 'Die Hanse (Kölner Konföderation & Friede von Stralsund 1370)',
+            },
+          ],
+        },
       },
       {
         lessonId: 'pest-spaetmittelalter',
         teaser: 'Der „Schwarze Tod“ 1347–1353, DNA-Funde und der Mythos der Schnabelmaske.',
         rewardArtifactIds: ['art-pest-chronik-tournai'],
+        everydayFact: {
+          id: 'fact-ma-pest-maske',
+          title: 'Die Schnabelmaske kam 300 Jahre später',
+          body: 'Die berühmte Pest-Schnabelmaske gehörte nicht ins Jahr 1348: Sie ist erst im 17. Jahrhundert belegt, unter anderem durch einen Stich von Paulus Fürst aus dem Jahr 1656.',
+          source: {
+            id: 'src-fact-ma-pest',
+            author: 'Manfred Vasold / bpb',
+            title: 'Die Pest — Ausbreitung und spätere Mythen',
+          },
+        },
+        dilemma: {
+          id: 'dil-ma-pest-1348',
+          stationLessonId: 'pest-spaetmittelalter',
+          title: 'Gerüchte in der Krise',
+          roleLabel: 'Du bist Mitglied eines Stadtrats im Jahr 1348.',
+          situation:
+            'Fast täglich sterben Menschen an der unbekannten Seuche. Panik breitet sich aus; einzelne Gruppen fordern Gewalt gegen Minderheiten und werfen ihnen Brunnenvergiftung vor. Was tust du?',
+          options: [
+            {
+              id: 'schutz',
+              label: 'Wachen aufstellen, Gerüchte stoppen und Hafen-/Handelswege abschotten',
+              perspective: 'Rechtsschutz und praktische Vorsorge',
+              historicalOutcome:
+                'Einige Räte versuchten Schutzmaßnahmen (später entstand in Ragusa/Venedig die Quarantäne); an vielen Orten versagte der Schutz jedoch tragisch.',
+            },
+            {
+              id: 'isolation',
+              label: 'Krankenhäuser und Vorräte außerhalb der Stadtmauern einrichten',
+              perspective: 'Trennung von Gesunden und Kranken',
+              historicalOutcome:
+                'Ohne Kenntnis von Yersinia pestis blieb die medizinische Hilfe machtlos, räumliche Trennung senkte aber teils die Ansteckung.',
+            },
+            {
+              id: 'schweigen',
+              label: 'Abwarten, um die wütende Menge nicht gegen den Rat aufzubringen',
+              perspective: 'Angst vor Aufruhr',
+              historicalOutcome:
+                'Wo Behörden nachgaben oder untätig blieben, kam es zwischen 1348 und 1350 zu grausamen Pogromen gegen jüdische Gemeinden.',
+            },
+          ],
+          historicalContext:
+            'Die Pestwelle 1347–1353 zeigt, wie tödlich fehlendes Wissen in Krisen auf Angst und Sündenbock-Denken treffen kann.',
+          sources: [
+            {
+              id: 'src-dil-ma-pest',
+              author: 'Giovanni Boccaccio / Manfred Vasold (bpb)',
+              title: 'Decamerone (Erster Tag) & Pestpogrome 1348–1350',
+            },
+          ],
+        },
       },
     ],
   },

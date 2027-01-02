@@ -31,6 +31,7 @@ import { KOLUMBUS_AMERIKAS_1492_LESSON } from './lessons/kolumbusAmerikas1492.ts
 import { LASCAUX_HOEHLENKUNST_LESSON } from './lessons/lascauxHoehlenkunst.ts';
 import { LEONARDO_RENAISSANCE_LESSON } from './lessons/leonardoRenaissance.ts';
 import { MESOPOTAMIEN_KEILSCHRIFT_LESSON } from './lessons/mesopotamienKeilschrift.ts';
+import { MITTELALTER_HANSE_LESSON } from './lessons/mittelalterHanse.ts';
 import { MONDLANDUNG_1969_LESSON } from './lessons/mondlandung1969.ts';
 import { NEOLITHISCHE_REVOLUTION_LESSON } from './lessons/neolithischeRevolution.ts';
 import { PEST_SPAETMITTELALTER_LESSON } from './lessons/pestSpaetmittelalter.ts';
@@ -97,6 +98,7 @@ const RAW_LESSONS: readonly Lesson[] = [
   KARL_DER_GROSSE_LESSON,
   WIKINGER_SEEFAHRT_LESSON,
   HOCHMITTELALTER_KATHEDRALEN_LESSON,
+  MITTELALTER_HANSE_LESSON,
   ITALIEN_VENEDIG_MARKUSDOM_LESSON,
   PEST_SPAETMITTELALTER_LESSON,
   GUTENBERG_BUCHDRUCK_LESSON,

@@ -139,6 +139,11 @@ const FRAME_SPEC_BY_FILENAME: Readonly<Record<string, ImageFrameSpec>> = {
   'venedig-dogenpalast.webp': COVER_SPEC,
   'italien-risorgimento-1861.webp': COVER_TOP_SPEC,
   'venedig-markusdom-pferde.webp': CONTAIN_DARK_SPEC,
+
+  // Ausbau-Paket 1: Hanse & Chartres Nordrose
+  'hanse-holstentor-luebeck.webp': COVER_TOP_SPEC,
+  'hanse-bremer-kogge.webp': COVER_SPEC,
+  'chartres-fensterrose.webp': CONTAIN_DARK_SPEC,
 };
 
 function extractFilename(imageSrc: string): string {

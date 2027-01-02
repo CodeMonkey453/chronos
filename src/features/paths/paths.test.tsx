@@ -288,6 +288,16 @@ describe('src/features/paths — Universeller Duolingo-Schach-Modus & Media-Play
       />,
     );
     expect(screen.getByRole('button', { name: /Kurs teilen/i })).toBeInTheDocument();
+    expect(screen.getByText('Kapitel 1 · Antikes Rom')).toBeInTheDocument();
+    expect(
+      screen.getByText('Kapitel 2 · Kunst, Kirchen & Einigung'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Kapitel 3 · Sprache für unterwegs'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Station 12:.*öffnen/i }),
+    ).toBeInTheDocument();
 
     const itLesson = getLessonById('italien-sprache-kultur')!;
     const phrases = itLesson.briefingCards[0].phrases ?? [];

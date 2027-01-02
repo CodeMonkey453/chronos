@@ -244,8 +244,22 @@ export function TopicPathView({
             return (
               <li
                 key={station.lessonId}
-                className="relative flex min-w-0 items-start gap-4 sm:gap-6"
+                className="relative min-w-0"
               >
+                {station.chapterTitle ? (
+                  <div
+                    className={[
+                      'relative z-10 mb-4 bg-paper pb-1.5',
+                      idx > 0 ? 'mt-3 pt-4' : 'pt-1',
+                    ].join(' ')}
+                  >
+                    <h3 className="border-b border-hairline pb-2 text-xs font-semibold uppercase tracking-[0.12em] text-bronze">
+                      {station.chapterTitle}
+                    </h3>
+                  </div>
+                ) : null}
+
+                <div className="flex min-w-0 items-start gap-4 sm:gap-6">
                 {/* Runder Meilenstein-Knoten */}
                 <button
                   type="button"
@@ -366,6 +380,7 @@ export function TopicPathView({
                     </div>
                   </div>
                 </article>
+                </div>
               </li>
             );
           })}

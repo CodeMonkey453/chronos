@@ -142,6 +142,10 @@ export const LESSON_TAGS: Readonly<Record<string, ContentTagEntry>> = {
     countries: ['italien'],
     themes: ['sprache', 'sehenswuerdigkeiten', 'kunstgeschichte', 'alltag'],
   },
+  'mittelalter-hanse': {
+    countries: ['deutschland_oesterreich', 'nordeuropa', 'grossbritannien'],
+    themes: ['geschichte', 'alltag', 'sehenswuerdigkeiten'],
+  },
 };
 
 export const ARTIFACT_TAGS: Readonly<Record<string, ContentTagEntry>> = {
@@ -245,6 +249,14 @@ export const ARTIFACT_TAGS: Readonly<Record<string, ContentTagEntry>> = {
     countries: ['italien'],
     themes: ['geschichte', 'kunstgeschichte', 'kirchen_religion', 'sehenswuerdigkeiten'],
   },
+  'art-bremer-kogge': {
+    countries: ['deutschland_oesterreich', 'nordeuropa'],
+    themes: ['geschichte', 'alltag', 'sehenswuerdigkeiten'],
+  },
+  'art-chartres-fensterrose': {
+    countries: ['frankreich'],
+    themes: ['geschichte', 'kunstgeschichte', 'kirchen_religion', 'sehenswuerdigkeiten'],
+  },
 };
 
 export const PATH_TAGS: Readonly<Record<string, ContentTagEntry>> = {
@@ -265,8 +277,8 @@ export const PATH_TAGS: Readonly<Record<string, ContentTagEntry>> = {
     themes: ['geschichte', 'kunstgeschichte', 'kirchen_religion', 'sehenswuerdigkeiten', 'alltag', 'sprache'],
   },
   mittelalter: {
-    countries: ['deutschland_oesterreich', 'frankreich', 'nordeuropa', 'italien'],
-    themes: ['geschichte', 'kirchen_religion', 'kunstgeschichte'],
+    countries: ['deutschland_oesterreich', 'frankreich', 'nordeuropa', 'grossbritannien', 'italien'],
+    themes: ['geschichte', 'kirchen_religion', 'kunstgeschichte', 'alltag'],
   },
   'fruehe-neuzeit': {
     countries: ['deutschland_oesterreich', 'italien', 'amerika', 'global'],
