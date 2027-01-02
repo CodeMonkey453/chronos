@@ -163,6 +163,74 @@ export const MITTELALTER_MEDIA_PACK: TopicMediaPack = {
   aiDisclosure: AI_DISCLOSURE,
 };
 
+export const FRUEHE_NEUZEIT_MEDIA_PACK: TopicMediaPack = {
+  id: 'media-fruehe-neuzeit',
+  title: 'Frühe Neuzeit — Hörfolge im Überblick',
+  subtitle: 'Gutenberg, Leonardo, Reformation 1517 und Kolumbus im Faktencheck',
+  status: 'available',
+  audio: {
+    src: 'audio/podcasts/fruehe-neuzeit-ueberblick.mp3',
+    durationLabel: '6:36',
+    fileSizeLabel: '3,0 MiB',
+  },
+  summaryBullets: [
+    'Gutenberg: Handgießinstrument, Ölfarbe & Presse — Streit mit Fust 1455 (Helmasperger).',
+    'Leonardo da Vinci: Naturbeobachtung & Mechanik; viele Flugentwürfe blieben Papierstudien.',
+    'Reformation 1517: Brief an Albrecht & Flugschriftenboom; Thesenanschlag erst 1546 belegt.',
+    'Kolumbus 1492: Columbian Exchange & Waldseemüller 1507; keine „flache Erde“ bei Gelehrten.',
+  ],
+  sources: [
+    {
+      id: 'src-fnz-media-gutenberg',
+      author: 'Ulrich Helmasperger / Martin Luther',
+      title: 'Notariatsinstrument (1455) & Brief vom 31.10.1517 (WA Br 1, Nr. 48)',
+      yearOrPeriod: '1455 / 1517',
+    },
+    {
+      id: 'src-fnz-media-kol',
+      author: 'Martin Waldseemüller / Alfred W. Crosby / bpb',
+      title: 'Universalis Cosmographia (1507) & The Columbian Exchange (1972)',
+      yearOrPeriod: '1507–1972',
+    },
+  ],
+  quizPathId: 'fruehe-neuzeit',
+  aiDisclosure: AI_DISCLOSURE,
+};
+
+export const JAHRHUNDERT_19_MEDIA_PACK: TopicMediaPack = {
+  id: 'media-jahrhundert-19',
+  title: '19. Jahrhundert — Hörfolge im Überblick',
+  subtitle: 'Französische Revolution, Dampfkraft, 1848 und Berliner Konferenz',
+  status: 'in_preparation',
+  preparationNote:
+    'Hörfolge in Vorbereitung — das kompakte Audio (ca. 5–7 Min., Deutsch) wird aktuell auf Basis der Chronos-Quellen erstellt.',
+  expectedDropPaths: {
+    audio: 'audio/podcasts/jahrhundert-19-ueberblick.mp3',
+  },
+  summaryBullets: [
+    'Menschenrechte 1789: Volkssouveränität & Gewaltenteilung — ohne Frauen und Versklavte.',
+    'Industrialisierung: Kohle, Watt-Kondensator, Eisenbahn & Factory Act 1833.',
+    'Wiener Kongress 1815 & Paulskirchenverfassung 1849 als Grundrechts-Vorläufer.',
+    'Berliner Konferenz 1884/85: 14 Staaten ohne Afrika; Kongoakte Art. 34/35.',
+  ],
+  sources: [
+    {
+      id: 'src-j19-media-ddhc',
+      author: 'Französische Nationalversammlung / Frankfurter Nationalversammlung',
+      title: "Déclaration (1789) & Paulskirchenverfassung (1849)",
+      yearOrPeriod: '1789 / 1849',
+    },
+    {
+      id: 'src-j19-media-kongo',
+      author: 'General-Akte der Berliner Konferenz / DHM LeMO / bpb',
+      title: 'Kongoakte vom 26. Februar 1885 & Industrialisierung',
+      yearOrPeriod: '1885',
+    },
+  ],
+  quizPathId: 'jahrhundert-19',
+  aiDisclosure: AI_DISCLOSURE,
+};
+
 const ROME_STATIONS: readonly PathStation[] = [
   {
     lessonId: 'rom-gruendung-republik',
@@ -1675,6 +1743,7 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
     summary:
       'Voll ausgebauter Pfad: 4 Etappen, wie Drucktechnik, Naturbeobachtung, Kirchenspaltung und globale Seewege Europa und die Welt dauerhaft vernetzten.',
     bossMixQuestionCount: 7,
+    media: FRUEHE_NEUZEIT_MEDIA_PACK,
     stations: [
       {
         lessonId: 'gutenberg-buchdruck',
@@ -1913,6 +1982,7 @@ const RAW_TOPIC_PATHS: readonly TopicPath[] = [
     summary:
       'Voll ausgebauter Pfad: 4 Etappen über Menschenrechte 1789, Industrialisierung, das Ringen um 1848/49 und die Berliner Afrika-Konferenz 1884/85.',
     bossMixQuestionCount: 7,
+    media: JAHRHUNDERT_19_MEDIA_PACK,
     stations: [
       {
         lessonId: 'aufklaerung-franzoesische-revolution',
